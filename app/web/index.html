@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChainReaction of Innovation | Universal Engineering Knowledge Platform</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Vis.js Network for interactive Knowledge Graph -->
+  <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    #graph-container {
+      width: 100%;
+      height: 600px;
+      border: 1px solid #e2e8f0;
+      background: #0f172a;
+      border-radius: 0.5rem;
+    }
+    .layer-pill-1 { background-color: #3b82f6; color: white; }
+    .layer-pill-2 { background-color: #06b6d4; color: white; }
+    .layer-pill-3 { background-color: #10b981; color: white; }
+    .layer-pill-4 { background-color: #f59e0b; color: white; }
+    .layer-pill-5 { background-color: #8b5cf6; color: white; }
+    .layer-pill-6 { background-color: #ec4899; color: white; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans">
+
+  <!-- Header -->
+  <header class="bg-slate-800 border-b border-slate-700 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center font-bold text-xl shadow-lg">
+          CR
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+            ChainReaction of Innovation
+            <span class="text-xs bg-indigo-500/20 text-indigo-400 px-2 py-0.5 rounded border border-indigo-500/30">v1.0</span>
+          </h1>
+          <p class="text-xs text-slate-400">Universal Engineering Knowledge Discovery & Reasoning Engine</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-4">
+        <div id="gemini-badge" class="text-xs bg-slate-700/60 px-3 py-1.5 rounded-full border border-slate-600 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="gemini-model-label">Gemini: Loading...</span>
+        </div>
+        <a href="#discovery" onclick="switchTab('discovery')" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3 py-2 rounded-md shadow transition flex items-center gap-1">
+          <i data-lucide="search" class="w-4 h-4"></i> New Discovery
+        </a>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-700/60">
+      <nav class="flex space-x-1 py-2 overflow-x-auto text-xs font-medium">
+        <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn px-3 py-1.5 rounded-md text-white bg-indigo-600 flex items-center gap-1.5">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Overview
+        </button>
+        <button onclick="switchTab('discovery')" id="tab-discovery" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5">
+          <i data-lucide="compass" class="w-3.5 h-3.5"></i> Universal Discovery
+        </button>
+        <button onclick="switchTab('sources')" id="tab-sources" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5">
+          <i data-lucide="database" class="w-3.5 h-3.5"></i> 5 Universal Sources
+        </button>
+        <button onclick="switchTab('documents')" id="tab-documents" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Documents
+        </button>
+        <button onclick="switchTab('graph')" id="tab-graph" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i> 6-Layer Graph
+        </button>
+        <button onclick="switchTab('reasoning')" id="tab-reasoning" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5">
+          <i data-lucide="git-merge" class="w-3.5 h-3.5"></i> Impact & Constraints
+        </button>
+        <button onclick="switchTab('innovation')" id="tab-innovation" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Innovation Reports
+        </button>
+        <button onclick="switchTab('reviews')" id="tab-reviews" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5">
+          <i data-lucide="check-square" class="w-3.5 h-3.5"></i> Review Queue
+        </button>
+        <button onclick="switchTab('jobs')" id="tab-jobs" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5">
+          <i data-lucide="cpu" class="w-3.5 h-3.5"></i> Jobs & Monitoring
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+    <!-- 1. OVERVIEW TAB -->
+    <section id="view-overview" class="view-panel space-y-6">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+          <div class="text-xs text-slate-400 font-medium">Universal Adapters</div>
+          <div id="stat-adapters" class="text-2xl font-bold text-cyan-400 mt-1">14</div>
+          <div class="text-[11px] text-slate-500 mt-1">Across 5 Free Categories</div>
+        </div>
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+          <div class="text-xs text-slate-400 font-medium">Archived Documents</div>
+          <div id="stat-documents" class="text-2xl font-bold text-indigo-400 mt-1">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">Papers, Patents, Specs & Data</div>
+        </div>
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+          <div class="text-xs text-slate-400 font-medium">Extracted Entities</div>
+          <div id="stat-entities" class="text-2xl font-bold text-emerald-400 mt-1">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">Across 6 Knowledge Layers</div>
+        </div>
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+          <div class="text-xs text-slate-400 font-medium">Knowledge Graph Nodes</div>
+          <div id="stat-graph-nodes" class="text-2xl font-bold text-pink-400 mt-1">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">Evidence-linked Multi-hop Edges</div>
+        </div>
+      </div>
+
+      <!-- Six Layers Summary Banner -->
+      <div class="bg-slate-800/80 p-5 rounded-xl border border-slate-700 space-y-3">
+        <h2 class="text-sm font-semibold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+          <i data-lucide="layers" class="w-4 h-4 text-cyan-400"></i> The Six Engineering Knowledge Layers
+        </h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2">
+          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-blue-500">
+            <span class="text-[10px] uppercase font-bold text-blue-400">Layer 1</span>
+            <div class="text-xs font-semibold text-white mt-1">Product</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">LED TV, Electric Vehicle</div>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-cyan-500">
+            <span class="text-[10px] uppercase font-bold text-cyan-400">Layer 2</span>
+            <div class="text-xs font-semibold text-white mt-1">Subsystem</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Power, Display, Cooling</div>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-emerald-500">
+            <span class="text-[10px] uppercase font-bold text-emerald-400">Layer 3</span>
+            <div class="text-xs font-semibold text-white mt-1">Component</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">MOSFET, LED, Heat Sink</div>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-amber-500">
+            <span class="text-[10px] uppercase font-bold text-amber-400">Layer 4</span>
+            <div class="text-xs font-semibold text-white mt-1">Material</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">GaN, Si, Copper, LiFePO4</div>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-purple-500">
+            <span class="text-[10px] uppercase font-bold text-purple-400">Layer 5</span>
+            <div class="text-xs font-semibold text-white mt-1">Principle</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Electroluminescence</div>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-pink-500">
+            <span class="text-[10px] uppercase font-bold text-pink-400">Layer 6</span>
+            <div class="text-xs font-semibold text-white mt-1">Math Model</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Fourier Law, Shockley</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Action Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-3">
+          <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+            <i data-lucide="play-circle" class="w-4 h-4 text-indigo-400"></i> Fast Engineering Discovery
+          </h3>
+          <p class="text-xs text-slate-400">Launch an autonomous search across all 5 free categories for an engineering topic.</p>
+          <div class="flex gap-2">
+            <input type="text" id="quick-search-input" value="LED Television thermal dissipation and GaN power converter" class="flex-1 bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+            <button onclick="startQuickDiscovery()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-4 py-2 rounded font-semibold transition">Execute</button>
+          </div>
+        </div>
+        <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-3">
+          <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+            <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i> Platform Health Status
+          </h3>
+          <div class="text-xs text-slate-300 space-y-1">
+            <div class="flex justify-between"><span>Relational Storage:</span> <span class="text-emerald-400 font-mono">SQLite (Active)</span></div>
+            <div class="flex justify-between"><span>Knowledge Graph:</span> <span class="text-emerald-400 font-mono">Embedded NetworkX Engine</span></div>
+            <div class="flex justify-between"><span>Source Policy:</span> <span class="text-emerald-400 font-mono">100% Free Public APIs Only</span></div>
+            <div class="flex justify-between"><span>Prompt Protection:</span> <span class="text-emerald-400 font-mono">Injection Sanitizer Active</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. UNIVERSAL DISCOVERY TAB -->
+    <section id="view-discovery" class="view-panel hidden space-y-6">
+      <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-4">
+        <h2 class="text-base font-semibold text-white flex items-center gap-2">
+          <i data-lucide="compass" class="w-5 h-5 text-indigo-400"></i> Universal Engineering Resource Discovery
+        </h2>
+        <p class="text-xs text-slate-400">
+          Intelligently generates multi-angle queries across all 6 engineering layers and queries authorized free public resources.
+        </p>
+        
+        <div class="space-y-3">
+          <label class="text-xs font-semibold text-slate-300">Engineering Inquiry / Technical Topic</label>
+          <input type="text" id="discovery-query-input" value="Gallium Nitride power MOSFET thermal conductivity in LED television" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-3 text-xs text-white focus:ring-1 focus:ring-indigo-500">
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <div>
+            <label class="text-xs font-medium text-slate-300">Max Results Per Source</label>
+            <input type="number" id="discovery-limit" value="5" min="1" max="25" class="w-full mt-1 bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
+          </div>
+          <div class="md:col-span-2">
+            <label class="text-xs font-medium text-slate-300">Target Categories</label>
+            <div class="flex flex-wrap gap-2 mt-1.5 text-xs">
+              <label class="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-700 cursor-pointer">
+                <input type="checkbox" name="cat" value="category1_papers" checked class="rounded text-indigo-600"> Research Papers
+              </label>
+              <label class="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-700 cursor-pointer">
+                <input type="checkbox" name="cat" value="category2_patents" checked class="rounded text-indigo-600"> Patents
+              </label>
+              <label class="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-700 cursor-pointer">
+                <input type="checkbox" name="cat" value="category3_datasheets" checked class="rounded text-indigo-600"> Datasheets
+              </label>
+              <label class="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-700 cursor-pointer">
+                <input type="checkbox" name="cat" value="category4_reports" checked class="rounded text-indigo-600"> Technical Reports
+              </label>
+              <label class="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-700 cursor-pointer">
+                <input type="checkbox" name="cat" value="category5_scientific" checked class="rounded text-indigo-600"> Scientific Data
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-3 pt-3">
+          <button onclick="launchDiscovery()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-5 py-2.5 rounded-lg shadow transition flex items-center gap-2">
+            <i data-lucide="search" class="w-4 h-4"></i> Start Autonomous Discovery
+          </button>
+          <button onclick="previewQueryPlan()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-4 py-2.5 rounded-lg transition">
+            Inspect Query Plan
+          </button>
+        </div>
+      </div>
+
+      <!-- Realtime Plan & Job Status -->
+      <div id="discovery-status-card" class="hidden bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-3">
+        <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+          <i data-lucide="loader" class="w-4 h-4 text-cyan-400 animate-spin"></i> Discovery Pipeline Running
+        </h3>
+        <div class="w-full bg-slate-900 rounded-full h-2.5">
+          <div id="discovery-progress-bar" class="bg-indigo-600 h-2.5 rounded-full" style="width: 15%"></div>
+        </div>
+        <p id="discovery-status-msg" class="text-xs text-slate-400">Initiating collection...</p>
+      </div>
+
+      <!-- Query Plan Modal / Area -->
+      <div id="query-plan-display" class="hidden bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-3">
+        <h3 class="text-sm font-semibold text-slate-200">Generated Multi-Layer Query Plan</h3>
+        <pre id="query-plan-json" class="text-[11px] bg-slate-900 p-3 rounded font-mono text-cyan-300 overflow-x-auto"></pre>
+      </div>
+    </section>
+
+    <!-- 3. FIVE UNIVERSAL SOURCES TAB -->
+    <section id="view-sources" class="view-panel hidden space-y-6">
+      <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
+        <h2 class="text-base font-semibold text-white flex items-center gap-2">
+          <i data-lucide="database" class="w-5 h-5 text-emerald-400"></i> Five Universal Source Subsystems
+        </h2>
+        <p class="text-xs text-slate-400 mt-1">All adapters operate under strict free-access and open data policies without paid APIs.</p>
+      </div>
+
+      <div id="sources-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- 4. DOCUMENTS REPOSITORY TAB -->
+    <section id="view-documents" class="view-panel hidden space-y-4">
+      <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex justify-between items-center">
+        <div>
+          <h2 class="text-base font-semibold text-white">Archived Engineering Documents</h2>
+          <p class="text-xs text-slate-400">Full-text PDFs, reports, datasheets, and scientific metadata</p>
+        </div>
+        <button onclick="loadDocuments()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded text-white flex items-center gap-1">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
+        </button>
+      </div>
+
+      <div class="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-slate-900 text-slate-400 uppercase text-[10px]">
+              <tr>
+                <th class="p-3">Title</th>
+                <th class="p-3">Source Category</th>
+                <th class="p-3">Source Adapter</th>
+                <th class="p-3">Access</th>
+                <th class="p-3">Status</th>
+                <th class="p-3">Action</th>
+              </tr>
+            </thead>
+            <tbody id="documents-tbody" class="divide-y divide-slate-700/60">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. KNOWLEDGE GRAPH EXPLORER TAB -->
+    <section id="view-graph" class="view-panel hidden space-y-4">
+      <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-white flex items-center gap-2">
+            <i data-lucide="share-2" class="w-5 h-5 text-indigo-400"></i> Six-Layer Engineering Knowledge Graph
+          </h2>
+          <p class="text-xs text-slate-400">Interactive multi-layer graph representation with evidence traceability</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="text" id="graph-search-input" placeholder="Center on entity..." class="bg-slate-900 border border-slate-600 rounded px-3 py-1.5 text-xs text-white">
+          <button onclick="refreshGraph()" class="bg-indigo-600 hover:bg-indigo-500 text-xs text-white px-3 py-1.5 rounded font-semibold">Load Graph</button>
+        </div>
+      </div>
+
+      <!-- Graph Legend -->
+      <div class="flex flex-wrap gap-2 text-[11px] items-center">
+        <span class="text-slate-400 text-xs font-semibold mr-1">Layers:</span>
+        <span class="px-2.5 py-1 rounded-full layer-pill-1 font-medium">Layer 1: Product</span>
+        <span class="px-2.5 py-1 rounded-full layer-pill-2 font-medium">Layer 2: Subsystem</span>
+        <span class="px-2.5 py-1 rounded-full layer-pill-3 font-medium">Layer 3: Component</span>
+        <span class="px-2.5 py-1 rounded-full layer-pill-4 font-medium">Layer 4: Material</span>
+        <span class="px-2.5 py-1 rounded-full layer-pill-5 font-medium">Layer 5: Principle</span>
+        <span class="px-2.5 py-1 rounded-full layer-pill-6 font-medium">Layer 6: Math Model</span>
+      </div>
+
+      <!-- Graph Canvas -->
+      <div id="graph-container"></div>
+    </section>
+
+    <!-- 6. IMPACT & CONSTRAINTS TAB -->
+    <section id="view-reasoning" class="view-panel hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Forward Impact Analysis -->
+        <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-4">
+          <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-emerald-400"></i> Forward Engineering Impact Analysis
+          </h3>
+          <p class="text-xs text-slate-400">
+            Start from a Material, Component or Physical parameter change and analyze how the effect propagates upwards to Product performance.
+          </p>
+          <div class="space-y-2">
+            <label class="text-xs text-slate-300">Starting Entity (Material / Component / Parameter)</label>
+            <input type="text" id="forward-start-input" value="Gallium Nitride" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
+          </div>
+          <div class="space-y-2">
+            <label class="text-xs text-slate-300">Proposed Change / Intervention</label>
+            <input type="text" id="forward-change-input" value="Replace Silicon with GaN (3.4 eV bandgap, 130 W/m*K)" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
+          </div>
+          <button onclick="runForwardReasoning()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-2 rounded transition">
+            Analyze Impact Propagation
+          </button>
+          <div id="forward-results" class="hidden text-xs bg-slate-900 p-3 rounded border border-slate-700 space-y-2 max-h-72 overflow-y-auto"></div>
+        </div>
+
+        <!-- Backward Constraint Analysis -->
+        <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-4">
+          <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+            <i data-lucide="arrow-down-left" class="w-4 h-4 text-amber-400"></i> Backward Engineering Constraint Analysis
+          </h3>
+          <p class="text-xs text-slate-400">
+            Start from a product performance bottleneck and trace root constraints down through subsystems, components, materials, and governing physical laws.
+          </p>
+          <div class="space-y-2">
+            <label class="text-xs text-slate-300">Target Product</label>
+            <input type="text" id="backward-product-input" value="LED Television" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
+          </div>
+          <div class="space-y-2">
+            <label class="text-xs text-slate-300">Observed Limitation / Bottleneck</label>
+            <input type="text" id="backward-limitation-input" value="Thermal dissipation bottleneck causing luminous efficacy drop" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
+          </div>
+          <button onclick="runBackwardReasoning()" class="w-full bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold py-2 rounded transition">
+            Trace Constraint Root Causes
+          </button>
+          <div id="backward-results" class="hidden text-xs bg-slate-900 p-3 rounded border border-slate-700 space-y-2 max-h-72 overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. INNOVATION OPPORTUNITIES TAB -->
+    <section id="view-innovation" class="view-panel hidden space-y-4">
+      <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex justify-between items-center">
+        <div>
+          <h2 class="text-base font-semibold text-white flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-5 h-5 text-indigo-400"></i> Evidence-Grounded Innovation Opportunities
+          </h2>
+          <p class="text-xs text-slate-400">Candidate interventions derived from engineering limitations, material trade-offs, and governing principles</p>
+        </div>
+        <button onclick="loadInnovationOpportunities()" class="bg-indigo-600 hover:bg-indigo-500 text-xs px-3 py-1.5 rounded text-white font-semibold">
+          Generate Reports
+        </button>
+      </div>
+
+      <div id="innovation-cards-container" class="space-y-4">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- 8. REVIEW QUEUE TAB -->
+    <section id="view-reviews" class="view-panel hidden space-y-4">
+      <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+        <h2 class="text-base font-semibold text-white">Human Expert Review Queue</h2>
+        <p class="text-xs text-slate-400">Approve or reject extracted entities and relationships before they enter the approved Knowledge Graph</p>
+      </div>
+
+      <div id="reviews-container" class="space-y-3">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- 9. JOBS & MONITORING TAB -->
+    <section id="view-jobs" class="view-panel hidden space-y-4">
+      <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex justify-between items-center">
+        <div>
+          <h2 class="text-base font-semibold text-white">Persistent Background Job Processing</h2>
+          <p class="text-xs text-slate-400">Task queue status, concurrency, and Gemini quota monitoring</p>
+        </div>
+        <button onclick="loadJobs()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded text-white flex items-center gap-1">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
+        </button>
+      </div>
+
+      <div id="jobs-container" class="space-y-3">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-slate-800 border-t border-slate-700 py-4 text-center text-xs text-slate-500">
+    ChainReaction of Innovation &bull; Multi-Layer Engineering Knowledge Representation & Reasoning &bull; Strict Free-Only Source Policy
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    lucide.createIcons();
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.view-panel').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white');
+        btn.classList.add('text-slate-300');
+      });
+      const targetPanel = document.getElementById(`view-${tabId}`);
+      const targetBtn = document.getElementById(`tab-${tabId}`);
+      if (targetPanel) targetPanel.classList.remove('hidden');
+      if (targetBtn) {
+        targetBtn.classList.add('bg-indigo-600', 'text-white');
+        targetBtn.classList.remove('text-slate-300');
+      }
+      if (tabId === 'graph') refreshGraph();
+      if (tabId === 'sources') loadSources();
+      if (tabId === 'documents') loadDocuments();
+      if (tabId === 'innovation') loadInnovationOpportunities();
+      if (tabId === 'reviews') loadReviews();
+      if (tabId === 'jobs') loadJobs();
+      lucide.createIcons();
+    }
+
+    async function loadOverview() {
+      try {
+        const res = await fetch('/api/v1/overview');
+        const data = await res.json();
+        document.getElementById('stat-adapters').innerText = data.sources.total_adapters;
+        document.getElementById('stat-documents').innerText = data.documents.total;
+        document.getElementById('stat-entities').innerText = data.extracted_knowledge.entities;
+        document.getElementById('stat-graph-nodes').innerText = data.knowledge_graph.total_nodes;
+
+        const geminiStatus = data.operations.gemini_status;
+        const geminiBadge = document.getElementById('gemini-model-label');
+        if (geminiStatus.configured) {
+          geminiBadge.innerText = `${geminiStatus.model} (${geminiStatus.quota.remaining} left)`;
+        } else {
+          geminiBadge.innerText = "Heuristic Extractor (Free/Offline)";
+        }
+      } catch (e) {
+        console.error("Overview fetch error", e);
+      }
+    }
+
+    async function launchDiscovery() {
+      const query = document.getElementById('discovery-query-input').value;
+      const limit = document.getElementById('discovery-limit').value;
+      const cats = Array.from(document.querySelectorAll('input[name="cat"]:checked')).map(el => el.value);
+
+      const statusCard = document.getElementById('discovery-status-card');
+      const statusMsg = document.getElementById('discovery-status-msg');
+      const progressBar = document.getElementById('discovery-progress-bar');
+      statusCard.classList.remove('hidden');
+      statusMsg.innerText = `Submitting autonomous job for: "${query}"...`;
+      progressBar.style.width = "20%";
+
+      try {
+        let url = `/api/v1/discovery/search?query=${encodeURIComponent(query)}&max_results=${limit}`;
+        cats.forEach(c => url += `&categories=${encodeURIComponent(c)}`);
+        const res = await fetch(url, { method: 'POST' });
+        const data = await res.json();
+        statusMsg.innerText = `Job ${data.job_id} scheduled in background queue. Tracking progress...`;
+        
+        let pollCount = 0;
+        const interval = setInterval(async () => {
+          pollCount++;
+          const jRes = await fetch(`/api/v1/jobs`);
+          const jobs = await jRes.json();
+          const currentJob = jobs.find(j => j.id === data.job_id);
+          if (currentJob) {
+            progressBar.style.width = `${currentJob.progress_pct}%`;
+            statusMsg.innerText = `Status: ${currentJob.status} (${currentJob.progress_pct}%) - Processed ${currentJob.processed_items || 0} documents`;
+            if (currentJob.status === 'COMPLETED' || currentJob.status === 'FAILED') {
+              clearInterval(interval);
+              loadOverview();
+            }
+          }
+          if (pollCount > 60) clearInterval(interval);
+        }, 2000);
+      } catch (e) {
+        statusMsg.innerText = `Error: ${e.message}`;
+      }
+    }
+
+    function startQuickDiscovery() {
+      const q = document.getElementById('quick-search-input').value;
+      document.getElementById('discovery-query-input').value = q;
+      switchTab('discovery');
+      launchDiscovery();
+    }
+
+    async function previewQueryPlan() {
+      const q = document.getElementById('discovery-query-input').value;
+      const res = await fetch(`/api/v1/discovery/plan?query=${encodeURIComponent(q)}`, { method: 'POST' });
+      const plan = await res.json();
+      document.getElementById('query-plan-display').classList.remove('hidden');
+      document.getElementById('query-plan-json').innerText = JSON.stringify(plan, null, 2);
+    }
+
+    async function loadSources() {
+      const res = await fetch('/api/v1/sources');
+      const data = await res.json();
+      const container = document.getElementById('sources-grid');
+      container.innerHTML = '';
+      data.adapters.forEach(a => {
+        const card = document.createElement('div');
+        card.className = "bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2";
+        card.innerHTML = `
+          <div class="flex justify-between items-start">
+            <h4 class="text-sm font-semibold text-white">${a.name}</h4>
+            <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/30">Free API</span>
+          </div>
+          <div class="text-[11px] text-slate-400">Category: <span class="text-slate-300 font-mono">${a.category}</span></div>
+          <div class="text-[11px] text-slate-400 truncate">Endpoint: <span class="text-indigo-400">${a.base_url}</span></div>
+          <div class="pt-2 flex justify-between items-center text-[11px]">
+            <span class="text-slate-400">Rate delay: ${a.rate_limit_delay_sec}s</span>
+            <button onclick="testSourceHealth('${a.name}')" class="text-xs bg-slate-700 hover:bg-slate-600 text-white px-2.5 py-1 rounded">Check Health</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    async function testSourceHealth(name) {
+      alert(`Testing public reachability for ${name}...`);
+      const res = await fetch(`/api/v1/sources/${encodeURIComponent(name)}/health`);
+      const data = await res.json();
+      alert(`Source: ${name}\nStatus: ${data.health.status}\nDetails: ${JSON.stringify(data.health)}`);
+    }
+
+    async function loadDocuments() {
+      const res = await fetch('/api/v1/documents?limit=50');
+      const data = await res.json();
+      const tbody = document.getElementById('documents-tbody');
+      tbody.innerHTML = '';
+      if (!data.items || data.items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-500">No documents collected yet. Run a discovery job above!</td></tr>`;
+        return;
+      }
+      data.items.forEach(d => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td class="p-3 font-medium text-white max-w-xs truncate">${d.title}</td>
+          <td class="p-3 text-slate-400">${d.source_category}</td>
+          <td class="p-3 text-slate-400">${d.source_name}</td>
+          <td class="p-3"><span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded">${d.open_access_status}</span></td>
+          <td class="p-3"><span class="text-[10px] bg-indigo-500/20 text-indigo-400 px-2 py-0.5 rounded">${d.download_status}</span></td>
+          <td class="p-3">
+            ${d.url ? `<a href="${d.url}" target="_blank" class="text-indigo-400 hover:underline">View Source</a>` : ''}
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    let network = null;
+    async function refreshGraph() {
+      const center = document.getElementById('graph-search-input').value;
+      let url = '/api/v1/graph/subgraph';
+      if (center) url += `?center=${encodeURIComponent(center)}`;
+
+      const res = await fetch(url);
+      const graphData = await res.json();
+
+      const layerColors = {
+        "Layer 1: Product": "#3b82f6",
+        "Layer 2: Subsystem": "#06b6d4",
+        "Layer 3: Component": "#10b981",
+        "Layer 4: Material": "#f59e0b",
+        "Layer 5: Physical/Chemical Principle": "#8b5cf6",
+        "Layer 6: Mathematical Model": "#ec4899",
+        "Unknown": "#64748b"
+      };
+
+      const nodes = new vis.DataSet(
+        graphData.nodes.map(n => ({
+          id: n.id,
+          label: n.label,
+          color: layerColors[n.layer] || "#64748b",
+          font: { color: "#ffffff", size: 12 },
+          shape: "box",
+          margin: 8
+        }))
+      );
+
+      const edges = new vis.DataSet(
+        graphData.edges.map(e => ({
+          from: e.from,
+          to: e.to,
+          label: e.label,
+          arrows: "to",
+          font: { color: "#94a3b8", size: 10 },
+          color: { color: "#475569" }
+        }))
+      );
+
+      const container = document.getElementById('graph-container');
+      const data = { nodes, edges };
+      const options = {
+        physics: {
+          stabilization: true,
+          barnesHut: { gravitationalConstant: -3000, springLength: 95 }
+        }
+      };
+      if (network) network.destroy();
+      network = new vis.Network(container, data, options);
+    }
+
+    async function runForwardReasoning() {
+      const start = document.getElementById('forward-start-input').value;
+      const change = document.getElementById('forward-change-input').value;
+      const res = await fetch(`/api/v1/reasoning/forward?starting_entity=${encodeURIComponent(start)}&property_change=${encodeURIComponent(change)}`, { method: 'POST' });
+      const data = await res.json();
+      
+      const out = document.getElementById('forward-results');
+      out.classList.remove('hidden');
+      out.innerHTML = `
+        <div class="font-bold text-emerald-400">Propagation Impact Results for: ${data.starting_entity} (${data.starting_layer})</div>
+        <div class="text-slate-300 mt-1">Intervention: ${data.parameter_or_property_change}</div>
+        <div class="text-slate-400 font-semibold mt-2">Product-Level Consequences:</div>
+        <ul class="list-disc pl-4 space-y-1">
+          ${data.product_performance_impacts.map(p => `<li><span class="text-white font-medium">${p.product}:</span> ${p.mechanism}</li>`).join('') || '<li>Direct product impact path simulated through power/thermal subsystem</li>'}
+        </ul>
+        <div class="text-slate-400 font-semibold mt-2">Supporting Governing Equations:</div>
+        <div class="font-mono text-cyan-300 text-[10px] space-y-1">
+          ${data.supporting_equations.map(eq => `<div>${eq}</div>`).join('')}
+        </div>
+      `;
+    }
+
+    async function runBackwardReasoning() {
+      const prod = document.getElementById('backward-product-input').value;
+      const lim = document.getElementById('backward-limitation-input').value;
+      const res = await fetch(`/api/v1/reasoning/backward?product_name=${encodeURIComponent(prod)}&limitation=${encodeURIComponent(lim)}`, { method: 'POST' });
+      const data = await res.json();
+      
+      const out = document.getElementById('backward-results');
+      out.classList.remove('hidden');
+      out.innerHTML = `
+        <div class="font-bold text-amber-400">Backward Root Cause Breakdown for: ${data.target_product_limitation}</div>
+        <div class="text-slate-400 font-semibold mt-2">Subsystem Bottlenecks:</div>
+        <ul class="list-disc pl-4 space-y-1">
+          ${data.subsystem_bottlenecks.map(s => `<li><span class="text-white font-medium">${s.subsystem}:</span> ${s.bottleneck}</li>`).join('')}
+        </ul>
+        <div class="text-slate-400 font-semibold mt-2">Material Property Limits:</div>
+        <ul class="list-disc pl-4 space-y-1">
+          ${data.material_property_limits.map(m => `<li><span class="text-white font-medium">${m.material}:</span> ${m.property_limit}</li>`).join('')}
+        </ul>
+      `;
+    }
+
+    async function loadInnovationOpportunities() {
+      const res = await fetch('/api/v1/innovation/opportunities');
+      const data = await res.json();
+      const container = document.getElementById('innovation-cards-container');
+      container.innerHTML = '';
+      data.opportunities.forEach(o => {
+        const card = document.createElement('div');
+        card.className = "bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-3";
+        card.innerHTML = `
+          <div class="flex justify-between items-start">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4 text-indigo-400"></i> ${o.title}
+            </h3>
+            <span class="text-xs font-mono bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded border border-indigo-500/30">Confidence: ${Math.round(o.confidence * 100)}%</span>
+          </div>
+          <div class="text-xs text-slate-300"><span class="font-semibold text-rose-400">Engineering Problem:</span> ${o.problem}</div>
+          <div class="text-xs text-slate-300"><span class="font-semibold text-emerald-400">Candidate Intervention:</span> ${o.candidate_intervention}</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-1">
+            <div class="bg-slate-900 p-3 rounded">
+              <span class="font-semibold text-cyan-400">Advantages:</span>
+              <ul class="list-disc pl-4 mt-1 space-y-0.5 text-slate-300">
+                ${o.advantages.map(a => `<li>${a}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="bg-slate-900 p-3 rounded">
+              <span class="font-semibold text-amber-400">Risks & Trade-offs:</span>
+              <ul class="list-disc pl-4 mt-1 space-y-0.5 text-slate-300">
+                ${o.trade_offs.map(t => `<li>${t}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-400 font-mono">
+            Equations: ${o.supporting_models.join(' &bull; ')}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    async function loadReviews() {
+      const res = await fetch('/api/v1/reviews/pending');
+      const data = await res.json();
+      const container = document.getElementById('reviews-container');
+      container.innerHTML = '';
+      if (!data.pending_entities || data.pending_entities.length === 0) {
+        container.innerHTML = `<div class="bg-slate-800 p-6 rounded-xl border border-slate-700 text-center text-slate-500 text-xs">No pending items in the review queue. All extracted items verified.</div>`;
+        return;
+      }
+      data.pending_entities.forEach(e => {
+        const item = document.createElement('div');
+        item.className = "bg-slate-800 p-4 rounded-xl border border-slate-700 flex justify-between items-center";
+        item.innerHTML = `
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-semibold text-white">${e.name}</span>
+              <span class="text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded">${e.layer}</span>
+              <span class="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded font-mono">Conf: ${Math.round(e.confidence * 100)}%</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-1">${e.description || 'No description provided'}</div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="reviewAction('ENTITY', '${e.id}', 'APPROVE')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded font-semibold">Approve</button>
+            <button onclick="reviewAction('ENTITY', '${e.id}', 'REJECT')" class="bg-rose-600 hover:bg-rose-500 text-white text-xs px-3 py-1.5 rounded font-semibold">Reject</button>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    async function reviewAction(type, id, action) {
+      await fetch(`/api/v1/reviews/${type}/${id}/action?action=${action}`, { method: 'POST' });
+      loadReviews();
+      loadOverview();
+    }
+
+    async function loadJobs() {
+      const res = await fetch('/api/v1/jobs');
+      const jobs = await res.json();
+      const container = document.getElementById('jobs-container');
+      container.innerHTML = '';
+      if (!jobs || jobs.length === 0) {
+        container.innerHTML = `<div class="bg-slate-800 p-6 rounded-xl border border-slate-700 text-center text-slate-500 text-xs">No background tasks found.</div>`;
+        return;
+      }
+      jobs.forEach(j => {
+        const item = document.createElement('div');
+        item.className = "bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2";
+        item.innerHTML = `
+          <div class="flex justify-between items-center text-xs">
+            <span class="font-semibold text-white">${j.job_type}: "${j.query}"</span>
+            <span class="font-mono ${j.status === 'COMPLETED' ? 'text-emerald-400' : j.status === 'RUNNING' ? 'text-cyan-400 animate-pulse' : 'text-slate-400'}">${j.status}</span>
+          </div>
+          <div class="w-full bg-slate-900 rounded-full h-2">
+            <div class="bg-indigo-600 h-2 rounded-full" style="width: ${j.progress_pct}%"></div>
+          </div>
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>Progress: ${j.progress_pct}% &bull; Processed: ${j.processed_items || 0} / ${j.total_items || 0}</span>
+            <span>${j.created_at ? new Date(j.created_at).toLocaleTimeString() : ''}</span>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    // Initial load
+    loadOverview();
+  </script>
+</body>
+</html>

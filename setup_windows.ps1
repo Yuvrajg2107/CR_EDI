@@ -15,13 +15,12 @@ Write-Host "Detected Python: $pythonVersion" -ForegroundColor Green
 Write-Host "Installing dependencies from requirements.txt..." -ForegroundColor Yellow
 python -m pip install -r requirements.txt
 
-# 3. Setup .env if missing
+# 3. Verify .env exists
 if (-not (Test-Path ".env")) {
-    Write-Host "Copying .env.example to .env..." -ForegroundColor Yellow
-    Copy-Item ".env.example" ".env"
-    Write-Host "Created .env. You can optionally add your GEMINI_API_KEY there." -ForegroundColor Green
+    Write-Host "WARNING: .env not found. Create .env in the project root before enabling live AI." -ForegroundColor Yellow
 }
 
 # 4. Launch Application
 Write-Host "`nStarting ChainReaction of Innovation Platform on http://127.0.0.1:8000 ..." -ForegroundColor Cyan
 python run.py
+

@@ -63,3 +63,4 @@ class SemanticScholarAdapter(BaseSourceAdapter):
                 return {"status": "ACTIVE" if resp.status_code == 200 else "DEGRADED", "code": resp.status_code}
         except Exception as e:
             return {"status": "OFFLINE", "error": str(e)}
+

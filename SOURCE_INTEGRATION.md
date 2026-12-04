@@ -68,3 +68,4 @@ To add a new free source without modifying core platform code:
    source_registry.register(DoajAdapter())
    ```
 4. The new source will automatically appear in the UI, discovery planner, and health monitors!
+

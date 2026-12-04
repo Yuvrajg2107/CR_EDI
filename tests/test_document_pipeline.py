@@ -46,3 +46,4 @@ def test_extract_from_html(tmp_path):
     assert "alert" not in extracted.text
     assert "LED Television Thermal Report" in extracted.text
     assert "65 Watts" in extracted.text
+

@@ -109,3 +109,4 @@ class KnowledgeGapDetector:
 
 
 gap_detector = KnowledgeGapDetector()
+

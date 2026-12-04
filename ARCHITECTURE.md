@@ -116,3 +116,4 @@
 - `backward_constraint.py`: Traces top-level product bottlenecks down to underlying material and physical constraints.
 - `gap_detector.py`: Scans the graph for structural omissions and generates targeted search queries.
 - `opportunity_engine.py`: Synthesizes candidate engineering interventions with advantages, trade-offs, and mathematical models.
+

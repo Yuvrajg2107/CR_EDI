@@ -62,3 +62,4 @@ def test_property_contradiction_detection():
     contradiction = evidence_validator.detect_property_contradictions(existing, contradicting)
     assert contradiction is not None
     assert "Contradiction" in contradiction
+

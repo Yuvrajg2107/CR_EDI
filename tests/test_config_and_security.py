@@ -42,3 +42,4 @@ def test_safe_file_path_traversal(tmp_path):
     # Must be stripped to basename only inside tmp_path
     assert resolved.parent == tmp_path.resolve()
     assert resolved.name == "cmd.exe"
+

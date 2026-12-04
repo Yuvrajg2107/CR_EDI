@@ -1,0 +1,120 @@
+"""Safe, idempotent, versioned SQLite/SQL schema migrations."""
+
+from typing import Dict, List, Tuple
+from sqlalchemy import inspect, text
+from sqlalchemy.engine import Engine
+from app.core.logging_config import logger
+
+
+# Additive column migrations keyed by table -> list of (column_name, SQLite/SQL type DDL)
+ADDITIVE_COLUMN_MIGRATIONS: Dict[str, List[Tuple[str, str]]] = {
+    "documents": [
+        ("publication_date", "VARCHAR(50)"),
+        ("revision", "VARCHAR(50)"),
+        ("external_id", "VARCHAR(150)"),
+        ("retrieval_date", "DATETIME"),
+        ("archive_status", "VARCHAR(50) DEFAULT 'LOCAL_ONLY'"),
+        ("archive_path", "VARCHAR(500)"),
+        ("extraction_model", "VARCHAR(120)"),
+        ("extraction_method", "VARCHAR(60)"),
+        ("validation_status", "VARCHAR(50) DEFAULT 'PENDING'"),
+        ("full_text_path", "VARCHAR(500)"),
+    ],
+    "processing_jobs": [
+        ("agent_role", "VARCHAR(80)"),
+        ("research_objective", "TEXT"),
+        ("priority", "INTEGER DEFAULT 5"),
+        ("input_refs_json", "TEXT"),
+        ("current_stage", "VARCHAR(100)"),
+        ("attempt_count", "INTEGER DEFAULT 0"),
+        ("max_attempts", "INTEGER DEFAULT 3"),
+        ("next_eligible_at", "DATETIME"),
+        ("checkpoint_json", "TEXT"),
+        ("output_refs_json", "TEXT"),
+        ("worker_id", "VARCHAR(100)"),
+        ("heartbeat_at", "DATETIME"),
+        ("lease_expires_at", "DATETIME"),
+        ("depends_on_job_id", "VARCHAR(36)"),
+        ("dedup_key", "VARCHAR(128)"),
+        ("document_id", "VARCHAR(36)"),
+        ("quota_restriction_type", "VARCHAR(60)"),
+    ],
+    "extracted_entities": [
+        ("extraction_method", "VARCHAR(60) DEFAULT 'MANUAL'"),
+        ("extraction_model", "VARCHAR(120)"),
+        ("approved_by", "VARCHAR(120)"),
+        ("approved_at", "DATETIME"),
+    ],
+    "extracted_properties": [
+        ("extraction_method", "VARCHAR(60) DEFAULT 'MANUAL'"),
+        ("extraction_model", "VARCHAR(120)"),
+        ("approved_by", "VARCHAR(120)"),
+        ("approved_at", "DATETIME"),
+    ],
+    "extracted_relationships": [
+        ("extraction_method", "VARCHAR(60) DEFAULT 'MANUAL'"),
+        ("extraction_model", "VARCHAR(120)"),
+        ("approved_by", "VARCHAR(120)"),
+        ("approved_at", "DATETIME"),
+    ],
+    "mathematical_models": [
+        ("extraction_method", "VARCHAR(60) DEFAULT 'MANUAL'"),
+        ("extraction_model", "VARCHAR(120)"),
+        ("approved_by", "VARCHAR(120)"),
+        ("approved_at", "DATETIME"),
+    ],
+    "evidence_records": [
+        ("extraction_provider", "VARCHAR(50)"),
+        ("extraction_model", "VARCHAR(120)"),
+        ("extraction_timestamp", "DATETIME"),
+        ("human_review_status", "VARCHAR(50) DEFAULT 'PENDING'"),
+        ("is_heuristic_generated", "BOOLEAN DEFAULT 0"),
+    ],
+    "review_history": [
+        ("reviewer", "VARCHAR(100) DEFAULT 'human_expert'"),
+    ],
+    "ai_quota_usage_windows": [
+        ("workload", "VARCHAR(20) DEFAULT 'FORGER'"),
+        ("quota_scope", "VARCHAR(80) DEFAULT 'gemini:FORGER'"),
+    ],
+    "ai_quota_reservations": [
+        ("workload", "VARCHAR(20) DEFAULT 'FORGER'"),
+        ("quota_scope", "VARCHAR(80) DEFAULT 'gemini:FORGER'"),
+    ],
+    "ai_provider_states": [
+        ("workload", "VARCHAR(20) DEFAULT 'FORGER'"),
+    ],
+    "ai_request_logs": [
+        ("workload", "VARCHAR(20) DEFAULT 'FORGER'"),
+        ("quota_scope", "VARCHAR(80) DEFAULT 'gemini:FORGER'"),
+        ("request_purpose", "VARCHAR(120)"),
+    ],
+    "knowledge_gaps": [
+        ("cooldown_until", "DATETIME"),
+    ],
+}
+
+
+def run_safe_migrations(engine: Engine) -> List[str]:
+    """
+    Apply additive non-destructive migrations on existing tables without touching existing rows.
+    Returns list of applied migration descriptions.
+    """
+    applied: List[str] = []
+    inspector = inspect(engine)
+    existing_tables = set(inspector.get_table_names())
+
+    with engine.begin() as conn:
+        for table_name, columns in ADDITIVE_COLUMN_MIGRATIONS.items():
+            if table_name not in existing_tables:
+                continue
+            existing_cols = {c["name"] for c in inspector.get_columns(table_name)}
+            for col_name, col_ddl in columns:
+                if col_name not in existing_cols:
+                    stmt = f'ALTER TABLE "{table_name}" ADD COLUMN "{col_name}" {col_ddl}'
+                    conn.execute(text(stmt))
+                    msg = f"{table_name}.{col_name}"
+                    applied.append(msg)
+                    logger.info(f"Applied additive schema migration: {msg}")
+    return applied
+

@@ -1,0 +1,32 @@
+name: Forger Infrastructure Watchdog (Monitoring-Only Default)
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run infrastructure preflight & desired-state check
+        env:
+          OCI_COMPARTMENT_ID: ${{ secrets.OCI_COMPARTMENT_ID }}
+          DESIRED_STATE: ${{ vars.CHAINREACTION_DESIRED_STATE || 'STOPPED' }}
+          AUTO_RECOVERY_ENABLED: ${{ vars.INFRASTRUCTURE_AUTO_RECOVERY_ENABLED || 'false' }}
+        run: |
+          python -m infrastructure.preflight
+          echo "Desired state: $DESIRED_STATE | Auto-recovery: $AUTO_RECOVERY_ENABLED"
+          echo "Monitoring-only mode active until OCI credentials and user recovery approval are configured."
+

@@ -1,10 +1,17 @@
-"""Innovation Opportunity Discovery Engine: Generates evidence-grounded engineering innovation candidates."""
+"""Innovation Opportunity Discovery Engine: Graph & DB-driven hypothesis generation."""
 
-from typing import List, Dict, Any, Optional
-import networkx as nx
+import json
+from typing import Any, Dict, List, Optional
+from sqlalchemy.orm import Session
+from app.database.session import SessionLocal
 from app.graph.manager import graph_manager
-from app.models.schemas import ControlledPredicate
-from app.core.logging_config import logger
+from app.models.database import (
+    ExtractedEntityModel,
+    ExtractedPropertyModel,
+    ExtractedRelationshipModel,
+    KnowledgeGapModel,
+    MathematicalModelModel,
+)
 
 
 class InnovationOpportunity:
@@ -24,7 +31,8 @@ class InnovationOpportunity:
         evidence_basis: List[str],
         feasibility_notes: str,
         uncertainty_analysis: str,
-        confidence: float = 0.8
+        confidence: float = 0.75,
+        hypothesis_status: str = "HYPOTHESIS_REQUIRING_VERIFICATION",
     ):
         self.title = title
         self.problem = problem
@@ -41,10 +49,12 @@ class InnovationOpportunity:
         self.feasibility_notes = feasibility_notes
         self.uncertainty_analysis = uncertainty_analysis
         self.confidence = confidence
+        self.hypothesis_status = hypothesis_status
 
     def to_dict(self) -> Dict[str, Any]:
         return {
             "title": self.title,
+            "hypothesis_status": self.hypothesis_status,
             "problem": self.problem,
             "affected_product": self.affected_product,
             "affected_subsystem": self.affected_subsystem,
@@ -58,110 +68,141 @@ class InnovationOpportunity:
             "evidence_basis": self.evidence_basis,
             "feasibility_notes": self.feasibility_notes,
             "uncertainty_analysis": self.uncertainty_analysis,
-            "confidence": self.confidence
+            "confidence": self.confidence,
         }
 
 
 class InnovationDiscoveryEngine:
-    """Discovers high-value engineering intervention points across the Six Knowledge Layers."""
-    
+    """
+    Discovers candidate engineering innovation hypotheses by analyzing the actual
+    approved knowledge graph, shared component-material topologies, open gaps, and approved models.
+    """
+
     def __init__(self, gm=graph_manager):
         self.gm = gm
 
-    def discover_opportunities(self, domain_filter: Optional[str] = None) -> List[InnovationOpportunity]:
+    def discover_opportunities(
+        self,
+        domain_filter: Optional[str] = None,
+        db: Optional[Session] = None,
+    ) -> List[InnovationOpportunity]:
         g = self.gm.graph
         opportunities: List[InnovationOpportunity] = []
-        
-        # Analyze material substitution candidates
-        # E.g. Wide bandgap semiconductors (GaN / SiC) replacing Silicon in power switches
-        has_silicon = any("silicon" in n.lower() for n in g.nodes)
-        has_gan = any("gallium nitride" in n.lower() or "gan" in n.lower() for n in g.nodes)
-        
-        if has_silicon or has_gan:
-            opportunities.append(InnovationOpportunity(
-                title="Wide-Bandgap GaN Substrate Substitution in High-Frequency Power Switching",
-                problem="Silicon power MOSFETs experience severe switching losses and thermal accumulation at frequencies above 100 kHz due to reverse recovery charge and lower critical breakdown field.",
-                affected_product="LED Television / High-Efficiency Switched-Mode Power Supply",
-                affected_subsystem="Power Management Subsystem",
-                components=["Power MOSFET", "Gate Driver", "Heat Sink"],
-                materials=["Silicon (Si)", "Gallium Nitride (GaN)"],
-                principles=["Joule Heating", "Carrier Recombination", "Electric Field Breakdown"],
-                candidate_intervention="Replace traditional Silicon switching FETs with Gallium Nitride (GaN-on-Si) high-electron-mobility transistors (HEMT).",
-                supporting_models=[
-                    "Switching Loss: P_sw = 0.5 * V_ds * I_d * (t_r + t_f) * f_sw",
-                    "Baliga Figure of Merit: BFOM = epsilon * mu * E_c^3 (GaN possesses ~1000x higher theoretical BFOM than Si)"
-                ],
-                advantages=[
-                    "Near-zero reverse recovery charge (Q_rr)",
-                    "Substantial reduction in heatsink volume and package mass",
-                    "Permits 5x higher switching frequencies, drastically shrinking magnetic inductor sizes"
-                ],
-                trade_offs=[
-                    "Higher raw wafer fabrication cost compared to mature silicon bulk wafers",
-                    "Steeper gate driving sensitivity requiring tightly routed parasitics"
-                ],
-                evidence_basis=[
-                    "Published literature across IEEE Transactions on Power Electronics",
-                    "CODATA fundamental electronic parameters for GaN (E_g = 3.4 eV, E_c = 3.3 MV/cm vs Si E_c = 0.3 MV/cm)"
-                ],
-                feasibility_notes="Commercially proven in consumer fast chargers; requires redesign of PCB gate drive loop inductances.",
-                uncertainty_analysis="Candidate innovation grounded in verified physical constants; exact efficiency gain depends on topology operating points.",
-                confidence=0.91
-            ))
 
-        # Thermal dissipation enhancement opportunity
-        has_thermal = any("thermal" in n.lower() or "heat" in n.lower() for n in g.nodes)
-        if has_thermal:
-            opportunities.append(InnovationOpportunity(
-                title="Vapor Chamber Direct Phase-Change Thermal Integration for Compact Displays",
-                problem="High-brightness LED backlights create localized thermal hotspots, accelerating phosphor degradation and reducing quantum efficiency.",
-                affected_product="High-Luminance LED Display",
-                affected_subsystem="Thermal Management Subsystem",
-                components=["Heat Sink", "LED Array Backlight"],
-                materials=["Aluminium (Al)", "Copper (Cu)", "Deionized Water Working Fluid"],
-                principles=["Fourier Heat Conduction", "Latent Heat of Vaporization", "Capillary Pumping"],
-                candidate_intervention="Integrate two-phase planar vapor chambers directly beneath high-flux emitter clusters instead of solid extruded aluminium spreaders.",
-                supporting_models=[
-                    "Effective Thermal Conductivity: k_eff = q * L / (A * Delta_T)",
-                    "Capillary Limit Formulation: Delta_P_cap >= Delta_P_vapor + Delta_P_liquid + Delta_P_gravity"
-                ],
-                advantages=[
-                    "Isothermal spreading across large surface areas",
-                    "Eliminates localized emitter temperature hotspots (> 15 K reduction)",
-                    "Extends LED operating lifespan and luminous stability"
-                ],
-                trade_offs=[
-                    "Increased structural manufacturing assembly complexity",
-                    "Hermetic seal integrity requirements over product lifecycle"
-                ],
-                evidence_basis=[
-                    "NASA Technical Reports on two-phase thermal management devices",
-                    "ASME Journal of Heat Transfer experimental measurements"
-                ],
-                feasibility_notes="High technical feasibility with existing stamping and sintering manufacturing lines.",
-                uncertainty_analysis="Model assumes steady-state heat flux; transient shock conditions require additional experimental testing.",
-                confidence=0.88
-            ))
+        # Collect approved graph nodes grouped by layer
+        products = [n for n, d in g.nodes(data=True) if "Product" in d.get("layer", "") and d.get("review_status", "APPROVED") == "APPROVED"]
+        subsystems = [n for n, d in g.nodes(data=True) if "Subsystem" in d.get("layer", "") and d.get("review_status", "APPROVED") == "APPROVED"]
+        components = [n for n, d in g.nodes(data=True) if "Component" in d.get("layer", "") and d.get("review_status", "APPROVED") == "APPROVED"]
+        materials = [n for n, d in g.nodes(data=True) if "Material" in d.get("layer", "") and d.get("review_status", "APPROVED") == "APPROVED"]
+        principles = [n for n, d in g.nodes(data=True) if "Principle" in d.get("layer", "") and d.get("review_status", "APPROVED") == "APPROVED"]
 
-        # Generic innovation analysis if specific materials not populated yet
-        if not opportunities:
-            opportunities.append(InnovationOpportunity(
-                title="Cross-Layer Material-Thermal Optimization Framework",
-                problem="Subsystem performance bottlenecks resulting from thermal boundaries between component semiconductors and chassis heat sinks.",
-                affected_product="Engineering Product",
-                affected_subsystem="Power / Cooling Subsystem",
-                components=["Power Converter", "Heat Exchanger"],
-                materials=["High-k Thermal Interface Material", "Copper Baseplate"],
-                principles=["Thermal Boundary Resistance", "Fourier Law"],
-                candidate_intervention="Introduce phase-change thermal interface materials with anisotropic diamond nanoparticles.",
-                supporting_models=["Fourier Law: q = -k * dT/dx"],
-                advantages=["Reduces junction-to-case thermal impedance"],
-                trade_offs=["Increased interface material unit cost"],
-                evidence_basis=["Materials Project open thermophysical data"],
-                feasibility_notes="Requires dispensing equipment calibration.",
-                uncertainty_analysis="Empirical contact resistance depends on surface roughness.",
-                confidence=0.78
-            ))
+        close_db = False
+        if db is None:
+            db = SessionLocal()
+            close_db = True
+
+        try:
+            approved_models = (
+                db.query(MathematicalModelModel)
+                .filter(MathematicalModelModel.review_status == "APPROVED")
+                .all()
+            )
+            model_strs = [f"{m.model_name}: {m.equation}" for m in approved_models] or [
+                "No approved quantitative models linked yet — manual validation required."
+            ]
+
+            # 1. Detect multi-material alternatives connected to the same component
+            for comp in components:
+                comp_materials = [
+                    tgt for tgt in g.successors(comp)
+                    if "Material" in g.nodes[tgt].get("layer", "")
+                ]
+                if len(comp_materials) >= 2:
+                    parent_subs = [src for src in g.predecessors(comp) if "Subsystem" in g.nodes[src].get("layer", "")]
+                    parent_prods = []
+                    for sub in parent_subs:
+                        parent_prods.extend([src for src in g.predecessors(sub) if "Product" in g.nodes[src].get("layer", "")])
+                    comp_prins = [tgt for tgt in g.successors(comp) if "Principle" in g.nodes[tgt].get("layer", "")]
+
+                    title = f"Material Substitution Analysis for {comp}: {' vs '.join(comp_materials[:3])}"
+                    if domain_filter and domain_filter.lower() not in (title + " " + comp).lower():
+                        continue
+                    opportunities.append(
+                        InnovationOpportunity(
+                            title=title,
+                            problem=f"{comp} currently maps to multiple candidate materials ({', '.join(comp_materials)}), creating performance/thermal trade-offs.",
+                            affected_product=", ".join(parent_prods) or (products[0] if products else "Unlinked Product"),
+                            affected_subsystem=", ".join(parent_subs) or "Unlinked Subsystem",
+                            components=[comp],
+                            materials=comp_materials,
+                            principles=comp_prins or principles[:2],
+                            candidate_intervention=f"Evaluate comparative substitution among {', '.join(comp_materials)} in {comp}.",
+                            supporting_models=model_strs[:3],
+                            advantages=["Derived directly from verified multi-material edges in approved knowledge graph."],
+                            trade_offs=["Requires quantitative property comparison and operating-condition verification."],
+                            evidence_basis=[f"Approved graph edges linking {comp} -> {m}" for m in comp_materials],
+                            feasibility_notes="Hypothesis derived from approved graph structure; verify datasheet ratings before design changes.",
+                            uncertainty_analysis="Quantitative delta depends on missing/pending property records.",
+                            confidence=0.78,
+                        )
+                    )
+
+            # 2. Detect cross-layer substitution candidates across unlinked materials in same graph
+            if not opportunities and len(materials) >= 2:
+                mat_list = materials[:3]
+                opportunities.append(
+                    InnovationOpportunity(
+                        title=f"Cross-Material Performance Trade-Off Study: {' vs '.join(mat_list)}",
+                        problem="Approved materials in graph lack direct comparative benchmarks across shared operating regimes.",
+                        affected_product=products[0] if products else "Engineering System",
+                        affected_subsystem=subsystems[0] if subsystems else "System Architecture",
+                        components=components[:2],
+                        materials=mat_list,
+                        principles=principles[:2],
+                        candidate_intervention=f"Benchmark {mat_list[0]} against {mat_list[1]} for thermal/electrical bottlenecks.",
+                        supporting_models=model_strs[:2],
+                        advantages=["Identifies unexplored cross-layer substitution candidates."],
+                        trade_offs=["Missing verified property measurements must be collected first."],
+                        evidence_basis=[f"Approved graph nodes: {', '.join(mat_list)}"],
+                        feasibility_notes="Hypothesis generated from graph topology.",
+                        uncertainty_analysis="Insufficient quantitative property coverage in current approved records.",
+                        confidence=0.65,
+                    )
+                )
+
+            # 3. Surface top open knowledge gaps as research-driven innovation opportunities
+            open_gaps = (
+                db.query(KnowledgeGapModel)
+                .filter(KnowledgeGapModel.status.in_(["OPEN", "PLANNED"]))
+                .order_by(KnowledgeGapModel.priority.asc())
+                .limit(3)
+                .all()
+            )
+            for gap in open_gaps:
+                if domain_filter and domain_filter.lower() not in (gap.associated_entity + " " + gap.description).lower():
+                    continue
+                opportunities.append(
+                    InnovationOpportunity(
+                        title=f"Research Opportunity ({gap.gap_type}): {gap.associated_entity}",
+                        problem=gap.description,
+                        affected_product=products[0] if products else gap.associated_entity,
+                        affected_subsystem=subsystems[0] if subsystems else "Cross-Layer",
+                        components=[gap.associated_entity] if "Component" in gap.layer else [],
+                        materials=[gap.associated_entity] if "Material" in gap.layer else [],
+                        principles=[],
+                        candidate_intervention=gap.research_objective,
+                        supporting_models=model_strs[:1],
+                        advantages=["Closes verified structural/evidence gap in the six-layer knowledge base."],
+                        trade_offs=["Requires targeted document collection and human validation."],
+                        evidence_basis=[f"KnowledgeGap ID {gap.id}: {gap.expected_information}"],
+                        feasibility_notes="Actionable via Autonomous Research Control Center.",
+                        uncertainty_analysis="Hypothesis pending source retrieval and human review.",
+                        confidence=0.70,
+                    )
+                )
+        finally:
+            if close_db:
+                db.close()
 
         return opportunities
 

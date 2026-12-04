@@ -76,3 +76,4 @@ class NistConstantsAdapter(BaseSourceAdapter):
 
     def check_health(self) -> Dict[str, Any]:
         return {"status": "ACTIVE", "constants_indexed": len(self.KNOWN_CONSTANTS)}
+

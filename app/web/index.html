@@ -3,18 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ChainReaction of Innovation | Universal Engineering Knowledge Platform</title>
-  <!-- Tailwind CSS CDN -->
+  <title>ChainReaction of Innovation | Autonomous Engineering Intelligence Platform</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Vis.js Network for interactive Knowledge Graph -->
   <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     #graph-container {
       width: 100%;
-      height: 600px;
-      border: 1px solid #e2e8f0;
+      height: 580px;
+      border: 1px solid #334155;
       background: #0f172a;
       border-radius: 0.5rem;
     }
@@ -38,81 +35,72 @@
         <div>
           <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
             ChainReaction of Innovation
-            <span class="text-xs bg-indigo-500/20 text-indigo-400 px-2 py-0.5 rounded border border-indigo-500/30">v1.0</span>
+            <span class="text-xs bg-indigo-500/20 text-indigo-400 px-2 py-0.5 rounded border border-indigo-500/30">v2.0</span>
           </h1>
-          <p class="text-xs text-slate-400">Universal Engineering Knowledge Discovery & Reasoning Engine</p>
+          <p class="text-xs text-slate-400">Multi-Layer Engineering Knowledge Representation & Autonomous Intelligence</p>
         </div>
       </div>
-      <div class="flex items-center space-x-4">
-        <div id="gemini-badge" class="text-xs bg-slate-700/60 px-3 py-1.5 rounded-full border border-slate-600 flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="gemini-model-label">Gemini: Loading...</span>
+      <div class="flex items-center space-x-3">
+        <div id="ai-mode-badge" class="text-xs bg-slate-700/60 px-3 py-1.5 rounded-full border border-slate-600 flex items-center gap-2">
+          <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="gemini-model-label">AI Status: Loading...</span>
         </div>
-        <a href="#discovery" onclick="switchTab('discovery')" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3 py-2 rounded-md shadow transition flex items-center gap-1">
-          <i data-lucide="search" class="w-4 h-4"></i> New Discovery
-        </a>
+        <button onclick="switchTab('chat')" class="bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold px-3 py-2 rounded-md shadow transition flex items-center gap-1">
+          <i data-lucide="message-square" class="w-4 h-4"></i> Ask AI
+        </button>
       </div>
     </div>
 
     <!-- Navigation Tabs -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-700/60">
-      <nav class="flex space-x-1 py-2 overflow-x-auto text-xs font-medium">
-        <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn px-3 py-1.5 rounded-md text-white bg-indigo-600 flex items-center gap-1.5">
-          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Overview
-        </button>
-        <button onclick="switchTab('discovery')" id="tab-discovery" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5">
-          <i data-lucide="compass" class="w-3.5 h-3.5"></i> Universal Discovery
-        </button>
-        <button onclick="switchTab('sources')" id="tab-sources" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5">
-          <i data-lucide="database" class="w-3.5 h-3.5"></i> 5 Universal Sources
-        </button>
-        <button onclick="switchTab('documents')" id="tab-documents" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5">
-          <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Documents
-        </button>
-        <button onclick="switchTab('graph')" id="tab-graph" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5">
-          <i data-lucide="share-2" class="w-3.5 h-3.5"></i> 6-Layer Graph
-        </button>
-        <button onclick="switchTab('reasoning')" id="tab-reasoning" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5">
-          <i data-lucide="git-merge" class="w-3.5 h-3.5"></i> Impact & Constraints
-        </button>
-        <button onclick="switchTab('innovation')" id="tab-innovation" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Innovation Reports
-        </button>
-        <button onclick="switchTab('reviews')" id="tab-reviews" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5">
-          <i data-lucide="check-square" class="w-3.5 h-3.5"></i> Review Queue
-        </button>
-        <button onclick="switchTab('jobs')" id="tab-jobs" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5">
-          <i data-lucide="cpu" class="w-3.5 h-3.5"></i> Jobs & Monitoring
-        </button>
+      <nav class="flex space-x-1 py-2 overflow-x-auto text-xs font-medium whitespace-nowrap">
+        <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn px-3 py-1.5 rounded-md text-white bg-indigo-600 flex items-center gap-1.5"><i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Overview</button>
+        <button onclick="switchTab('chat')" id="tab-chat" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="bot" class="w-3.5 h-3.5"></i> Conversational AI</button>
+        <button onclick="switchTab('agents')" id="tab-agents" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="cpu" class="w-3.5 h-3.5"></i> Agent Control</button>
+        <button onclick="switchTab('quotas')" id="tab-quotas" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="gauge" class="w-3.5 h-3.5"></i> API &amp; Quotas</button>
+        <button onclick="switchTab('gaps')" id="tab-gaps" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="radar" class="w-3.5 h-3.5"></i> Knowledge Gaps</button>
+        <button onclick="switchTab('discovery')" id="tab-discovery" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="compass" class="w-3.5 h-3.5"></i> Universal Discovery</button>
+        <button onclick="switchTab('sources')" id="tab-sources" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="database" class="w-3.5 h-3.5"></i> 5 Sources</button>
+        <button onclick="switchTab('documents')" id="tab-documents" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="file-text" class="w-3.5 h-3.5"></i> Documents</button>
+        <button onclick="switchTab('graph')" id="tab-graph" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="share-2" class="w-3.5 h-3.5"></i> 6-Layer Graph</button>
+        <button onclick="switchTab('reasoning')" id="tab-reasoning" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="git-merge" class="w-3.5 h-3.5"></i> Impact &amp; Constraints</button>
+        <button onclick="switchTab('innovation')" id="tab-innovation" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Reports</button>
+        <button onclick="switchTab('reviews')" id="tab-reviews" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="check-square" class="w-3.5 h-3.5"></i> Review Queue</button>
+        <button onclick="switchTab('storage')" id="tab-storage" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="hard-drive" class="w-3.5 h-3.5"></i> Drive &amp; Storage</button>
+        <button onclick="switchTab('jobs')" id="tab-jobs" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="list-checks" class="w-3.5 h-3.5"></i> Jobs</button>
       </nav>
     </div>
   </header>
 
-  <!-- Main Content Area -->
   <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
 
     <!-- 1. OVERVIEW TAB -->
     <section id="view-overview" class="view-panel space-y-6">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-          <div class="text-xs text-slate-400 font-medium">Universal Adapters</div>
-          <div id="stat-adapters" class="text-2xl font-bold text-cyan-400 mt-1">14</div>
-          <div class="text-[11px] text-slate-500 mt-1">Across 5 Free Categories</div>
+          <div class="text-xs text-slate-400 font-medium">Source Adapters</div>
+          <div id="stat-adapters" class="text-2xl font-bold text-cyan-400 mt-1">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">5 Universal Categories</div>
         </div>
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-          <div class="text-xs text-slate-400 font-medium">Archived Documents</div>
+          <div class="text-xs text-slate-400 font-medium">Documents</div>
           <div id="stat-documents" class="text-2xl font-bold text-indigo-400 mt-1">0</div>
-          <div class="text-[11px] text-slate-500 mt-1">Papers, Patents, Specs & Data</div>
+          <div class="text-[11px] text-slate-500 mt-1">Papers, Patents, Specs &amp; Data</div>
         </div>
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-          <div class="text-xs text-slate-400 font-medium">Extracted Entities</div>
-          <div id="stat-entities" class="text-2xl font-bold text-emerald-400 mt-1">0</div>
-          <div class="text-[11px] text-slate-500 mt-1">Across 6 Knowledge Layers</div>
+          <div class="text-xs text-slate-400 font-medium">Approved Entities</div>
+          <div id="stat-approved" class="text-2xl font-bold text-emerald-400 mt-1">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">Total staged: <span id="stat-entities">0</span></div>
         </div>
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-          <div class="text-xs text-slate-400 font-medium">Knowledge Graph Nodes</div>
+          <div class="text-xs text-slate-400 font-medium">Approved Graph Nodes</div>
           <div id="stat-graph-nodes" class="text-2xl font-bold text-pink-400 mt-1">0</div>
-          <div class="text-[11px] text-slate-500 mt-1">Evidence-linked Multi-hop Edges</div>
+          <div class="text-[11px] text-slate-500 mt-1">Edges: <span id="stat-graph-edges">0</span></div>
+        </div>
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+          <div class="text-xs text-slate-400 font-medium">Review Queue</div>
+          <div id="stat-pending-reviews" class="text-2xl font-bold text-amber-400 mt-1">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">Open Gaps: <span id="stat-open-gaps">0</span></div>
         </div>
       </div>
 
@@ -122,318 +110,328 @@
           <i data-lucide="layers" class="w-4 h-4 text-cyan-400"></i> The Six Engineering Knowledge Layers
         </h2>
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2">
-          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-blue-500">
-            <span class="text-[10px] uppercase font-bold text-blue-400">Layer 1</span>
-            <div class="text-xs font-semibold text-white mt-1">Product</div>
-            <div class="text-[10px] text-slate-400 mt-0.5">LED TV, Electric Vehicle</div>
-          </div>
-          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-cyan-500">
-            <span class="text-[10px] uppercase font-bold text-cyan-400">Layer 2</span>
-            <div class="text-xs font-semibold text-white mt-1">Subsystem</div>
-            <div class="text-[10px] text-slate-400 mt-0.5">Power, Display, Cooling</div>
-          </div>
-          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-emerald-500">
-            <span class="text-[10px] uppercase font-bold text-emerald-400">Layer 3</span>
-            <div class="text-xs font-semibold text-white mt-1">Component</div>
-            <div class="text-[10px] text-slate-400 mt-0.5">MOSFET, LED, Heat Sink</div>
-          </div>
-          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-amber-500">
-            <span class="text-[10px] uppercase font-bold text-amber-400">Layer 4</span>
-            <div class="text-xs font-semibold text-white mt-1">Material</div>
-            <div class="text-[10px] text-slate-400 mt-0.5">GaN, Si, Copper, LiFePO4</div>
-          </div>
-          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-purple-500">
-            <span class="text-[10px] uppercase font-bold text-purple-400">Layer 5</span>
-            <div class="text-xs font-semibold text-white mt-1">Principle</div>
-            <div class="text-[10px] text-slate-400 mt-0.5">Electroluminescence</div>
-          </div>
-          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-pink-500">
-            <span class="text-[10px] uppercase font-bold text-pink-400">Layer 6</span>
-            <div class="text-xs font-semibold text-white mt-1">Math Model</div>
-            <div class="text-[10px] text-slate-400 mt-0.5">Fourier Law, Shockley</div>
-          </div>
+          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-blue-500"><span class="text-[10px] uppercase font-bold text-blue-400">Layer 1</span><div class="text-xs font-semibold text-white mt-1">Product</div><div class="text-[10px] text-slate-400 mt-0.5">System-level product</div></div>
+          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-cyan-500"><span class="text-[10px] uppercase font-bold text-cyan-400">Layer 2</span><div class="text-xs font-semibold text-white mt-1">Subsystem</div><div class="text-[10px] text-slate-400 mt-0.5">Power, Display, Cooling</div></div>
+          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-emerald-500"><span class="text-[10px] uppercase font-bold text-emerald-400">Layer 3</span><div class="text-xs font-semibold text-white mt-1">Component</div><div class="text-[10px] text-slate-400 mt-0.5">MOSFET, LED, Heat Sink</div></div>
+          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-amber-500"><span class="text-[10px] uppercase font-bold text-amber-400">Layer 4</span><div class="text-xs font-semibold text-white mt-1">Material</div><div class="text-[10px] text-slate-400 mt-0.5">GaN, Si, Alloys</div></div>
+          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-purple-500"><span class="text-[10px] uppercase font-bold text-purple-400">Layer 5</span><div class="text-xs font-semibold text-white mt-1">Principle</div><div class="text-[10px] text-slate-400 mt-0.5">Physical/Chem Laws</div></div>
+          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-pink-500"><span class="text-[10px] uppercase font-bold text-pink-400">Layer 6</span><div class="text-xs font-semibold text-white mt-1">Math Model</div><div class="text-[10px] text-slate-400 mt-0.5">Governing Equations</div></div>
         </div>
       </div>
 
-      <!-- Quick Action Cards -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-3">
-          <h3 class="text-sm font-semibold text-white flex items-center gap-2">
-            <i data-lucide="play-circle" class="w-4 h-4 text-indigo-400"></i> Fast Engineering Discovery
-          </h3>
-          <p class="text-xs text-slate-400">Launch an autonomous search across all 5 free categories for an engineering topic.</p>
+          <h3 class="text-sm font-semibold text-white flex items-center gap-2"><i data-lucide="play-circle" class="w-4 h-4 text-indigo-400"></i> Fast Engineering Discovery</h3>
+          <p class="text-xs text-slate-400">Search free public engineering repositories and stage candidates for review.</p>
           <div class="flex gap-2">
-            <input type="text" id="quick-search-input" value="LED Television thermal dissipation and GaN power converter" class="flex-1 bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
-            <button onclick="startQuickDiscovery()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-4 py-2 rounded font-semibold transition">Execute</button>
+            <input type="text" id="quick-search-input" value="Gallium Nitride thermal conductivity" class="flex-1 bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white">
+            <button onclick="startQuickDiscovery()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-4 py-2 rounded font-semibold">Execute</button>
           </div>
         </div>
-        <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-3">
-          <h3 class="text-sm font-semibold text-white flex items-center gap-2">
-            <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i> Platform Health Status
-          </h3>
-          <div class="text-xs text-slate-300 space-y-1">
-            <div class="flex justify-between"><span>Relational Storage:</span> <span class="text-emerald-400 font-mono">SQLite (Active)</span></div>
-            <div class="flex justify-between"><span>Knowledge Graph:</span> <span class="text-emerald-400 font-mono">Embedded NetworkX Engine</span></div>
-            <div class="flex justify-between"><span>Source Policy:</span> <span class="text-emerald-400 font-mono">100% Free Public APIs Only</span></div>
-            <div class="flex justify-between"><span>Prompt Protection:</span> <span class="text-emerald-400 font-mono">Injection Sanitizer Active</span></div>
+        <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-2 text-xs">
+          <h3 class="text-sm font-semibold text-white flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i> Live Runtime Integrity Status</h3>
+          <div class="flex justify-between"><span>Live AI Requests:</span> <span id="ov-live-ai" class="font-mono text-amber-400">Checking...</span></div>
+          <div class="flex justify-between"><span>Orchestrator Mode:</span> <span id="ov-orch-mode" class="font-mono text-slate-300">Checking...</span></div>
+          <div class="flex justify-between"><span>Unverified Graph Writes:</span> <span class="font-mono text-emerald-400">Blocked (Human Approval Required)</span></div>
+          <div class="flex justify-between"><span>Local Storage Used:</span> <span id="ov-storage" class="font-mono text-cyan-400">0 MB</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CONVERSATIONAL AI TAB -->
+    <section id="view-chat" class="view-panel hidden space-y-4">
+      <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-white flex items-center gap-2"><i data-lucide="bot" class="w-5 h-5 text-cyan-400"></i> Conversational Engineering AI (Gemini + Backend Tools)</h2>
+          <p class="text-xs text-slate-400">Tool-grounded engineering reasoning over approved six-layer knowledge. Offline deterministic retrieval remains active when Gemini is disabled.</p>
+        </div>
+        <button onclick="newChatSession()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded text-white">New Session</button>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-3">
+          <div class="text-xs font-semibold text-slate-300">Suggested Queries</div>
+          <div class="space-y-1.5 text-xs">
+            <button onclick="setChatPrompt('Explain how Gallium Nitride impacts LED Television performance across the six layers.')" class="w-full text-left bg-slate-900 hover:bg-slate-700 p-2 rounded border border-slate-700 text-slate-300">GaN forward impact on LED TV</button>
+            <button onclick="setChatPrompt('What are the open knowledge gaps in our engineering graph?')" class="w-full text-left bg-slate-900 hover:bg-slate-700 p-2 rounded border border-slate-700 text-slate-300">Inspect open knowledge gaps</button>
+            <button onclick="setChatPrompt('List approved mathematical models and their assumptions.')" class="w-full text-left bg-slate-900 hover:bg-slate-700 p-2 rounded border border-slate-700 text-slate-300">List approved math models</button>
+          </div>
+          <div class="text-xs font-semibold text-slate-300 pt-2">Recent Sessions</div>
+          <div id="chat-sessions-list" class="space-y-1 text-[11px] text-slate-400"></div>
+        </div>
+        <div class="lg:col-span-3 bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-col space-y-3">
+          <div id="chat-messages" class="bg-slate-900 rounded-lg p-4 h-96 overflow-y-auto space-y-3 text-xs">
+            <div class="text-slate-500">Ask an engineering question to inspect the knowledge graph, evidence passages, and reasoning tools.</div>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="chat-input" placeholder="Ask about entities, forward impacts, constraints, equations, or gaps..." class="flex-1 bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white" onkeydown="if(event.key==='Enter') sendChatMessage()">
+            <button onclick="sendChatMessage()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-4 py-2 rounded font-semibold">Send</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. UNIVERSAL DISCOVERY TAB -->
-    <section id="view-discovery" class="view-panel hidden space-y-6">
-      <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-4">
-        <h2 class="text-base font-semibold text-white flex items-center gap-2">
-          <i data-lucide="compass" class="w-5 h-5 text-indigo-400"></i> Universal Engineering Resource Discovery
-        </h2>
-        <p class="text-xs text-slate-400">
-          Intelligently generates multi-angle queries across all 6 engineering layers and queries authorized free public resources.
-        </p>
-        
-        <div class="space-y-3">
-          <label class="text-xs font-semibold text-slate-300">Engineering Inquiry / Technical Topic</label>
-          <input type="text" id="discovery-query-input" value="Gallium Nitride power MOSFET thermal conductivity in LED television" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-3 text-xs text-white focus:ring-1 focus:ring-indigo-500">
+    <!-- 3. AUTONOMOUS AGENT CONTROL CENTER -->
+    <section id="view-agents" class="view-panel hidden space-y-4">
+      <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-white flex items-center gap-2"><i data-lucide="cpu" class="w-5 h-5 text-indigo-400"></i> Autonomous Forger Control Center</h2>
+          <p class="text-xs text-slate-400">Continuous 4-mode Forger research coordinator powered by dedicated Gemini FORGER quota, with non-AI collection &amp; Google Drive archiving.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button id="btn-agent-start" onclick="agentAction('start')" class="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white px-3 py-1.5 rounded font-semibold">Start</button>
+          <button id="btn-agent-pause" onclick="agentAction('pause')" class="bg-amber-600 hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-white px-3 py-1.5 rounded font-semibold">Pause</button>
+          <button id="btn-agent-resume" onclick="agentAction('resume')" class="bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed text-white px-3 py-1.5 rounded font-semibold">Resume</button>
+          <button id="btn-agent-stop" onclick="agentAction('stop')" class="bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white px-3 py-1.5 rounded font-semibold">Stop</button>
+          <button id="btn-agent-cycle" onclick="agentRunCycle()" class="bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white px-3 py-1.5 rounded font-semibold">Run 1 Cycle</button>
+          <button onclick="loadAgentsStatus()" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded">Refresh</button>
+        </div>
+      </div>
+
+      <div id="agents-status-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-3">
+          <h3 class="font-semibold text-white">Mode D: Queue User-Directed Research Objective</h3>
+          <p class="text-slate-400">Direct the next autonomous Forger cycle toward a specific engineering technology, material, or problem.</p>
+          <div class="flex gap-2">
+            <input id="user-directive-input" type="text" placeholder="e.g., Investigate GaN-on-SiC thermal boundary resistance..." class="flex-1 bg-slate-900 border border-slate-600 rounded px-3 py-2 text-white">
+            <button onclick="queueUserDirective()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded font-semibold">Queue</button>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-          <div>
-            <label class="text-xs font-medium text-slate-300">Max Results Per Source</label>
-            <input type="number" id="discovery-limit" value="5" min="1" max="25" class="w-full mt-1 bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-3">
+          <h3 class="font-semibold text-white">Research Budget &amp; Cycle Limits</h3>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div><label class="text-slate-400">Interval (min)</label><input id="limit-interval" type="number" min="1" value="30" class="w-full mt-1 bg-slate-900 border border-slate-600 rounded p-2 text-white"></div>
+            <div><label class="text-slate-400">Max Tasks / Cycle</label><input id="limit-tasks" type="number" min="1" max="10" value="3" class="w-full mt-1 bg-slate-900 border border-slate-600 rounded p-2 text-white"></div>
+            <div><label class="text-slate-400">Max Docs / Task</label><input id="limit-docs" type="number" min="1" max="10" value="3" class="w-full mt-1 bg-slate-900 border border-slate-600 rounded p-2 text-white"></div>
+            <div class="flex items-end"><button onclick="saveAgentLimits()" class="w-full bg-slate-700 hover:bg-slate-600 text-white py-2 rounded font-semibold">Update Limits</button></div>
           </div>
+        </div>
+      </div>
+
+      <div id="agents-domains-and-history" class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs"></div>
+    </section>
+
+    <!-- 4. API & QUOTA DASHBOARD -->
+    <section id="view-quotas" class="view-panel hidden space-y-4">
+      <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-white">Dual Gemini AI Gateway &amp; Persistent Quota Dashboard</h2>
+          <p class="text-xs text-slate-400">Strict workload isolation: Conversational AI (CHAT) and Forger Autonomous Agents (FORGER) use separate Gemini API keys &amp; quotas. Groq is disabled (read-only historical telemetry).</p>
+        </div>
+        <div class="flex gap-2 text-xs">
+          <button onclick="runSmokeTest('CHAT')" class="bg-cyan-700 hover:bg-cyan-600 text-white px-3 py-1.5 rounded font-semibold">Smoke Test CHAT</button>
+          <button onclick="runSmokeTest('FORGER')" class="bg-indigo-700 hover:bg-indigo-600 text-white px-3 py-1.5 rounded font-semibold">Smoke Test FORGER</button>
+          <button onclick="loadQuotas()" class="bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded text-white">Refresh</button>
+        </div>
+      </div>
+      <div id="quotas-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs"></div>
+    </section>
+
+    <!-- 5. KNOWLEDGE GAP DASHBOARD -->
+    <section id="view-gaps" class="view-panel hidden space-y-4">
+      <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex justify-between items-center">
+        <div>
+          <h2 class="text-base font-semibold text-white">Knowledge Gap Hypotheses</h2>
+          <p class="text-xs text-slate-400">DB-backed structural and evidence gaps identified across the six engineering layers.</p>
+        </div>
+        <button onclick="discoverGapsNow()" class="bg-indigo-600 hover:bg-indigo-500 text-xs px-3 py-1.5 rounded text-white font-semibold">Scan Approved KB for Gaps</button>
+      </div>
+      <div id="gaps-container" class="space-y-3 text-xs"></div>
+    </section>
+
+    <!-- 6. UNIVERSAL DISCOVERY TAB -->
+    <section id="view-discovery" class="view-panel hidden space-y-6">
+      <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-4">
+        <h2 class="text-base font-semibold text-white flex items-center gap-2"><i data-lucide="compass" class="w-5 h-5 text-indigo-400"></i> Universal Engineering Resource Discovery</h2>
+        <input type="text" id="discovery-query-input" value="Gallium Nitride power MOSFET thermal conductivity" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-3 text-xs text-white">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <div><label class="text-xs font-medium text-slate-300">Max Results Per Source</label><input type="number" id="discovery-limit" value="3" min="1" max="15" class="w-full mt-1 bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white"></div>
           <div class="md:col-span-2">
             <label class="text-xs font-medium text-slate-300">Target Categories</label>
             <div class="flex flex-wrap gap-2 mt-1.5 text-xs">
-              <label class="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-700 cursor-pointer">
-                <input type="checkbox" name="cat" value="category1_papers" checked class="rounded text-indigo-600"> Research Papers
-              </label>
-              <label class="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-700 cursor-pointer">
-                <input type="checkbox" name="cat" value="category2_patents" checked class="rounded text-indigo-600"> Patents
-              </label>
-              <label class="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-700 cursor-pointer">
-                <input type="checkbox" name="cat" value="category3_datasheets" checked class="rounded text-indigo-600"> Datasheets
-              </label>
-              <label class="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-700 cursor-pointer">
-                <input type="checkbox" name="cat" value="category4_reports" checked class="rounded text-indigo-600"> Technical Reports
-              </label>
-              <label class="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-700 cursor-pointer">
-                <input type="checkbox" name="cat" value="category5_scientific" checked class="rounded text-indigo-600"> Scientific Data
-              </label>
+              <label class="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-700"><input type="checkbox" name="cat" value="category1_papers" checked> Research Papers</label>
+              <label class="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-700"><input type="checkbox" name="cat" value="category2_patents" checked> Patents</label>
+              <label class="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-700"><input type="checkbox" name="cat" value="category3_datasheets" checked> Datasheets</label>
+              <label class="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-700"><input type="checkbox" name="cat" value="category4_reports" checked> Reports</label>
+              <label class="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-700"><input type="checkbox" name="cat" value="category5_scientific" checked> Scientific Data</label>
             </div>
           </div>
         </div>
-
-        <div class="flex gap-3 pt-3">
-          <button onclick="launchDiscovery()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-5 py-2.5 rounded-lg shadow transition flex items-center gap-2">
-            <i data-lucide="search" class="w-4 h-4"></i> Start Autonomous Discovery
-          </button>
-          <button onclick="previewQueryPlan()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-4 py-2.5 rounded-lg transition">
-            Inspect Query Plan
-          </button>
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button id="btn-start-discovery" onclick="launchDiscovery()" class="bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold px-5 py-2.5 rounded-lg">Start Discovery Job</button>
+          <button onclick="previewQueryPlan()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-4 py-2.5 rounded-lg">Inspect Query Plan</button>
+          <span id="discovery-inline-feedback" class="text-xs text-cyan-300 font-mono"></span>
         </div>
       </div>
-
-      <!-- Realtime Plan & Job Status -->
-      <div id="discovery-status-card" class="hidden bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-3">
-        <h3 class="text-sm font-semibold text-white flex items-center gap-2">
-          <i data-lucide="loader" class="w-4 h-4 text-cyan-400 animate-spin"></i> Discovery Pipeline Running
-        </h3>
-        <div class="w-full bg-slate-900 rounded-full h-2.5">
-          <div id="discovery-progress-bar" class="bg-indigo-600 h-2.5 rounded-full" style="width: 15%"></div>
+      <div id="discovery-error-banner" class="hidden bg-rose-950/60 border border-rose-500/60 text-rose-200 p-4 rounded-xl text-xs"></div>
+      <div id="discovery-status-card" class="hidden bg-slate-800 p-5 rounded-xl border border-indigo-500/40 space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2 text-xs">
+          <span class="font-semibold text-white">Active Discovery &amp; Extraction Job <span id="discovery-job-id" class="font-mono text-cyan-300"></span></span>
+          <span id="discovery-retry-time" class="font-mono text-amber-300"></span>
         </div>
-        <p id="discovery-status-msg" class="text-xs text-slate-400">Initiating collection...</p>
+        <div class="w-full bg-slate-900 rounded-full h-2"><div id="discovery-progress-bar" class="bg-indigo-500 h-2 rounded-full transition-all" style="width: 10%"></div></div>
+        <div id="discovery-stage-pills" class="flex flex-wrap gap-2 text-[11px]"></div>
+        <p id="discovery-status-msg" class="text-xs text-slate-200">Initiating collection...</p>
       </div>
-
-      <!-- Query Plan Modal / Area -->
+      <div id="discovery-stage-summary" class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-3">
+        <div class="flex justify-between items-center">
+          <h3 class="text-sm font-semibold text-white">Pipeline Stage Telemetry (Live DB Counts)</h3>
+          <button onclick="loadDiscoveryStageSummary()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1 rounded text-white">Refresh Stages</button>
+        </div>
+        <div id="discovery-stage-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 text-xs"></div>
+      </div>
       <div id="query-plan-display" class="hidden bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-3">
         <h3 class="text-sm font-semibold text-slate-200">Generated Multi-Layer Query Plan</h3>
         <pre id="query-plan-json" class="text-[11px] bg-slate-900 p-3 rounded font-mono text-cyan-300 overflow-x-auto"></pre>
       </div>
     </section>
 
-    <!-- 3. FIVE UNIVERSAL SOURCES TAB -->
-    <section id="view-sources" class="view-panel hidden space-y-6">
-      <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
-        <h2 class="text-base font-semibold text-white flex items-center gap-2">
-          <i data-lucide="database" class="w-5 h-5 text-emerald-400"></i> Five Universal Source Subsystems
-        </h2>
-        <p class="text-xs text-slate-400 mt-1">All adapters operate under strict free-access and open data policies without paid APIs.</p>
+    <!-- 7. FIVE UNIVERSAL SOURCES TAB -->
+    <section id="view-sources" class="view-panel hidden space-y-4">
+      <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+        <h2 class="text-base font-semibold text-white">Five Universal Source Capability Registry</h2>
+        <p class="text-xs text-slate-400">Displays verified access modes (full-text vs metadata-only), rate limits, and availability.</p>
       </div>
-
-      <div id="sources-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <!-- Rendered dynamically -->
-      </div>
+      <div id="sources-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- 4. DOCUMENTS REPOSITORY TAB -->
+    <!-- 8. DOCUMENTS TAB -->
     <section id="view-documents" class="view-panel hidden space-y-4">
       <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex justify-between items-center">
-        <div>
-          <h2 class="text-base font-semibold text-white">Archived Engineering Documents</h2>
-          <p class="text-xs text-slate-400">Full-text PDFs, reports, datasheets, and scientific metadata</p>
-        </div>
-        <button onclick="loadDocuments()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded text-white flex items-center gap-1">
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
-        </button>
+        <div><h2 class="text-base font-semibold text-white">Engineering Documents Repository</h2><p class="text-xs text-slate-400">SHA-256 deduplicated documents, extraction status, and archive status</p></div>
+        <button onclick="loadDocuments()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded text-white">Refresh</button>
       </div>
-
-      <div class="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs text-slate-300">
-            <thead class="bg-slate-900 text-slate-400 uppercase text-[10px]">
-              <tr>
-                <th class="p-3">Title</th>
-                <th class="p-3">Source Category</th>
-                <th class="p-3">Source Adapter</th>
-                <th class="p-3">Access</th>
-                <th class="p-3">Status</th>
-                <th class="p-3">Action</th>
-              </tr>
-            </thead>
-            <tbody id="documents-tbody" class="divide-y divide-slate-700/60">
-              <!-- Populated via JS -->
-            </tbody>
-          </table>
-        </div>
+      <div class="bg-slate-800 rounded-xl border border-slate-700 overflow-x-auto">
+        <table class="w-full text-left text-xs text-slate-300">
+          <thead class="bg-slate-900 text-slate-400 uppercase text-[10px]">
+            <tr><th class="p-3">Title</th><th class="p-3">Category</th><th class="p-3">Source</th><th class="p-3">Download</th><th class="p-3">Archive</th><th class="p-3">Link</th></tr>
+          </thead>
+          <tbody id="documents-tbody" class="divide-y divide-slate-700/60"></tbody>
+        </table>
       </div>
     </section>
 
-    <!-- 5. KNOWLEDGE GRAPH EXPLORER TAB -->
+    <!-- 9. KNOWLEDGE GRAPH TAB -->
     <section id="view-graph" class="view-panel hidden space-y-4">
       <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-wrap justify-between items-center gap-3">
-        <div>
-          <h2 class="text-base font-semibold text-white flex items-center gap-2">
-            <i data-lucide="share-2" class="w-5 h-5 text-indigo-400"></i> Six-Layer Engineering Knowledge Graph
-          </h2>
-          <p class="text-xs text-slate-400">Interactive multi-layer graph representation with evidence traceability</p>
-        </div>
+        <div><h2 class="text-base font-semibold text-white">Six-Layer Approved Knowledge Graph</h2><p class="text-xs text-slate-400">Displays human-approved records only (unverified candidates stay isolated in Review Queue)</p></div>
         <div class="flex items-center gap-2">
           <input type="text" id="graph-search-input" placeholder="Center on entity..." class="bg-slate-900 border border-slate-600 rounded px-3 py-1.5 text-xs text-white">
           <button onclick="refreshGraph()" class="bg-indigo-600 hover:bg-indigo-500 text-xs text-white px-3 py-1.5 rounded font-semibold">Load Graph</button>
         </div>
       </div>
-
-      <!-- Graph Legend -->
       <div class="flex flex-wrap gap-2 text-[11px] items-center">
-        <span class="text-slate-400 text-xs font-semibold mr-1">Layers:</span>
-        <span class="px-2.5 py-1 rounded-full layer-pill-1 font-medium">Layer 1: Product</span>
-        <span class="px-2.5 py-1 rounded-full layer-pill-2 font-medium">Layer 2: Subsystem</span>
-        <span class="px-2.5 py-1 rounded-full layer-pill-3 font-medium">Layer 3: Component</span>
-        <span class="px-2.5 py-1 rounded-full layer-pill-4 font-medium">Layer 4: Material</span>
-        <span class="px-2.5 py-1 rounded-full layer-pill-5 font-medium">Layer 5: Principle</span>
-        <span class="px-2.5 py-1 rounded-full layer-pill-6 font-medium">Layer 6: Math Model</span>
+        <span class="px-2.5 py-1 rounded-full layer-pill-1">Layer 1: Product</span>
+        <span class="px-2.5 py-1 rounded-full layer-pill-2">Layer 2: Subsystem</span>
+        <span class="px-2.5 py-1 rounded-full layer-pill-3">Layer 3: Component</span>
+        <span class="px-2.5 py-1 rounded-full layer-pill-4">Layer 4: Material</span>
+        <span class="px-2.5 py-1 rounded-full layer-pill-5">Layer 5: Principle</span>
+        <span class="px-2.5 py-1 rounded-full layer-pill-6">Layer 6: Math Model</span>
       </div>
-
-      <!-- Graph Canvas -->
       <div id="graph-container"></div>
     </section>
 
-    <!-- 6. IMPACT & CONSTRAINTS TAB -->
+    <!-- 10. IMPACT & CONSTRAINTS TAB -->
     <section id="view-reasoning" class="view-panel hidden space-y-6">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Forward Impact Analysis -->
         <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-4">
-          <h3 class="text-sm font-semibold text-white flex items-center gap-2">
-            <i data-lucide="arrow-up-right" class="w-4 h-4 text-emerald-400"></i> Forward Engineering Impact Analysis
-          </h3>
-          <p class="text-xs text-slate-400">
-            Start from a Material, Component or Physical parameter change and analyze how the effect propagates upwards to Product performance.
-          </p>
-          <div class="space-y-2">
-            <label class="text-xs text-slate-300">Starting Entity (Material / Component / Parameter)</label>
-            <input type="text" id="forward-start-input" value="Gallium Nitride" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
-          </div>
-          <div class="space-y-2">
-            <label class="text-xs text-slate-300">Proposed Change / Intervention</label>
-            <input type="text" id="forward-change-input" value="Replace Silicon with GaN (3.4 eV bandgap, 130 W/m*K)" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
-          </div>
-          <button onclick="runForwardReasoning()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-2 rounded transition">
-            Analyze Impact Propagation
-          </button>
+          <h3 class="text-sm font-semibold text-white">Forward Engineering Impact Analysis</h3>
+          <input type="text" id="forward-start-input" value="Gallium Nitride" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
+          <input type="text" id="forward-change-input" value="Higher breakdown electric field and thermal conductivity" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
+          <button onclick="runForwardReasoning()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-2 rounded">Analyze Impact Propagation</button>
           <div id="forward-results" class="hidden text-xs bg-slate-900 p-3 rounded border border-slate-700 space-y-2 max-h-72 overflow-y-auto"></div>
         </div>
-
-        <!-- Backward Constraint Analysis -->
         <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-4">
-          <h3 class="text-sm font-semibold text-white flex items-center gap-2">
-            <i data-lucide="arrow-down-left" class="w-4 h-4 text-amber-400"></i> Backward Engineering Constraint Analysis
-          </h3>
-          <p class="text-xs text-slate-400">
-            Start from a product performance bottleneck and trace root constraints down through subsystems, components, materials, and governing physical laws.
-          </p>
-          <div class="space-y-2">
-            <label class="text-xs text-slate-300">Target Product</label>
-            <input type="text" id="backward-product-input" value="LED Television" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
-          </div>
-          <div class="space-y-2">
-            <label class="text-xs text-slate-300">Observed Limitation / Bottleneck</label>
-            <input type="text" id="backward-limitation-input" value="Thermal dissipation bottleneck causing luminous efficacy drop" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
-          </div>
-          <button onclick="runBackwardReasoning()" class="w-full bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold py-2 rounded transition">
-            Trace Constraint Root Causes
-          </button>
+          <h3 class="text-sm font-semibold text-white">Backward Engineering Constraint Analysis</h3>
+          <input type="text" id="backward-product-input" value="LED Television" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
+          <input type="text" id="backward-limitation-input" value="Thermal dissipation bottleneck" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
+          <button onclick="runBackwardReasoning()" class="w-full bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold py-2 rounded">Trace Constraint Root Causes</button>
           <div id="backward-results" class="hidden text-xs bg-slate-900 p-3 rounded border border-slate-700 space-y-2 max-h-72 overflow-y-auto"></div>
         </div>
       </div>
     </section>
 
-    <!-- 7. INNOVATION OPPORTUNITIES TAB -->
+    <!-- 11. INNOVATION & CUSTOMIZED REPORTS TAB -->
     <section id="view-innovation" class="view-panel hidden space-y-4">
-      <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex justify-between items-center">
-        <div>
-          <h2 class="text-base font-semibold text-white flex items-center gap-2">
-            <i data-lucide="sparkles" class="w-5 h-5 text-indigo-400"></i> Evidence-Grounded Innovation Opportunities
-          </h2>
-          <p class="text-xs text-slate-400">Candidate interventions derived from engineering limitations, material trade-offs, and governing principles</p>
+      <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-3">
+        <h2 class="text-base font-semibold text-white">Customized Engineering &amp; Innovation Reports</h2>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+          <select id="report-type" class="bg-slate-900 border border-slate-600 rounded p-2 text-white">
+            <option value="innovation_opportunities">Innovation Opportunities</option>
+            <option value="product_analysis">Product Analysis</option>
+            <option value="technology_impact">Technology Impact</option>
+            <option value="backward_constraints">Backward Constraints</option>
+            <option value="material_comparisons">Material Comparisons</option>
+            <option value="knowledge_gaps">Knowledge Gaps</option>
+          </select>
+          <input id="report-target" type="text" placeholder="Target entity (e.g. Gallium Nitride)" class="bg-slate-900 border border-slate-600 rounded p-2 text-white">
+          <input id="report-objective" type="text" value="Evaluate thermal and switching trade-offs using approved evidence" class="bg-slate-900 border border-slate-600 rounded p-2 text-white">
+          <button onclick="generateCustomReport()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2 rounded">Generate &amp; Save Report</button>
         </div>
-        <button onclick="loadInnovationOpportunities()" class="bg-indigo-600 hover:bg-indigo-500 text-xs px-3 py-1.5 rounded text-white font-semibold">
-          Generate Reports
-        </button>
       </div>
-
-      <div id="innovation-cards-container" class="space-y-4">
-        <!-- Rendered dynamically -->
-      </div>
+      <div id="saved-reports-container" class="space-y-2 text-xs"></div>
+      <div id="innovation-cards-container" class="space-y-4"></div>
     </section>
 
-    <!-- 8. REVIEW QUEUE TAB -->
+    <!-- 12. REVIEW QUEUE TAB -->
     <section id="view-reviews" class="view-panel hidden space-y-4">
-      <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-        <h2 class="text-base font-semibold text-white">Human Expert Review Queue</h2>
-        <p class="text-xs text-slate-400">Approve or reject extracted entities and relationships before they enter the approved Knowledge Graph</p>
+      <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-white">Human Expert Review &amp; Data Quality Dashboard</h2>
+          <p class="text-xs text-slate-400">Approve or reject candidate entities, relationships, and mathematical models with original evidence inspection.</p>
+        </div>
+        <button onclick="loadReviews()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded text-white">Refresh Queue</button>
       </div>
-
-      <div id="reviews-container" class="space-y-3">
-        <!-- Rendered dynamically -->
-      </div>
+      <div id="data-quality-banner" class="bg-slate-800 p-4 rounded-xl border border-slate-700 text-xs"></div>
+      <div id="reviews-container" class="space-y-3"></div>
     </section>
 
-    <!-- 9. JOBS & MONITORING TAB -->
+    <!-- 13. GOOGLE DRIVE & STORAGE TAB -->
+    <section id="view-storage" class="view-panel hidden space-y-4">
+      <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-white">Google Drive Archive &amp; Database Backup Status</h2>
+          <p class="text-xs text-slate-400">Live SQLite DB remains outside synchronized folders; consistent snapshots are archived safely.</p>
+        </div>
+        <div class="flex gap-2 text-xs">
+          <button onclick="createBackupNow()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded font-semibold">Create DB Backup</button>
+          <button onclick="archivePendingNow()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded font-semibold">Archive Pending Docs</button>
+        </div>
+      </div>
+      <div id="storage-status-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"></div>
+    </section>
+
+    <!-- 14. JOBS TAB -->
     <section id="view-jobs" class="view-panel hidden space-y-4">
       <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex justify-between items-center">
-        <div>
-          <h2 class="text-base font-semibold text-white">Persistent Background Job Processing</h2>
-          <p class="text-xs text-slate-400">Task queue status, concurrency, and Gemini quota monitoring</p>
-        </div>
-        <button onclick="loadJobs()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded text-white flex items-center gap-1">
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
-        </button>
+        <div><h2 class="text-base font-semibold text-white">Persistent Background Job Queue</h2><p class="text-xs text-slate-400">Resumable, checkpointed jobs with pause, resume, retry, and cancel controls</p></div>
+        <button onclick="loadJobs()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded text-white">Refresh</button>
       </div>
-
-      <div id="jobs-container" class="space-y-3">
-        <!-- Rendered dynamically -->
-      </div>
+      <div id="jobs-container" class="space-y-3"></div>
     </section>
 
   </main>
 
   <footer class="bg-slate-800 border-t border-slate-700 py-4 text-center text-xs text-slate-500">
-    ChainReaction of Innovation &bull; Multi-Layer Engineering Knowledge Representation & Reasoning &bull; Strict Free-Only Source Policy
+    ChainReaction of Innovation &bull; Multi-Layer Engineering Knowledge Representation &amp; Reasoning &bull; Zero-Cost Fail-Closed Architecture
   </footer>
 
-  <!-- Application Logic -->
   <script>
     lucide.createIcons();
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let currentSessionId = null;
 
     function switchTab(tabId) {
       document.querySelectorAll('.view-panel').forEach(el => el.classList.add('hidden'));
@@ -451,9 +449,15 @@
       if (tabId === 'graph') refreshGraph();
       if (tabId === 'sources') loadSources();
       if (tabId === 'documents') loadDocuments();
-      if (tabId === 'innovation') loadInnovationOpportunities();
+      if (tabId === 'innovation') { loadInnovationOpportunities(); loadSavedReports(); }
       if (tabId === 'reviews') loadReviews();
       if (tabId === 'jobs') loadJobs();
+      if (tabId === 'agents') loadAgentsStatus();
+      if (tabId === 'quotas') loadQuotas();
+      if (tabId === 'discovery') loadDiscoveryStageSummary();
+      if (tabId === 'gaps') loadGaps();
+      if (tabId === 'storage') loadStorage();
+      if (tabId === 'chat') loadChatSessions();
       lucide.createIcons();
     }
 
@@ -463,64 +467,457 @@
         const data = await res.json();
         document.getElementById('stat-adapters').innerText = data.sources.total_adapters;
         document.getElementById('stat-documents').innerText = data.documents.total;
+        document.getElementById('stat-approved').innerText = data.extracted_knowledge.approved_records;
         document.getElementById('stat-entities').innerText = data.extracted_knowledge.entities;
         document.getElementById('stat-graph-nodes').innerText = data.knowledge_graph.total_nodes;
+        document.getElementById('stat-graph-edges').innerText = data.knowledge_graph.total_edges;
+        document.getElementById('stat-pending-reviews').innerText = data.extracted_knowledge.pending_reviews;
+        document.getElementById('stat-open-gaps').innerText = data.extracted_knowledge.open_gaps;
 
-        const geminiStatus = data.operations.gemini_status;
-        const geminiBadge = document.getElementById('gemini-model-label');
-        if (geminiStatus.configured) {
-          geminiBadge.innerText = `${geminiStatus.model} (${geminiStatus.quota.remaining} left)`;
+        const diag = data.operations.ai_diagnostics;
+        const badge = document.getElementById('gemini-model-label');
+        const dot = document.getElementById('ai-status-dot');
+        if (diag.live_ai_enabled && diag.free_tier_confirmed) {
+          badge.innerText = `Live AI: Gemini (${diag.quotas.gemini.model}) / Groq (${diag.quotas.groq.model})`;
+          dot.className = "w-2 h-2 rounded-full bg-emerald-400";
         } else {
-          geminiBadge.innerText = "Heuristic Extractor (Free/Offline)";
+          badge.innerText = "Safe Offline Mode (LIVE_AI_ENABLED=false)";
+          dot.className = "w-2 h-2 rounded-full bg-amber-400";
         }
-      } catch (e) {
-        console.error("Overview fetch error", e);
+        document.getElementById('ov-live-ai').innerText = diag.live_ai_enabled ? "ENABLED" : "DISABLED (Fail-Closed)";
+        document.getElementById('ov-orch-mode').innerText = data.operations.orchestrator.mode;
+        document.getElementById('ov-storage').innerText = `${data.operations.storage.local_mb} MB (${data.operations.storage.local_files} files)`;
+      } catch (e) { console.error("Overview error", e); }
+    }
+
+    async function loadChatSessions() {
+      const res = await fetch('/api/v1/chat/sessions');
+      const sessions = await res.json();
+      const box = document.getElementById('chat-sessions-list');
+      if (!sessions.length) { box.innerHTML = '<div>No saved sessions yet.</div>'; return; }
+      box.innerHTML = sessions.map(s =>
+        `<button onclick="openChatSession('${escapeHtml(s.id)}')" class="w-full text-left truncate p-1.5 rounded bg-slate-900 hover:bg-slate-700">${escapeHtml(s.title)}</button>`
+      ).join('');
+    }
+
+    function newChatSession() {
+      currentSessionId = null;
+      document.getElementById('chat-messages').innerHTML = '<div class="text-slate-500">Started new engineering analysis session.</div>';
+    }
+
+    function setChatPrompt(txt) {
+      document.getElementById('chat-input').value = txt;
+    }
+
+    async function openChatSession(id) {
+      currentSessionId = id;
+      const res = await fetch(`/api/v1/chat/sessions/${encodeURIComponent(id)}`);
+      const data = await res.json();
+      const box = document.getElementById('chat-messages');
+      box.innerHTML = data.messages.map(m =>
+        `<div class="p-2.5 rounded ${m.role==='user' ? 'bg-indigo-950/60 border border-indigo-700/40 ml-8' : 'bg-slate-800 border border-slate-700 mr-8'}">
+           <div class="text-[10px] uppercase text-slate-400 mb-1">${escapeHtml(m.role)}</div>
+           <div class="whitespace-pre-wrap text-slate-200">${escapeHtml(m.content)}</div>
+         </div>`
+      ).join('');
+    }
+
+    async function sendChatMessage() {
+      const input = document.getElementById('chat-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = '';
+      const box = document.getElementById('chat-messages');
+      box.innerHTML += `<div class="p-2.5 rounded bg-indigo-950/60 border border-indigo-700/40 ml-8"><div class="text-[10px] uppercase text-slate-400">user</div><div class="text-slate-200">${escapeHtml(msg)}</div></div>`;
+      const res = await fetch('/api/v1/chat/message', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: msg, session_id: currentSessionId })
+      });
+      const data = await res.json();
+      currentSessionId = data.session_id;
+      const toolsSummary = (data.tool_executions || []).map(t => escapeHtml(t.tool)).join(', ');
+      box.innerHTML += `<div class="p-2.5 rounded bg-slate-800 border border-slate-700 mr-8 space-y-1">
+        <div class="text-[10px] text-cyan-400">assistant (${escapeHtml(data.provider)} / ${escapeHtml(data.model)} &bull; status: ${escapeHtml(data.status)})</div>
+        ${toolsSummary ? `<div class="text-[10px] text-slate-400 font-mono">Tools used: ${toolsSummary}</div>` : ''}
+        <div class="whitespace-pre-wrap text-slate-200">${escapeHtml(data.reply)}</div>
+      </div>`;
+      box.scrollTop = box.scrollHeight;
+      loadChatSessions();
+    }
+
+    async function loadAgentsStatus() {
+      const [statusRes, domainsRes] = await Promise.all([
+        fetch('/api/v1/agents/status'),
+        fetch('/api/v1/domains'),
+      ]);
+      const data = await statusRes.json();
+      const domData = await domainsRes.json();
+      const grid = document.getElementById('agents-status-grid');
+      const dh = document.getElementById('agents-domains-and-history');
+      const orch = data.orchestrator || {};
+      const cur = data.current_research || {};
+      const fq = data.forger_quota || {};
+      const est = fq.usage_estimates || { effective_caps: {} };
+      const lease = data.scheduler_lease;
+
+      document.getElementById('limit-interval').value = orch.research_interval_minutes || 30;
+      document.getElementById('limit-tasks').value = orch.max_tasks_per_cycle || 3;
+      document.getElementById('limit-docs').value = orch.max_documents_per_task || 3;
+
+      // Disabled-aware button states
+      const bgEnabled = !!data.background_agents_enabled;
+      const mode = orch.mode || 'STOPPED';
+      document.getElementById('btn-agent-start').disabled = !bgEnabled || mode === 'RUNNING';
+      document.getElementById('btn-agent-pause').disabled = mode !== 'RUNNING';
+      document.getElementById('btn-agent-resume').disabled = !bgEnabled || mode !== 'PAUSED';
+      document.getElementById('btn-agent-stop').disabled = mode === 'STOPPED';
+      document.getElementById('btn-agent-cycle').disabled = !!data.cycle_running;
+
+      const agentCards = Object.entries(data.agents || {}).map(([role, st]) => {
+        const isAi = role.includes('planning') || role.includes('extraction') || role.includes('technology_discovery');
+        return `<div class="bg-slate-900 p-2 rounded border border-slate-700 flex justify-between items-center">
+          <span class="font-mono text-slate-200 truncate">${escapeHtml(role)}</span>
+          <span class="flex items-center gap-1.5">
+            <span class="text-[10px] px-1.5 py-0.5 rounded ${isAi ? 'bg-indigo-500/20 text-indigo-300' : 'bg-slate-700 text-slate-300'}">${isAi ? 'AI' : 'DET'}</span>
+            <span class="text-cyan-400 font-mono">${escapeHtml(st)}</span>
+          </span>
+        </div>`;
+      }).join('');
+
+      grid.innerHTML = `
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2">
+          <div class="font-semibold text-white">A. Current Research &amp; Orchestrator</div>
+          <div>Mode: <span class="font-mono text-emerald-400">${escapeHtml(mode)}</span> | Active: <span class="font-mono">${data.cycle_running ? 'YES' : 'NO'}</span></div>
+          <div>Inactivity / Status Reason: <span class="font-mono text-amber-300">${escapeHtml(data.inactivity_reason || 'UNKNOWN')}</span></div>
+          ${data.next_eligible_retry_at ? `<div>Next Quota Retry: <span class="font-mono text-cyan-300">${escapeHtml(data.next_eligible_retry_at)}</span></div>` : ''}
+          <div>Research Mode: <span class="font-mono text-cyan-300">${escapeHtml(cur.mode || (orch.last_cycle_summary && orch.last_cycle_summary.research_mode) || 'IDLE')}</span></div>
+          <div>Current Domain: <span class="font-mono text-slate-200">${escapeHtml(cur.domain || (orch.last_cycle_summary && orch.last_cycle_summary.engineering_domain) || 'Pending')}</span></div>
+          <div class="text-slate-300 bg-slate-900 p-2 rounded border border-slate-700">${escapeHtml(cur.objective || (orch.last_cycle_summary && orch.last_cycle_summary.research_objective) || 'No active research objective yet.')}</div>
+        </div>
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2">
+          <div class="font-semibold text-white">B. Forger AI &amp; Resource Status</div>
+          <div>Workload / Model: <span class="font-mono text-indigo-300">FORGER / ${escapeHtml(data.primary_model || 'gemini-4-hydrogen')}</span></div>
+          <div>FORGER RPD Used: <span class="font-mono">${est.requests_last_24h ?? 0} / ${(est.effective_caps && est.effective_caps.rpd) ?? 16}</span></div>
+          <div>FORGER TPD Used: <span class="font-mono">${est.tokens_last_24h ?? 0} / ${(est.effective_caps && est.effective_caps.tpd) ?? 1000000}</span></div>
+          <div>Total Cycles: <span class="font-mono">${orch.total_cycles || 0}</span> | Discovered Techs: <span class="font-mono">${data.discovered_technologies_count || 0}</span></div>
+          <div>Scheduler Lease: <span class="font-mono">${lease ? escapeHtml(lease.owner + ' (PID ' + lease.pid + ')') : 'None'}</span></div>
+          <div>Last Cycle: <span class="font-mono">${escapeHtml(orch.last_cycle_at || 'Never')}</span></div>
+        </div>
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2">
+          <div class="font-semibold text-white">C. Specialized Agent Roles (AI vs Deterministic)</div>
+          <div class="grid grid-cols-1 gap-1.5 max-h-56 overflow-y-auto">${agentCards}</div>
+        </div>`;
+
+      const domainsHtml = (domData.domains || []).slice(0, 14).map(d =>
+        `<div class="bg-slate-900 p-2 rounded border border-slate-700 flex justify-between items-center">
+          <span class="text-slate-200 truncate">${escapeHtml(d.name)}</span>
+          <span class="font-mono text-slate-400">Entities: <span class="text-emerald-400">${d.approved_entity_count}</span> | Docs: <span class="text-cyan-400">${d.document_count}</span></span>
+        </div>`
+      ).join('');
+
+      const historyHtml = (data.recent_history || []).map(h =>
+        `<div class="bg-slate-900 p-2.5 rounded border border-slate-700 space-y-1">
+          <div class="flex justify-between">
+            <span class="font-mono text-cyan-300">${escapeHtml(h.research_mode || 'RESEARCH')}</span>
+            <span class="font-mono ${h.outcome_status === 'COMPLETED' ? 'text-emerald-400' : 'text-amber-300'}">${escapeHtml(h.outcome_status)}</span>
+          </div>
+          <div class="text-slate-200">${escapeHtml(h.research_objective)}</div>
+          <div class="text-[11px] text-slate-400">${escapeHtml(h.outcome_summary || '')}</div>
+        </div>`
+      ).join('') || '<div class="text-slate-500">No research cycles recorded yet.</div>';
+
+      dh.innerHTML = `
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2">
+          <div class="font-semibold text-white">D. 14 Universal Engineering Domains Coverage</div>
+          <div class="space-y-1.5 max-h-72 overflow-y-auto">${domainsHtml}</div>
+        </div>
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2">
+          <div class="font-semibold text-white">E. Continuous Research History</div>
+          <div class="space-y-2 max-h-72 overflow-y-auto">${historyHtml}</div>
+        </div>`;
+    }
+
+    async function queueUserDirective() {
+      const inp = document.getElementById('user-directive-input');
+      const obj = (inp.value || '').trim();
+      if (!obj) return;
+      await fetch('/api/v1/agents/objective', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ objective: obj }),
+      });
+      inp.value = '';
+      alert('Mode D research objective queued for the next Forger cycle.');
+      loadAgentsStatus();
+    }
+
+    async function agentAction(act) {
+      const res = await fetch(`/api/v1/agents/${act}`, { method: 'POST' });
+      const data = await res.json();
+      if (data.message) alert(data.message);
+      loadAgentsStatus();
+      loadOverview();
+    }
+
+    async function agentRunCycle() {
+      const res = await fetch('/api/v1/agents/run-cycle?collect_online=false', { method: 'POST' });
+      const data = await res.json();
+      if (data.status === 'SKIPPED_ALREADY_RUNNING') {
+        alert('A Forger research cycle is already running. Please wait for it to finish.');
+      } else {
+        alert(`Cycle ${data.status}: ${data.research_mode || ''} — ${data.inactivity_reason || ''}`);
+      }
+      loadAgentsStatus();
+      loadGaps();
+      loadOverview();
+    }
+
+    async function saveAgentLimits() {
+      await fetch('/api/v1/agents/limits', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          research_interval_minutes: Number(document.getElementById('limit-interval').value),
+          max_tasks_per_cycle: Number(document.getElementById('limit-tasks').value),
+          max_documents_per_task: Number(document.getElementById('limit-docs').value)
+        })
+      });
+      loadAgentsStatus();
+    }
+
+    async function runSmokeTest(workload) {
+      const res = await fetch(`/api/v1/ai/smoke-test?provider=gemini&workload=${workload}`, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(`Smoke test (${workload}) blocked: ${JSON.stringify(data.detail || data)}`);
+      } else {
+        alert(`Smoke test (${workload}) ${data.status}: ${data.raw_text || data.error_message || ''}`);
+      }
+      loadQuotas();
+    }
+
+    async function loadQuotas() {
+      const [qRes, cRes] = await Promise.all([
+        fetch('/api/v1/ai/quotas'),
+        fetch('/api/v1/cloud/status'),
+      ]);
+      const data = await qRes.json();
+      const cloud = await cRes.json();
+      const quotas = (data.diagnostics && data.diagnostics.quotas) || {};
+      const grid = document.getElementById('quotas-grid');
+      const ol = cloud.ollama || {};
+      const olHealth = ol.health || {};
+      const sched = ol.scheduler || { waiting: {}, resources: {} };
+      const sysRes = cloud.system_resources || {};
+      const olActive = cloud.conversational_provider === 'ollama' || cloud.background_provider === 'ollama';
+
+      const ollamaHtml = olActive ? `
+        <div class="md:col-span-3 bg-slate-800 p-4 rounded-xl border border-emerald-500/40 space-y-2">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h3 class="text-sm font-semibold text-white">Local Ollama Dual AI Runtime (Zero Commercial Quota)</h3>
+            <span class="px-2 py-0.5 rounded text-[10px] ${olHealth.healthy ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-300'}">${olHealth.healthy ? 'OLLAMA ONLINE (127.0.0.1:11434)' : 'OLLAMA OFFLINE'}</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="bg-slate-900 p-3 rounded border border-slate-700 space-y-1">
+              <div class="font-semibold text-cyan-300">1. Conversational Engineering AI</div>
+              <div>Provider: <span class="font-mono">${escapeHtml(cloud.conversational_provider)}</span> | Model: <span class="font-mono text-emerald-300">${escapeHtml(ol.chat_model || 'qwen3:4b')}</span></div>
+              <div>Priority: <span class="font-mono">HIGHEST (Interactive)</span></div>
+            </div>
+            <div class="bg-slate-900 p-3 rounded border border-slate-700 space-y-1">
+              <div class="font-semibold text-indigo-300">2. Forger Autonomous Background AI</div>
+              <div>Provider: <span class="font-mono">${escapeHtml(cloud.background_provider)}</span> | Model: <span class="font-mono text-emerald-300">${escapeHtml(ol.primary_model || 'qwen3:4b')}</span></div>
+              <div>Context: <span class="font-mono">${ol.context_window || 4096} tokens</span> | Concurrency: <span class="font-mono">${sched.max_concurrent || 1}</span></div>
+            </div>
+            <div class="bg-slate-900 p-3 rounded border border-slate-700 space-y-1">
+              <div class="font-semibold text-amber-300">Hardware &amp; Scheduler</div>
+              <div>Models Installed: <span class="font-mono">${escapeHtml((olHealth.models || []).join(', ') || 'None')}</span></div>
+              <div>RAM: <span class="font-mono">${sysRes.ram_used_gb ?? '?'} / ${sysRes.ram_total_gb ?? '?'} GB</span> | Disk Free: <span class="font-mono">${sysRes.disk_free_gb ?? '?'} GB</span></div>
+              <div>Active Inference: <span class="font-mono">${sched.active_requests || 0}</span> | Waiting (Chat/User/Forger): <span class="font-mono">${(sched.waiting && sched.waiting.chat) || 0}/${(sched.waiting && sched.waiting.user_discovery) || 0}/${(sched.waiting && sched.waiting.forger_background) || 0}</span></div>
+            </div>
+          </div>
+        </div>` : '';
+
+      const cards = [
+        { key: 'gemini_chat', title: olActive ? 'Gemini CHAT (Inactive in Local Ollama Profile)' : 'Conversational AI — Gemini (CHAT)' },
+        { key: 'gemini_forger', title: olActive ? 'Gemini FORGER (Inactive in Local Ollama Profile)' : 'Forger Background AI — Gemini (FORGER)' },
+        { key: 'groq', title: 'Groq (Disabled — Historical Read-Only)' },
+      ];
+      grid.innerHTML = ollamaHtml + cards.map(({ key, title }) => {
+        const q = quotas[key] || { usage_estimates: { effective_caps: {} }, provider_reported: {}, circuit_breaker: {}, blockers: [] };
+        const est = q.usage_estimates || { effective_caps: {} };
+        return `<div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2">
+          <div class="flex justify-between items-center gap-2">
+            <h3 class="text-sm font-semibold text-white">${escapeHtml(title)}</h3>
+            <span class="px-2 py-0.5 rounded text-[10px] ${q.live_eligible ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-300'}">${q.live_eligible ? 'LIVE ELIGIBLE' : 'OFFLINE / DISABLED'}</span>
+          </div>
+          <div>Key: <span class="font-mono">${escapeHtml(q.masked_key || 'Not set')}</span></div>
+          <div>Model: <span class="font-mono text-cyan-300">${escapeHtml(q.model || 'N/A')}</span></div>
+          <div>24h Requests Used (App Estimate): <span class="font-mono">${est.requests_last_24h ?? 0} / ${(est.effective_caps && est.effective_caps.rpd) ?? 'Unconfigured'}</span></div>
+          <div>24h Tokens Used (App Estimate): <span class="font-mono">${est.tokens_last_24h ?? 0} / ${(est.effective_caps && est.effective_caps.tpd) ?? 'Unconfigured'}</span></div>
+          <div>Provider-Reported Remaining: <span class="font-mono">${(q.provider_reported && q.provider_reported.remaining_requests) ?? 'N/A'}</span></div>
+          <div>Circuit Breaker: <span class="font-mono">${escapeHtml((q.circuit_breaker && q.circuit_breaker.state) || 'CLOSED')}</span></div>
+          ${(q.blockers && q.blockers.length) ? `<div class="bg-slate-900 p-2 rounded text-amber-300">${q.blockers.map(b => escapeHtml(b)).join('<br>')}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    async function loadGaps() {
+      const res = await fetch('/api/v1/gaps');
+      const data = await res.json();
+      const box = document.getElementById('gaps-container');
+      if (!data.gaps.length) {
+        box.innerHTML = '<div class="bg-slate-800 p-5 rounded-xl border border-slate-700 text-slate-400">No open knowledge gap hypotheses yet. Click "Scan Approved KB for Gaps".</div>';
+        return;
+      }
+      box.innerHTML = data.gaps.map(g => `
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex justify-between items-start gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="font-semibold text-white">${escapeHtml(g.associated_entity)}</span>
+              <span class="text-[10px] bg-slate-700 px-2 py-0.5 rounded">${escapeHtml(g.gap_type)}</span>
+              <span class="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded">${escapeHtml(g.status)}</span>
+            </div>
+            <div class="text-slate-300">${escapeHtml(g.description)}</div>
+            <div class="text-[11px] text-slate-400">Objective: ${escapeHtml(g.research_objective)}</div>
+          </div>
+          <button onclick="dismissGap('${escapeHtml(g.id)}')" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded text-white">Dismiss</button>
+        </div>
+      `).join('');
+    }
+
+    async function discoverGapsNow() {
+      await fetch('/api/v1/gaps/discover', { method: 'POST' });
+      loadGaps();
+      loadOverview();
+    }
+
+    async function dismissGap(id) {
+      await fetch(`/api/v1/gaps/${encodeURIComponent(id)}/dismiss`, { method: 'POST' });
+      loadGaps();
+    }
+
+    async function loadDiscoveryStageSummary() {
+      try {
+        const res = await fetch('/api/v1/discovery/stage-summary');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const s = await res.json();
+        const grid = document.getElementById('discovery-stage-grid');
+        if (!grid) return;
+        const items = [
+          ['Source Discovery', s.source_discovery_status],
+          ['Discovered Docs', s.documents_discovered],
+          ['Downloaded', s.documents_downloaded],
+          ['Archived (Drive)', s.documents_archived],
+          ['Preprocessed', s.documents_preprocessed],
+          ['Awaiting Extraction', s.documents_awaiting_extraction],
+          ['Extracting Now', s.documents_currently_extracting],
+          ['Extracted Docs', s.documents_extracted],
+          ['Extracted Records', s.extracted_records],
+          ['Awaiting Review', s.candidates_awaiting_review],
+          ['Completed Jobs', s.completed_jobs],
+          ['Failed / Quota Wait', `${s.failed_jobs} / ${s.waiting_for_quota_jobs}`],
+        ];
+        grid.innerHTML = items.map(([k, v]) =>
+          `<div class="bg-slate-900 p-2.5 rounded border border-slate-700"><div class="text-slate-400 text-[10px]">${escapeHtml(k)}</div><div class="font-mono text-sm text-cyan-300 mt-0.5">${escapeHtml(String(v ?? 0))}</div></div>`
+        ).join('') + (s.next_eligible_retry_at ? `<div class="col-span-2 md:col-span-4 bg-slate-900 p-2.5 rounded border border-amber-700/50 text-amber-300 text-xs">Next Eligible Quota Retry: <span class="font-mono">${escapeHtml(s.next_eligible_retry_at)}</span></div>` : '');
+      } catch (err) {
+        console.error('Stage summary error:', err);
       }
     }
 
     async function launchDiscovery() {
-      const query = document.getElementById('discovery-query-input').value;
-      const limit = document.getElementById('discovery-limit').value;
+      const btn = document.getElementById('btn-start-discovery');
+      const inlineFeedback = document.getElementById('discovery-inline-feedback');
+      const errBanner = document.getElementById('discovery-error-banner');
+      const query = (document.getElementById('discovery-query-input').value || '').trim();
+      const limit = document.getElementById('discovery-limit').value || '3';
       const cats = Array.from(document.querySelectorAll('input[name="cat"]:checked')).map(el => el.value);
-
       const statusCard = document.getElementById('discovery-status-card');
       const statusMsg = document.getElementById('discovery-status-msg');
+      const stagePills = document.getElementById('discovery-stage-pills');
+      const retryEl = document.getElementById('discovery-retry-time');
+      const jobIdEl = document.getElementById('discovery-job-id');
       const progressBar = document.getElementById('discovery-progress-bar');
+
+      errBanner.classList.add('hidden');
+      errBanner.innerText = '';
+
+      if (!query) {
+        errBanner.innerText = 'Please enter an engineering topic before starting discovery.';
+        errBanner.classList.remove('hidden');
+        return;
+      }
+
+      if (window._discoveryPollInterval) {
+        clearInterval(window._discoveryPollInterval);
+        window._discoveryPollInterval = null;
+      }
+
+      btn.disabled = true;
+      btn.innerText = 'Starting Discovery...';
+      inlineFeedback.innerText = 'Sending request...';
       statusCard.classList.remove('hidden');
-      statusMsg.innerText = `Submitting autonomous job for: "${query}"...`;
-      progressBar.style.width = "20%";
+      progressBar.style.width = '10%';
+      statusMsg.innerText = `Submitting prioritized discovery job for "${query}"...`;
+      stagePills.innerHTML = '';
+      retryEl.innerText = '';
 
       try {
-        let url = `/api/v1/discovery/search?query=${encodeURIComponent(query)}&max_results=${limit}`;
+        let url = `/api/v1/discovery/search?query=${encodeURIComponent(query)}&max_results=${encodeURIComponent(limit)}`;
         cats.forEach(c => url += `&categories=${encodeURIComponent(c)}`);
         const res = await fetch(url, { method: 'POST' });
-        const data = await res.json();
-        statusMsg.innerText = `Job ${data.job_id} scheduled in background queue. Tracking progress...`;
-        
-        let pollCount = 0;
-        const interval = setInterval(async () => {
-          pollCount++;
-          const jRes = await fetch(`/api/v1/jobs`);
-          const jobs = await jRes.json();
-          const currentJob = jobs.find(j => j.id === data.job_id);
-          if (currentJob) {
-            progressBar.style.width = `${currentJob.progress_pct}%`;
-            statusMsg.innerText = `Status: ${currentJob.status} (${currentJob.progress_pct}%) - Processed ${currentJob.processed_items || 0} documents`;
-            if (currentJob.status === 'COMPLETED' || currentJob.status === 'FAILED') {
-              clearInterval(interval);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.job_id) {
+          throw new Error(data.detail || `Server returned HTTP ${res.status}`);
+        }
+
+        if (jobIdEl) jobIdEl.innerText = `(${data.job_id.slice(0, 8)})`;
+        inlineFeedback.innerText = `Job ${data.job_id.slice(0, 8)} active`;
+        statusMsg.innerText = `Job ${data.job_id} queued (priority ${data.priority || 1}). Waiting for dispatcher...`;
+        loadDiscoveryStageSummary();
+
+        window._discoveryPollInterval = setInterval(async () => {
+          try {
+            const jRes = await fetch(`/api/v1/jobs/${encodeURIComponent(data.job_id)}`);
+            if (!jRes.ok) throw new Error(`Job poll HTTP ${jRes.status}`);
+            const cur = await jRes.json();
+            loadDiscoveryStageSummary();
+            progressBar.style.width = `${Math.max(10, cur.progress_pct || 10)}%`;
+            const stages = (cur.checkpoint && cur.checkpoint.stage_states) || {};
+            const collectedCount = (cur.checkpoint && cur.checkpoint.collected_doc_ids) ? cur.checkpoint.collected_doc_ids.length : 0;
+            stagePills.innerHTML = ['discovery', 'collection', 'preprocessing', 'archiving', 'extraction', 'validation', 'staging']
+              .map(st => {
+                const val = stages[st] || 'PENDING';
+                const cls = val === 'COMPLETED' ? 'bg-emerald-500/20 text-emerald-300' : val === 'RUNNING' ? 'bg-indigo-500/20 text-indigo-300' : val.includes('WAITING') ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-900 text-slate-400';
+                return `<span class="px-2 py-0.5 rounded border border-slate-700 font-mono ${cls}">${escapeHtml(st)}: ${escapeHtml(val)}</span>`;
+              }).join('');
+            retryEl.innerText = cur.next_eligible_at ? `Next retry: ${cur.next_eligible_at}` : '';
+            statusMsg.innerText = `Status: ${cur.status} (${cur.progress_pct || 0}%) | Stage: ${cur.current_stage || 'PENDING'} | Collected docs: ${collectedCount}${cur.quota_restriction_type ? ' (' + cur.quota_restriction_type + ')' : ''}${cur.error_message ? ' — ' + cur.error_message : ''}`;
+            if (['COMPLETED', 'FAILED', 'CANCELLED', 'WAITING_FOR_CONFIGURATION', 'WAITING_FOR_QUOTA'].includes(cur.status)) {
+              clearInterval(window._discoveryPollInterval);
+              window._discoveryPollInterval = null;
+              inlineFeedback.innerText = cur.status;
               loadOverview();
             }
+          } catch (pollErr) {
+            errBanner.innerText = `Error polling discovery job: ${pollErr.message}`;
+            errBanner.classList.remove('hidden');
           }
-          if (pollCount > 60) clearInterval(interval);
         }, 2000);
-      } catch (e) {
-        statusMsg.innerText = `Error: ${e.message}`;
+      } catch (err) {
+        errBanner.innerText = `Failed to start discovery job: ${err.message}`;
+        errBanner.classList.remove('hidden');
+        inlineFeedback.innerText = 'Error';
+        statusMsg.innerText = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Start Discovery Job';
       }
     }
 
     function startQuickDiscovery() {
-      const q = document.getElementById('quick-search-input').value;
-      document.getElementById('discovery-query-input').value = q;
+      document.getElementById('discovery-query-input').value = document.getElementById('quick-search-input').value;
       switchTab('discovery');
       launchDiscovery();
     }
@@ -534,112 +931,67 @@
     }
 
     async function loadSources() {
-      const res = await fetch('/api/v1/sources');
+      const res = await fetch('/api/v1/sources/capabilities');
       const data = await res.json();
       const container = document.getElementById('sources-grid');
-      container.innerHTML = '';
-      data.adapters.forEach(a => {
-        const card = document.createElement('div');
-        card.className = "bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2";
-        card.innerHTML = `
+      container.innerHTML = data.capabilities.map(a => `
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2 text-xs">
           <div class="flex justify-between items-start">
-            <h4 class="text-sm font-semibold text-white">${a.name}</h4>
-            <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/30">Free API</span>
+            <h4 class="text-sm font-semibold text-white">${escapeHtml(a.name)}</h4>
+            <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded">${escapeHtml(a.availability)}</span>
           </div>
-          <div class="text-[11px] text-slate-400">Category: <span class="text-slate-300 font-mono">${a.category}</span></div>
-          <div class="text-[11px] text-slate-400 truncate">Endpoint: <span class="text-indigo-400">${a.base_url}</span></div>
-          <div class="pt-2 flex justify-between items-center text-[11px]">
-            <span class="text-slate-400">Rate delay: ${a.rate_limit_delay_sec}s</span>
-            <button onclick="testSourceHealth('${a.name}')" class="text-xs bg-slate-700 hover:bg-slate-600 text-white px-2.5 py-1 rounded">Check Health</button>
+          <div class="text-slate-400">Category: <span class="font-mono text-slate-300">${escapeHtml(a.category)}</span></div>
+          <div class="text-slate-400">Mode: <span class="font-mono text-cyan-300">${a.supports_full_text ? 'Full-Text Supported' : 'Metadata Only'}</span></div>
+          <div class="pt-1 flex justify-between items-center">
+            <span class="text-slate-400">Delay: ${a.rate_limit_delay_sec}s</span>
+            <button onclick="testSourceHealth('${escapeHtml(a.name)}')" class="bg-slate-700 hover:bg-slate-600 text-white px-2.5 py-1 rounded">Check Health</button>
           </div>
-        `;
-        container.appendChild(card);
-      });
+        </div>
+      `).join('');
     }
 
     async function testSourceHealth(name) {
-      alert(`Testing public reachability for ${name}...`);
       const res = await fetch(`/api/v1/sources/${encodeURIComponent(name)}/health`);
       const data = await res.json();
-      alert(`Source: ${name}\nStatus: ${data.health.status}\nDetails: ${JSON.stringify(data.health)}`);
+      alert(`Source: ${name}\nHealth: ${JSON.stringify(data.health)}`);
     }
 
     async function loadDocuments() {
       const res = await fetch('/api/v1/documents?limit=50');
       const data = await res.json();
       const tbody = document.getElementById('documents-tbody');
-      tbody.innerHTML = '';
-      if (!data.items || data.items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-500">No documents collected yet. Run a discovery job above!</td></tr>`;
+      if (!data.items || !data.items.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-500">No documents collected yet.</td></tr>';
         return;
       }
-      data.items.forEach(d => {
-        const row = document.createElement('tr');
-        row.innerHTML = `
-          <td class="p-3 font-medium text-white max-w-xs truncate">${d.title}</td>
-          <td class="p-3 text-slate-400">${d.source_category}</td>
-          <td class="p-3 text-slate-400">${d.source_name}</td>
-          <td class="p-3"><span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded">${d.open_access_status}</span></td>
-          <td class="p-3"><span class="text-[10px] bg-indigo-500/20 text-indigo-400 px-2 py-0.5 rounded">${d.download_status}</span></td>
-          <td class="p-3">
-            ${d.url ? `<a href="${d.url}" target="_blank" class="text-indigo-400 hover:underline">View Source</a>` : ''}
-          </td>
-        `;
-        tbody.appendChild(row);
-      });
+      tbody.innerHTML = data.items.map(d => `
+        <tr>
+          <td class="p-3 font-medium text-white max-w-xs truncate">${escapeHtml(d.title)}</td>
+          <td class="p-3 text-slate-400">${escapeHtml(d.source_category)}</td>
+          <td class="p-3 text-slate-400">${escapeHtml(d.source_name)}</td>
+          <td class="p-3"><span class="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded">${escapeHtml(d.download_status)}</span></td>
+          <td class="p-3"><span class="text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded">${escapeHtml(d.archive_status || 'LOCAL_ONLY')}</span></td>
+          <td class="p-3">${d.url ? `<a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:underline">Source</a>` : ''}</td>
+        </tr>
+      `).join('');
     }
 
     let network = null;
     async function refreshGraph() {
       const center = document.getElementById('graph-search-input').value;
-      let url = '/api/v1/graph/subgraph';
-      if (center) url += `?center=${encodeURIComponent(center)}`;
-
+      let url = '/api/v1/graph/subgraph?approved_only=true';
+      if (center) url += `&center=${encodeURIComponent(center)}`;
       const res = await fetch(url);
       const graphData = await res.json();
-
       const layerColors = {
-        "Layer 1: Product": "#3b82f6",
-        "Layer 2: Subsystem": "#06b6d4",
-        "Layer 3: Component": "#10b981",
-        "Layer 4: Material": "#f59e0b",
-        "Layer 5: Physical/Chemical Principle": "#8b5cf6",
-        "Layer 6: Mathematical Model": "#ec4899",
-        "Unknown": "#64748b"
+        "Layer 1: Product": "#3b82f6", "Layer 2: Subsystem": "#06b6d4",
+        "Layer 3: Component": "#10b981", "Layer 4: Material": "#f59e0b",
+        "Layer 5: Physical/Chemical Principle": "#8b5cf6", "Layer 6: Mathematical Model": "#ec4899"
       };
-
-      const nodes = new vis.DataSet(
-        graphData.nodes.map(n => ({
-          id: n.id,
-          label: n.label,
-          color: layerColors[n.layer] || "#64748b",
-          font: { color: "#ffffff", size: 12 },
-          shape: "box",
-          margin: 8
-        }))
-      );
-
-      const edges = new vis.DataSet(
-        graphData.edges.map(e => ({
-          from: e.from,
-          to: e.to,
-          label: e.label,
-          arrows: "to",
-          font: { color: "#94a3b8", size: 10 },
-          color: { color: "#475569" }
-        }))
-      );
-
-      const container = document.getElementById('graph-container');
-      const data = { nodes, edges };
-      const options = {
-        physics: {
-          stabilization: true,
-          barnesHut: { gravitationalConstant: -3000, springLength: 95 }
-        }
-      };
+      const nodes = new vis.DataSet(graphData.nodes.map(n => ({ id: n.id, label: n.label, color: layerColors[n.layer] || "#64748b", font: { color: "#ffffff", size: 12 }, shape: "box", margin: 8 })));
+      const edges = new vis.DataSet(graphData.edges.map(e => ({ from: e.from, to: e.to, label: e.label, arrows: "to", font: { color: "#94a3b8", size: 10 }, color: { color: "#475569" } })));
       if (network) network.destroy();
-      network = new vis.Network(container, data, options);
+      network = new vis.Network(document.getElementById('graph-container'), { nodes, edges }, { physics: { stabilization: true, barnesHut: { gravitationalConstant: -3000, springLength: 95 } } });
     }
 
     async function runForwardReasoning() {
@@ -647,21 +999,11 @@
       const change = document.getElementById('forward-change-input').value;
       const res = await fetch(`/api/v1/reasoning/forward?starting_entity=${encodeURIComponent(start)}&property_change=${encodeURIComponent(change)}`, { method: 'POST' });
       const data = await res.json();
-      
       const out = document.getElementById('forward-results');
       out.classList.remove('hidden');
-      out.innerHTML = `
-        <div class="font-bold text-emerald-400">Propagation Impact Results for: ${data.starting_entity} (${data.starting_layer})</div>
-        <div class="text-slate-300 mt-1">Intervention: ${data.parameter_or_property_change}</div>
-        <div class="text-slate-400 font-semibold mt-2">Product-Level Consequences:</div>
-        <ul class="list-disc pl-4 space-y-1">
-          ${data.product_performance_impacts.map(p => `<li><span class="text-white font-medium">${p.product}:</span> ${p.mechanism}</li>`).join('') || '<li>Direct product impact path simulated through power/thermal subsystem</li>'}
-        </ul>
-        <div class="text-slate-400 font-semibold mt-2">Supporting Governing Equations:</div>
-        <div class="font-mono text-cyan-300 text-[10px] space-y-1">
-          ${data.supporting_equations.map(eq => `<div>${eq}</div>`).join('')}
-        </div>
-      `;
+      out.innerHTML = `<div class="font-bold text-emerald-400">${escapeHtml(data.starting_entity)} (${escapeHtml(data.starting_layer)})</div>
+        <ul class="list-disc pl-4">${(data.product_performance_impacts || []).map(p => `<li>${escapeHtml(p.product)}: ${escapeHtml(p.mechanism)}</li>`).join('') || '<li>No approved product propagation path found in graph.</li>'}</ul>
+        <div class="text-cyan-300 font-mono text-[10px]">${(data.supporting_equations || []).map(e => escapeHtml(e)).join('<br>')}</div>`;
     }
 
     async function runBackwardReasoning() {
@@ -669,128 +1011,184 @@
       const lim = document.getElementById('backward-limitation-input').value;
       const res = await fetch(`/api/v1/reasoning/backward?product_name=${encodeURIComponent(prod)}&limitation=${encodeURIComponent(lim)}`, { method: 'POST' });
       const data = await res.json();
-      
       const out = document.getElementById('backward-results');
       out.classList.remove('hidden');
-      out.innerHTML = `
-        <div class="font-bold text-amber-400">Backward Root Cause Breakdown for: ${data.target_product_limitation}</div>
-        <div class="text-slate-400 font-semibold mt-2">Subsystem Bottlenecks:</div>
-        <ul class="list-disc pl-4 space-y-1">
-          ${data.subsystem_bottlenecks.map(s => `<li><span class="text-white font-medium">${s.subsystem}:</span> ${s.bottleneck}</li>`).join('')}
-        </ul>
-        <div class="text-slate-400 font-semibold mt-2">Material Property Limits:</div>
-        <ul class="list-disc pl-4 space-y-1">
-          ${data.material_property_limits.map(m => `<li><span class="text-white font-medium">${m.material}:</span> ${m.property_limit}</li>`).join('')}
-        </ul>
-      `;
+      out.innerHTML = `<div class="font-bold text-amber-400">${escapeHtml(data.target_product_limitation)}</div>
+        <div class="text-slate-400 mt-1">Subsystems (${data.subsystem_bottlenecks.length}), Components (${data.component_constraints.length}), Materials (${data.material_property_limits.length}), Principles (${data.governing_principles.length})</div>
+        <ul class="list-disc pl-4">${data.material_property_limits.map(m => `<li>${escapeHtml(m.material)}: ${escapeHtml(m.property_limit)}</li>`).join('') || '<li>Insufficient approved material links for this product.</li>'}</ul>`;
+    }
+
+    async function generateCustomReport() {
+      const res = await fetch('/api/v1/reports/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          report_type: document.getElementById('report-type').value,
+          target_entity: document.getElementById('report-target').value || null,
+          user_objective: document.getElementById('report-objective').value
+        })
+      });
+      const rep = await res.json();
+      loadSavedReports();
+      alert(`Generated & saved report: ${rep.title}`);
+    }
+
+    async function loadSavedReports() {
+      const res = await fetch('/api/v1/reports');
+      const data = await res.json();
+      const box = document.getElementById('saved-reports-container');
+      if (!data.reports.length) { box.innerHTML = ''; return; }
+      box.innerHTML = `<div class="font-semibold text-white">Saved Offline-Accessible Reports</div>` + data.reports.map(r => `
+        <div class="bg-slate-800 p-3 rounded-lg border border-slate-700 flex justify-between items-center">
+          <div><span class="font-semibold text-white">${escapeHtml(r.title)}</span> <span class="text-slate-400">(${escapeHtml(r.report_type)})</span></div>
+          <a href="/api/v1/reports/${encodeURIComponent(r.id)}/download" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded">Download HTML</a>
+        </div>
+      `).join('');
     }
 
     async function loadInnovationOpportunities() {
       const res = await fetch('/api/v1/innovation/opportunities');
       const data = await res.json();
       const container = document.getElementById('innovation-cards-container');
-      container.innerHTML = '';
-      data.opportunities.forEach(o => {
-        const card = document.createElement('div');
-        card.className = "bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-3";
-        card.innerHTML = `
+      if (!data.opportunities.length) {
+        container.innerHTML = '<div class="bg-slate-800 p-5 rounded-xl border border-slate-700 text-slate-400 text-xs">No innovation hypotheses available yet from approved graph records.</div>';
+        return;
+      }
+      container.innerHTML = data.opportunities.map(o => `
+        <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-2 text-xs">
           <div class="flex justify-between items-start">
-            <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <i data-lucide="sparkles" class="w-4 h-4 text-indigo-400"></i> ${o.title}
-            </h3>
-            <span class="text-xs font-mono bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded border border-indigo-500/30">Confidence: ${Math.round(o.confidence * 100)}%</span>
+            <h3 class="text-sm font-bold text-white">${escapeHtml(o.title)}</h3>
+            <span class="bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded text-[10px]">${escapeHtml(o.hypothesis_status || 'HYPOTHESIS')}</span>
           </div>
-          <div class="text-xs text-slate-300"><span class="font-semibold text-rose-400">Engineering Problem:</span> ${o.problem}</div>
-          <div class="text-xs text-slate-300"><span class="font-semibold text-emerald-400">Candidate Intervention:</span> ${o.candidate_intervention}</div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-1">
-            <div class="bg-slate-900 p-3 rounded">
-              <span class="font-semibold text-cyan-400">Advantages:</span>
-              <ul class="list-disc pl-4 mt-1 space-y-0.5 text-slate-300">
-                ${o.advantages.map(a => `<li>${a}</li>`).join('')}
-              </ul>
-            </div>
-            <div class="bg-slate-900 p-3 rounded">
-              <span class="font-semibold text-amber-400">Risks & Trade-offs:</span>
-              <ul class="list-disc pl-4 mt-1 space-y-0.5 text-slate-300">
-                ${o.trade_offs.map(t => `<li>${t}</li>`).join('')}
-              </ul>
-            </div>
-          </div>
-          <div class="text-[11px] text-slate-400 font-mono">
-            Equations: ${o.supporting_models.join(' &bull; ')}
-          </div>
-        `;
-        container.appendChild(card);
-      });
-      lucide.createIcons();
+          <div class="text-slate-300"><strong>Problem:</strong> ${escapeHtml(o.problem)}</div>
+          <div class="text-emerald-300"><strong>Intervention:</strong> ${escapeHtml(o.candidate_intervention)}</div>
+        </div>
+      `).join('');
     }
 
     async function loadReviews() {
-      const res = await fetch('/api/v1/reviews/pending');
-      const data = await res.json();
+      const [revRes, dqRes] = await Promise.all([fetch('/api/v1/reviews/pending'), fetch('/api/v1/validation/data-quality')]);
+      const data = await revRes.json();
+      const dq = await dqRes.json();
+      document.getElementById('data-quality-banner').innerHTML = `
+        <div class="flex flex-wrap justify-between gap-2">
+          <span>Approved: <strong class="text-emerald-400">${dq.approved_counts.entities} entities</strong>, <strong class="text-emerald-400">${dq.approved_counts.relationships} relationships</strong>, <strong class="text-emerald-400">${dq.approved_counts.mathematical_models} models</strong></span>
+          <span class="text-amber-300">Heuristic/generic evidence flagged: ${dq.quality_findings.heuristic_or_generic_evidence_records}</span>
+        </div>`;
       const container = document.getElementById('reviews-container');
-      container.innerHTML = '';
-      if (!data.pending_entities || data.pending_entities.length === 0) {
-        container.innerHTML = `<div class="bg-slate-800 p-6 rounded-xl border border-slate-700 text-center text-slate-500 text-xs">No pending items in the review queue. All extracted items verified.</div>`;
+      const items = [
+        ...(data.pending_entities || []).map(e => ({ type: 'ENTITY', id: e.id, title: e.name, badge: e.layer, desc: e.description, ev: e.evidence, status: e.review_status })),
+        ...(data.pending_relationships || []).map(r => ({ type: 'RELATIONSHIP', id: r.id, title: `${r.source} --[${r.predicate}]--> ${r.target}`, badge: 'Relationship', desc: r.explanation, ev: r.evidence, status: r.review_status })),
+        ...(data.pending_models || []).map(m => ({ type: 'MODEL', id: m.id, title: m.model_name, badge: 'Layer 6 Model', desc: m.equation, ev: m.evidence, status: m.review_status }))
+      ];
+      if (!items.length) {
+        container.innerHTML = '<div class="bg-slate-800 p-6 rounded-xl border border-slate-700 text-center text-slate-400 text-xs">No pending items in the review queue.</div>';
         return;
       }
-      data.pending_entities.forEach(e => {
-        const item = document.createElement('div');
-        item.className = "bg-slate-800 p-4 rounded-xl border border-slate-700 flex justify-between items-center";
-        item.innerHTML = `
-          <div>
+      container.innerHTML = items.map(it => `
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-wrap justify-between items-start gap-3 text-xs">
+          <div class="space-y-1 max-w-3xl">
             <div class="flex items-center gap-2">
-              <span class="text-sm font-semibold text-white">${e.name}</span>
-              <span class="text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded">${e.layer}</span>
-              <span class="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded font-mono">Conf: ${Math.round(e.confidence * 100)}%</span>
+              <span class="font-semibold text-white">${escapeHtml(it.title)}</span>
+              <span class="text-[10px] bg-slate-700 px-2 py-0.5 rounded">${escapeHtml(it.badge)}</span>
+              <span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded">${escapeHtml(it.status)}</span>
             </div>
-            <div class="text-xs text-slate-400 mt-1">${e.description || 'No description provided'}</div>
+            <div class="text-slate-300">${escapeHtml(it.desc || '')}</div>
+            ${it.ev ? `<div class="text-[11px] text-slate-400 bg-slate-900 p-2 rounded">Evidence (${escapeHtml(it.ev.validation_status)}): "${escapeHtml(it.ev.passage)}"</div>` : ''}
           </div>
           <div class="flex gap-2">
-            <button onclick="reviewAction('ENTITY', '${e.id}', 'APPROVE')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded font-semibold">Approve</button>
-            <button onclick="reviewAction('ENTITY', '${e.id}', 'REJECT')" class="bg-rose-600 hover:bg-rose-500 text-white text-xs px-3 py-1.5 rounded font-semibold">Reject</button>
+            <button onclick="reviewAction('${it.type}','${escapeHtml(it.id)}','APPROVE')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded font-semibold">Approve</button>
+            <button onclick="reviewAction('${it.type}','${escapeHtml(it.id)}','REJECT')" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded font-semibold">Reject</button>
           </div>
-        `;
-        container.appendChild(item);
-      });
+        </div>
+      `).join('');
     }
 
     async function reviewAction(type, id, action) {
-      await fetch(`/api/v1/reviews/${type}/${id}/action?action=${action}`, { method: 'POST' });
+      await fetch(`/api/v1/reviews/${type}/${encodeURIComponent(id)}/action?action=${action}`, { method: 'POST' });
       loadReviews();
       loadOverview();
+    }
+
+    async function loadStorage() {
+      const res = await fetch('/api/v1/storage/status');
+      const data = await res.json();
+      const a = data.archive;
+      const s = a.storage;
+      const box = document.getElementById('storage-status-container');
+      const errHtml = (a.recent_errors && a.recent_errors.length)
+        ? `<div class="bg-rose-950/60 border border-rose-700/40 p-2 rounded text-rose-300 mt-2"><strong>Recent Archive Errors:</strong><br>${a.recent_errors.map(e => `${escapeHtml(e.local_path)}: ${escapeHtml(e.error_message)}`).join('<br>')}</div>`
+        : '';
+      const recHtml = (a.recent_records && a.recent_records.length)
+        ? a.recent_records.slice(0, 6).map(r => `<div class="bg-slate-900 p-1.5 rounded flex justify-between text-[11px]"><span class="truncate max-w-xs">${escapeHtml(r.archive_relative_path)}</span><span class="text-cyan-300 font-mono">${escapeHtml(r.status)} (${escapeHtml(r.sha256_prefix)})</span></div>`).join('')
+        : '<div class="text-slate-400">No archive records yet.</div>';
+      box.innerHTML = `
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2">
+          <h3 class="text-sm font-semibold text-white">Local &amp; Google Drive Archive Status</h3>
+          <div>Local Storage: <span class="font-mono text-cyan-300">${s.local_mb} MB (${s.local_files} files)</span></div>
+          <div>Archive Folder: <span class="font-mono text-slate-300">${escapeHtml(s.archive_root_path || 'Not configured')}</span></div>
+          <div>Archive Enabled: <span class="font-mono">${s.archive_enabled}</span> | Drive Accessible: <span class="font-mono ${s.archive_accessible ? 'text-emerald-400' : 'text-amber-400'}">${s.archive_accessible}</span></div>
+          <div>Eligible Docs: <span class="font-mono">${a.documents_eligible}</span> | Staged in Sync Folder: <span class="font-mono text-emerald-400">${a.documents_staged}</span> | Pending: <span class="font-mono text-amber-300">${a.documents_pending_archive}</span></div>
+          <div>Archive Size: <span class="font-mono">${s.archive_mb} MB (${s.archive_files} files)</span> | Budget: <span class="font-mono">${s.project_storage_budget_gb} GB (${s.budget_used_pct}%)</span></div>
+          <div>Last Archived: <span class="font-mono">${escapeHtml(a.last_successful_archive || 'Never')}</span></div>
+          <div class="text-slate-400 text-[11px]">${escapeHtml(s.entitlement_gb_note)}</div>
+          ${errHtml}
+        </div>
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2">
+          <h3 class="text-sm font-semibold text-white">Recent Archive Records &amp; DB Backups (${data.backups.length})</h3>
+          ${recHtml}
+          <div class="pt-2 text-slate-300 font-semibold">Database Backups</div>
+          ${data.backups.length ? data.backups.map(b => `<div class="bg-slate-900 p-2 rounded flex justify-between"><span class="font-mono">${escapeHtml(b.filename)}</span><span class="text-emerald-400">${escapeHtml(b.integrity_check)} (${escapeHtml(b.archive_status)})</span></div>`).join('') : '<div class="text-slate-400">No backups recorded yet.</div>'}
+        </div>`;
+    }
+
+    async function createBackupNow() {
+      const res = await fetch('/api/v1/backups/create', { method: 'POST' });
+      const data = await res.json();
+      alert(`Backup created: ${data.filename} (integrity=${data.integrity_check})`);
+      loadStorage();
+    }
+
+    async function archivePendingNow() {
+      const res = await fetch('/api/v1/storage/archive-pending', { method: 'POST' });
+      const data = await res.json();
+      alert(`Archive result: ${JSON.stringify(data)}`);
+      loadStorage();
     }
 
     async function loadJobs() {
       const res = await fetch('/api/v1/jobs');
       const jobs = await res.json();
       const container = document.getElementById('jobs-container');
-      container.innerHTML = '';
-      if (!jobs || jobs.length === 0) {
-        container.innerHTML = `<div class="bg-slate-800 p-6 rounded-xl border border-slate-700 text-center text-slate-500 text-xs">No background tasks found.</div>`;
+      if (!jobs.length) {
+        container.innerHTML = '<div class="bg-slate-800 p-6 rounded-xl border border-slate-700 text-center text-slate-400 text-xs">No background jobs recorded.</div>';
         return;
       }
-      jobs.forEach(j => {
-        const item = document.createElement('div');
-        item.className = "bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2";
-        item.innerHTML = `
-          <div class="flex justify-between items-center text-xs">
-            <span class="font-semibold text-white">${j.job_type}: "${j.query}"</span>
-            <span class="font-mono ${j.status === 'COMPLETED' ? 'text-emerald-400' : j.status === 'RUNNING' ? 'text-cyan-400 animate-pulse' : 'text-slate-400'}">${j.status}</span>
+      container.innerHTML = jobs.map(j => `
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2 text-xs">
+          <div class="flex justify-between items-center">
+            <span class="font-semibold text-white">${escapeHtml(j.job_type)}: "${escapeHtml(j.query)}"</span>
+            <span class="font-mono text-cyan-300">${escapeHtml(j.status)} (${escapeHtml(j.current_stage || '')})</span>
           </div>
-          <div class="w-full bg-slate-900 rounded-full h-2">
-            <div class="bg-indigo-600 h-2 rounded-full" style="width: ${j.progress_pct}%"></div>
+          <div class="w-full bg-slate-900 rounded-full h-2"><div class="bg-indigo-600 h-2 rounded-full" style="width:${j.progress_pct}%"></div></div>
+          <div class="flex justify-between items-center text-[11px] text-slate-400">
+            <span>Progress: ${j.progress_pct}% | Items: ${j.processed_items || 0}/${j.total_items || 0}</span>
+            <div class="flex gap-1.5">
+              <button onclick="jobAction('${escapeHtml(j.id)}','pause')" class="bg-slate-700 px-2 py-0.5 rounded text-white">Pause</button>
+              <button onclick="jobAction('${escapeHtml(j.id)}','resume')" class="bg-slate-700 px-2 py-0.5 rounded text-white">Resume</button>
+              <button onclick="jobAction('${escapeHtml(j.id)}','retry')" class="bg-slate-700 px-2 py-0.5 rounded text-white">Retry</button>
+              <button onclick="jobAction('${escapeHtml(j.id)}','cancel')" class="bg-rose-700 px-2 py-0.5 rounded text-white">Cancel</button>
+            </div>
           </div>
-          <div class="flex justify-between text-[11px] text-slate-400">
-            <span>Progress: ${j.progress_pct}% &bull; Processed: ${j.processed_items || 0} / ${j.total_items || 0}</span>
-            <span>${j.created_at ? new Date(j.created_at).toLocaleTimeString() : ''}</span>
-          </div>
-        `;
-        container.appendChild(item);
-      });
+        </div>
+      `).join('');
     }
 
-    // Initial load
+    async function jobAction(id, act) {
+      await fetch(`/api/v1/jobs/${encodeURIComponent(id)}/${act}`, { method: 'POST' });
+      loadJobs();
+    }
+
     loadOverview();
   </script>
 </body>

@@ -79,3 +79,4 @@ tests/test_validation_engine.py::test_property_contradiction_detection PASSED [1
    - Category 3: Manufacturer Datasheet Portal
    - Category 4: NASA NTRS
    - Category 5: PubChem
+

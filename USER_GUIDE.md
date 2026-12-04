@@ -75,3 +75,4 @@ Ensures human-in-the-loop data quality:
 - Track active and historical background discovery jobs with live progress bars.
 - Monitor item completion rates and error logs.
 - Cancel running jobs with a single click.
+

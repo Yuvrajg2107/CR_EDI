@@ -54,3 +54,4 @@ The built-in `GeminiQuotaTracker` (`app/extraction/gemini_client.py`):
 - Resets counters every 24 hours.
 - Prevents silent conversion to paid billing tiers.
 - Displays live remaining requests in the dashboard header.
+

@@ -139,3 +139,4 @@ class DocumentExtractor:
             return ExtractedDocumentContent(text=sanitize_untrusted_text(text), page_count=1)
         except Exception as e:
             return ExtractedDocumentContent(text=f"[TXT Read Error: {e}]", page_count=1)
+

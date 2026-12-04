@@ -94,3 +94,4 @@ Ground-truth evidence citations linking claims to source documents.
 
 - **Default Engine:** NetworkX Directed Multigraph stored in-memory with automatic SQLite sync.
 - **Neo4j Integration:** When `NEO4J_ENABLED=true`, Cypher statements are dispatched to maintain identical nodes and relationships inside Neo4j Community Edition.
+

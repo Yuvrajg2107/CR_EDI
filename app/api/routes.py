@@ -1,40 +1,91 @@
 """FastAPI REST API Routes for the ChainReaction Innovation Platform."""
 
 import json
-from typing import Optional, List, Dict, Any
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
+from app.agents.conversational_agent import conversational_agent
+from app.agents.db_integrator import database_integration_agent
+from app.agents.domain_manager import domain_manager
+from app.agents.gap_discovery import gap_discovery_agent
+from app.agents.master_orchestrator import master_orchestrator
+from app.agents.monitoring_agent import monitoring_agent
+from app.agents.technology_discovery import technology_discovery_agent
+from app.ai.gateway import ai_gateway
+from app.ai.quota_manager import quota_manager
+from app.ai.schemas import AIRequest, AITaskType, AIWorkload
+from app.core.config import get_masked_key, settings
 from app.database.session import get_db
-from app.models.database import (
-    DocumentRecord,
-    ExtractedEntityModel,
-    ExtractedPropertyModel,
-    ExtractedRelationshipModel,
-    MathematicalModelModel,
-    EvidenceRecordModel,
-    ProcessingJobModel,
-    ReviewHistoryModel,
-    SourceRegistryModel
-)
-from app.sources.registry import source_registry
-from app.sources.universal_discovery import discovery_engine
 from app.extraction.gemini_client import gemini_client
-from app.validation.evidence_validator import evidence_validator
 from app.graph.manager import graph_manager
-from app.reasoning.forward_impact import forward_impact_engine
-from app.reasoning.backward_constraint import backward_constraint_engine
-from app.reasoning.gap_detector import gap_detector
 from app.innovation.opportunity_engine import innovation_engine
 from app.jobs.queue import job_queue
 from app.jobs.workers import run_discovery_and_extraction_job
-from app.core.config import settings, get_masked_key
+from app.models.database import (
+    ChatMessageModel,
+    ChatSessionModel,
+    DiscoveredTechnologyModel,
+    DocumentRecord,
+    EvidenceRecordModel,
+    ExtractedEntityModel,
+    ExtractedPropertyModel,
+    ExtractedRelationshipModel,
+    InnovationReportModel,
+    KnowledgeGapModel,
+    MathematicalModelModel,
+    ProcessingJobModel,
+    ResearchHistoryModel,
+    ReviewHistoryModel,
+    utcnow,
+)
+from app.reasoning.backward_constraint import backward_constraint_engine
+from app.reasoning.forward_impact import forward_impact_engine
+from app.reasoning.gap_detector import gap_detector
+from app.reasoning.math_engine import safe_math_engine
+from app.reports.report_generator import report_generator
+from app.sources.registry import source_registry
+from app.sources.universal_discovery import discovery_engine
+from app.storage.archive_manager import archive_manager
+from app.storage.backup_service import database_backup_service
+from app.validation.data_quality import (
+    generate_data_quality_report,
+    quarantine_unverified_legacy_records,
+)
 
 router = APIRouter()
 
 
+class ChatRequestPayload(BaseModel):
+    message: str = Field(..., min_length=1, max_length=4000)
+    session_id: Optional[str] = None
+    provider: Optional[str] = None
+    model: Optional[str] = None
+
+
+class ReportGeneratePayload(BaseModel):
+    report_type: str = "innovation_opportunities"
+    user_objective: str = Field(..., min_length=3, max_length=2000)
+    target_entity: Optional[str] = None
+    limitation_or_change: Optional[str] = None
+
+
+class AgentLimitsPayload(BaseModel):
+    research_interval_minutes: Optional[int] = None
+    max_tasks_per_cycle: Optional[int] = None
+    max_documents_per_task: Optional[int] = None
+
+
+class MathCalcPayload(BaseModel):
+    model_name: str
+    variable_values: Dict[str, float]
+
+
 @router.get("/overview")
 def get_overview_statistics(db: Session = Depends(get_db)):
-    """Summary metrics across the platform."""
+    """Real backend metrics across sources, documents, six-layer KB, agents, and quotas."""
     doc_count = db.query(DocumentRecord).count()
     paper_count = db.query(DocumentRecord).filter(DocumentRecord.source_category == "category1_papers").count()
     patent_count = db.query(DocumentRecord).filter(DocumentRecord.source_category == "category2_patents").count()
@@ -46,17 +97,21 @@ def get_overview_statistics(db: Session = Depends(get_db)):
     prop_count = db.query(ExtractedPropertyModel).count()
     rel_count = db.query(ExtractedRelationshipModel).count()
     model_count = db.query(MathematicalModelModel).count()
-    pending_reviews = db.query(ExtractedEntityModel).filter(ExtractedEntityModel.review_status == "PENDING").count()
+    pending_reviews = (
+        db.query(ExtractedEntityModel)
+        .filter(ExtractedEntityModel.review_status.in_(["PENDING", "NEEDS_REVIEW"]))
+        .count()
+    )
     approved_entities = db.query(ExtractedEntityModel).filter(ExtractedEntityModel.review_status == "APPROVED").count()
+    active_jobs = db.query(ProcessingJobModel).filter(ProcessingJobModel.status.in_(["PENDING", "QUEUED", "RUNNING"])).count()
+    open_gaps = db.query(KnowledgeGapModel).filter(KnowledgeGapModel.status.in_(["OPEN", "PLANNED"])).count()
 
-    active_jobs = db.query(ProcessingJobModel).filter(ProcessingJobModel.status.in_(["QUEUED", "RUNNING"])).count()
-
-    g_stats = graph_manager.get_subgraph()
+    g_stats = graph_manager.get_subgraph(approved_only=True)
 
     return {
         "sources": {
             "total_adapters": len(source_registry.list_adapters()),
-            "categories": 5
+            "categories": 5,
         },
         "documents": {
             "total": doc_count,
@@ -64,7 +119,7 @@ def get_overview_statistics(db: Session = Depends(get_db)):
             "patents": patent_count,
             "datasheets": datasheet_count,
             "technical_reports": report_count,
-            "scientific_datasets": dataset_count
+            "scientific_datasets": dataset_count,
         },
         "extracted_knowledge": {
             "entities": entity_count,
@@ -72,69 +127,117 @@ def get_overview_statistics(db: Session = Depends(get_db)):
             "relationships": rel_count,
             "mathematical_models": model_count,
             "pending_reviews": pending_reviews,
-            "approved_records": approved_entities
+            "approved_records": approved_entities,
+            "open_gaps": open_gaps,
         },
         "knowledge_graph": {
             "total_nodes": g_stats["stats"]["total_nodes"],
-            "total_edges": g_stats["stats"]["total_edges"]
+            "total_edges": g_stats["stats"]["total_edges"],
         },
         "operations": {
             "active_background_jobs": active_jobs,
-            "gemini_status": gemini_client.get_status()
-        }
+            "gemini_status": gemini_client.get_status(),
+            "ai_diagnostics": ai_gateway.get_diagnostics(),
+            "orchestrator": master_orchestrator.get_status()["orchestrator"],
+            "storage": archive_manager.get_storage_usage(),
+        },
     }
 
 
 @router.post("/discovery/plan")
 def plan_discovery_query(query: str = Query(..., description="Engineering query or topic")):
-    """Formulate multi-layer targeted search terms and select source categories."""
-    plan = discovery_engine.plan_query(query)
-    return plan.model_dump()
+    return discovery_engine.plan_query(query).model_dump()
 
 
 @router.post("/discovery/search")
 def start_discovery_job(
-    query: str = Query(..., description="Engineering topic to discover"),
+    query: str = Query(..., min_length=1, description="Engineering topic to discover"),
     categories: Optional[List[str]] = Query(None, description="Categories to target"),
-    max_results: int = Query(5, description="Maximum results per source"),
-    db: Session = Depends(get_db)
+    max_results: int = Query(5, ge=1, le=20, description="Maximum results per source"),
 ):
-    """Launch persistent asynchronous discovery and extraction pipeline."""
+    cleaned_query = query.strip()
+    if not cleaned_query:
+        raise HTTPException(status_code=400, detail="Discovery query must not be empty.")
     job_id = job_queue.submit_job(
         job_type="DISCOVERY_AND_EXTRACTION",
-        query=query,
+        query=cleaned_query,
         worker_func=run_discovery_and_extraction_job,
-        config={"categories": categories, "max_results": max_results}
+        config={"categories": categories, "max_results": max_results},
+        agent_role="user_discovery_worker",
+        research_objective=f"User-directed discovery: {cleaned_query}",
+        priority=1,
     )
-    return {"job_id": job_id, "status": "QUEUED", "query": query}
+    return {"job_id": job_id, "status": "PENDING", "priority": 1, "query": cleaned_query}
+
+
+@router.get("/discovery/stage-summary")
+def get_discovery_stage_summary(db: Session = Depends(get_db)):
+    docs_total = db.query(DocumentRecord).count()
+    docs_downloaded = db.query(DocumentRecord).filter(DocumentRecord.download_status == "DOWNLOADED").count()
+    docs_archived = db.query(DocumentRecord).filter(DocumentRecord.archive_status.in_(["STAGED_IN_SYNC_FOLDER", "CLOUD_CONFIRMED"])).count()
+    docs_preprocessed = db.query(DocumentRecord).filter(DocumentRecord.processing_status == "PROCESSED").count()
+    docs_awaiting_ext = db.query(DocumentRecord).filter(DocumentRecord.extraction_status == "PENDING").count()
+    docs_extracted = db.query(DocumentRecord).filter(DocumentRecord.extraction_status == "EXTRACTED").count()
+
+    running_jobs = db.query(ProcessingJobModel).filter(ProcessingJobModel.status == "RUNNING").all()
+    extracting_now = sum(1 for j in running_jobs if j.current_stage == "EXTRACTION")
+    completed_jobs = db.query(ProcessingJobModel).filter(ProcessingJobModel.status == "COMPLETED").count()
+    failed_jobs = db.query(ProcessingJobModel).filter(ProcessingJobModel.status == "FAILED").count()
+    waiting_quota_jobs = db.query(ProcessingJobModel).filter(ProcessingJobModel.status == "WAITING_FOR_QUOTA").count()
+    next_retry_job = (
+        db.query(ProcessingJobModel)
+        .filter(ProcessingJobModel.status == "WAITING_FOR_QUOTA", ProcessingJobModel.next_eligible_at.isnot(None))
+        .order_by(ProcessingJobModel.next_eligible_at.asc())
+        .first()
+    )
+
+    extracted_records = (
+        db.query(ExtractedEntityModel).count()
+        + db.query(ExtractedRelationshipModel).count()
+        + db.query(MathematicalModelModel).count()
+    )
+    awaiting_review = (
+        db.query(ExtractedEntityModel).filter(ExtractedEntityModel.review_status.in_(["PENDING", "NEEDS_REVIEW"])).count()
+        + db.query(ExtractedRelationshipModel).filter(ExtractedRelationshipModel.review_status.in_(["PENDING", "NEEDS_REVIEW"])).count()
+        + db.query(MathematicalModelModel).filter(MathematicalModelModel.review_status.in_(["PENDING", "NEEDS_REVIEW"])).count()
+    )
+
+    return {
+        "source_discovery_status": "RUNNING" if any(j.current_stage == "DISCOVERY" for j in running_jobs) else "IDLE",
+        "documents_discovered": docs_total,
+        "documents_downloaded": docs_downloaded,
+        "documents_archived": docs_archived,
+        "documents_preprocessed": docs_preprocessed,
+        "documents_awaiting_extraction": docs_awaiting_ext,
+        "documents_currently_extracting": extracting_now,
+        "documents_extracted": docs_extracted,
+        "extracted_records": extracted_records,
+        "candidates_awaiting_review": awaiting_review,
+        "completed_jobs": completed_jobs,
+        "failed_jobs": failed_jobs,
+        "waiting_for_quota_jobs": waiting_quota_jobs,
+        "next_eligible_retry_at": next_retry_job.next_eligible_at.isoformat() if next_retry_job and next_retry_job.next_eligible_at else None,
+    }
 
 
 @router.get("/sources")
 def list_source_adapters():
-    """List all registered adapters across the 5 categories with operational status."""
-    adapters = source_registry.list_adapters()
-    items = []
-    for a in adapters:
-        items.append({
-            "name": a.name,
-            "category": a.category.value,
-            "base_url": a.base_url,
-            "auth_required": a.auth_required,
-            "rate_limit_delay_sec": round(a.rate_limit_delay, 2),
-            "free_tier": True,
-            "status": "OPERATIONAL"
-        })
+    items = source_registry.get_capability_registry()
     return {"total": len(items), "adapters": items}
+
+
+@router.get("/sources/capabilities")
+def get_source_capabilities():
+    caps = source_registry.get_capability_registry()
+    return {"total": len(caps), "capabilities": caps}
 
 
 @router.get("/sources/{name}/health")
 def check_source_health(name: str):
-    """Test public reachability of a specific source adapter."""
     adapter = source_registry.get_adapter(name)
     if not adapter:
         raise HTTPException(status_code=404, detail="Source adapter not found")
-    health = adapter.check_health()
-    return {"source": name, "health": health}
+    return {"source": name, "health": adapter.check_health()}
 
 
 @router.get("/documents")
@@ -142,15 +245,13 @@ def list_documents(
     category: Optional[str] = None,
     limit: int = 50,
     offset: int = 0,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
-    """List archived and processed engineering documents."""
     q = db.query(DocumentRecord)
     if category:
         q = q.filter(DocumentRecord.source_category == category)
     total = q.count()
     docs = q.order_by(DocumentRecord.created_at.desc()).offset(offset).limit(limit).all()
-    
     return {
         "total": total,
         "items": [
@@ -166,26 +267,264 @@ def list_documents(
                 "download_status": d.download_status,
                 "processing_status": d.processing_status,
                 "extraction_status": d.extraction_status,
+                "validation_status": d.validation_status,
+                "archive_status": d.archive_status,
+                "checksum_prefix": d.checksum[:12] if d.checksum else None,
                 "preview": d.extracted_text_preview[:300] if d.extracted_text_preview else "",
-                "created_at": d.created_at.isoformat() if d.created_at else None
+                "created_at": d.created_at.isoformat() if d.created_at else None,
             }
             for d in docs
-        ]
+        ],
     }
 
 
 @router.get("/extraction/status")
 def get_extraction_status():
-    """Check Gemini model configuration and request quota utilization."""
     return gemini_client.get_status()
 
 
+# --- AI Gateway & Quotas (Phases 2 & 3) ---
+
+@router.get("/ai/status")
+@router.get("/ai/quotas")
+def get_ai_quota_status():
+    return {
+        "configuration": settings.get_configuration_diagnostics(),
+        "diagnostics": ai_gateway.get_diagnostics(),
+    }
+
+
+@router.post("/ai/smoke-test")
+def run_opt_in_live_smoke_test(
+    provider: str = Query("gemini", pattern="^(gemini|groq)$"),
+    workload: Optional[str] = Query(None, pattern="^(CHAT|FORGER)$"),
+):
+    """Opt-in minimal live smoke test; fail-closed unless LIVE_AI_ENABLED and workload free-tier confirmation are true."""
+    if provider == "groq" and not settings.GROQ_ENABLED:
+        raise HTTPException(
+            status_code=400,
+            detail={"message": "Groq is disabled (GROQ_ENABLED=false). Dual Gemini is active.", "blockers": ["GROQ_DISABLED"]},
+        )
+    target_workload = (workload or AIWorkload.CHAT.value).upper()
+    if provider == "gemini":
+        readiness = settings.evaluate_workload_readiness(target_workload)
+        if not readiness["ready"]:
+            raise HTTPException(
+                status_code=400,
+                detail={"message": f"Live smoke test blocked for {target_workload} by fail-closed policy.", "blockers": readiness["blockers"]},
+            )
+        model = settings.GEMINI_CHAT_MODEL if target_workload == AIWorkload.CHAT.value else settings.GEMINI_FORGER_MODEL
+    else:
+        readiness = settings.evaluate_provider_readiness(provider)
+        if not readiness["live_eligible"]:
+            raise HTTPException(
+                status_code=400,
+                detail={"message": "Live smoke test blocked by fail-closed policy.", "blockers": readiness["blockers"]},
+            )
+        model = settings.GROQ_LIGHT_MODEL
+    req = AIRequest(
+        provider=provider,
+        workload=target_workload,
+        model=model,
+        agent_role="smoke_test",
+        task_type=AITaskType.SMOKE_TEST,
+        request_purpose=f"live_smoke_test_{target_workload.lower()}",
+        prompt="Reply with exactly the single word: OK",
+        temperature=0.0,
+        max_output_tokens=16,
+    )
+    resp = ai_gateway.generate_text(req)
+    return resp.model_dump()
+
+
+# --- Autonomous Multi-Agent Control Center (Phases 4 & 5) ---
+
+@router.get("/agents/status")
+def get_agents_status():
+    return master_orchestrator.get_status()
+
+
+@router.post("/agents/start")
+def start_autonomous_agents():
+    return master_orchestrator.start()
+
+
+@router.post("/agents/pause")
+def pause_autonomous_agents():
+    return master_orchestrator.pause()
+
+
+@router.post("/agents/resume")
+def resume_autonomous_agents():
+    return master_orchestrator.resume()
+
+
+@router.post("/agents/stop")
+def stop_autonomous_agents():
+    return master_orchestrator.stop()
+
+
+@router.post("/agents/run-cycle")
+def run_single_autonomous_cycle(collect_online: bool = Query(True)):
+    return master_orchestrator.run_one_cycle(collect_online=collect_online)
+
+
+class UserDirectivePayload(BaseModel):
+    objective: str = Field(..., min_length=4, max_length=500)
+    domain: Optional[str] = None
+
+
+@router.post("/agents/limits")
+def update_agent_limits(payload: AgentLimitsPayload):
+    return master_orchestrator.configure_limits(
+        research_interval_minutes=payload.research_interval_minutes,
+        max_tasks_per_cycle=payload.max_tasks_per_cycle,
+        max_documents_per_task=payload.max_documents_per_task,
+    )
+
+
+@router.post("/agents/objective")
+def queue_user_research_objective(payload: UserDirectivePayload):
+    return master_orchestrator.set_user_directed_objective(
+        objective=payload.objective,
+        domain=payload.domain,
+    )
+
+
+@router.get("/domains")
+def list_engineering_domains(db: Session = Depends(get_db)):
+    return {"domains": domain_manager.list_domains(db)}
+
+
+@router.post("/domains/refresh")
+def refresh_engineering_domains(db: Session = Depends(get_db)):
+    return {"domains": domain_manager.refresh_coverage(db)}
+
+
+@router.get("/technologies/discovered")
+def list_discovered_technologies(limit: int = Query(50, ge=1, le=200), db: Session = Depends(get_db)):
+    rows = db.query(DiscoveredTechnologyModel).order_by(DiscoveredTechnologyModel.id.desc()).limit(limit).all()
+    return {
+        "total": len(rows),
+        "technologies": [technology_discovery_agent.serialize_technology(t) for t in rows],
+    }
+
+
+@router.get("/research/history")
+def list_research_history(limit: int = Query(30, ge=1, le=100), db: Session = Depends(get_db)):
+    rows = db.query(ResearchHistoryModel).order_by(ResearchHistoryModel.id.desc()).limit(limit).all()
+    return {
+        "total": len(rows),
+        "history": [
+            {
+                "id": h.id,
+                "research_objective": h.research_objective,
+                "engineering_domain": h.engineering_domain,
+                "research_mode": h.research_mode,
+                "selection_reason": h.selection_reason,
+                "search_queries": json.loads(h.search_queries_json or "[]"),
+                "sources_searched": json.loads(h.sources_searched_json or "[]"),
+                "documents_discovered": h.documents_discovered,
+                "documents_retrieved": h.documents_retrieved,
+                "duplicate_documents": h.duplicate_documents,
+                "extracted_candidates": h.extracted_candidates,
+                "approved_knowledge": h.approved_knowledge,
+                "rejected_candidates": h.rejected_candidates,
+                "remaining_gaps": h.remaining_gaps,
+                "outcome_status": h.outcome_status,
+                "outcome_summary": h.outcome_summary,
+                "api_requests_used": h.api_requests_used,
+                "tokens_used": h.tokens_used,
+                "started_at": h.started_at.isoformat() if h.started_at else None,
+                "completed_at": h.completed_at.isoformat() if h.completed_at else None,
+            }
+            for h in rows
+        ],
+    }
+
+
+# --- Knowledge Gaps (Phase 5 & 14.4) ---
+
+@router.get("/gaps")
+def list_knowledge_gaps(status: Optional[str] = None, db: Session = Depends(get_db)):
+    q = db.query(KnowledgeGapModel)
+    if status:
+        q = q.filter(KnowledgeGapModel.status == status)
+    rows = q.order_by(KnowledgeGapModel.priority.asc(), KnowledgeGapModel.created_at.desc()).limit(50).all()
+    return {"total": len(rows), "gaps": [gap_discovery_agent.serialize_gap(g) for g in rows]}
+
+
+@router.post("/gaps/discover")
+def trigger_gap_discovery(db: Session = Depends(get_db)):
+    created = gap_discovery_agent.discover_and_persist(db)
+    return {"discovered": len(created), "gaps": created}
+
+
+@router.post("/gaps/{gap_id}/dismiss")
+def dismiss_knowledge_gap(gap_id: str, db: Session = Depends(get_db)):
+    g = db.query(KnowledgeGapModel).filter(KnowledgeGapModel.id == gap_id).first()
+    if not g:
+        raise HTTPException(status_code=404, detail="Gap not found")
+    g.status = "DISMISSED"
+    db.commit()
+    return {"id": gap_id, "status": "DISMISSED"}
+
+
+# --- Reviews & Data Quality (Phases 10 & 14.6) ---
+
 @router.get("/reviews/pending")
 def list_pending_reviews(db: Session = Depends(get_db)):
-    """List extracted entities and relationships awaiting human review."""
-    entities = db.query(ExtractedEntityModel).filter(ExtractedEntityModel.review_status.in_(["PENDING", "NEEDS_REVIEW"])).limit(50).all()
-    rels = db.query(ExtractedRelationshipModel).filter(ExtractedRelationshipModel.review_status.in_(["PENDING", "NEEDS_REVIEW"])).limit(50).all()
-    
+    entities = (
+        db.query(ExtractedEntityModel)
+        .filter(ExtractedEntityModel.review_status.in_(["PENDING", "NEEDS_REVIEW"]))
+        .order_by(ExtractedEntityModel.created_at.desc())
+        .limit(40)
+        .all()
+    )
+    rels = (
+        db.query(ExtractedRelationshipModel)
+        .filter(ExtractedRelationshipModel.review_status.in_(["PENDING", "NEEDS_REVIEW"]))
+        .order_by(ExtractedRelationshipModel.created_at.desc())
+        .limit(40)
+        .all()
+    )
+    models = (
+        db.query(MathematicalModelModel)
+        .filter(MathematicalModelModel.review_status.in_(["PENDING", "NEEDS_REVIEW"]))
+        .order_by(MathematicalModelModel.created_at.desc())
+        .limit(30)
+        .all()
+    )
+
+    def _ev_for(col, val):
+        ev = db.query(EvidenceRecordModel).filter(col == val).first()
+        if not ev:
+            return None
+        return {
+            "source_title": ev.source_title,
+            "original_url": ev.original_url,
+            "passage": ev.supporting_passage,
+            "validation_status": ev.validation_status,
+            "validation_notes": ev.validation_notes,
+            "is_heuristic_generated": ev.is_heuristic_generated,
+        }
+
+    rel_items = []
+    for r in rels:
+        s = db.query(ExtractedEntityModel).filter(ExtractedEntityModel.id == r.source_entity_id).first()
+        t = db.query(ExtractedEntityModel).filter(ExtractedEntityModel.id == r.target_entity_id).first()
+        rel_items.append({
+            "id": r.id,
+            "source": s.name if s else r.source_entity_id,
+            "predicate": r.predicate,
+            "target": t.name if t else r.target_entity_id,
+            "explanation": r.explanation,
+            "extraction_method": r.extraction_method,
+            "confidence": round(r.confidence or 0.8, 2),
+            "review_status": r.review_status,
+            "evidence": _ev_for(EvidenceRecordModel.relationship_id, r.id),
+        })
+
     return {
         "pending_entities": [
             {
@@ -195,153 +534,424 @@ def list_pending_reviews(db: Session = Depends(get_db)):
                 "category": e.category,
                 "description": e.description,
                 "technical_function": e.technical_function,
+                "extraction_method": e.extraction_method,
+                "extraction_model": e.extraction_model,
                 "confidence": round(e.confidence or 0.8, 2),
-                "review_status": e.review_status
+                "review_status": e.review_status,
+                "evidence": _ev_for(EvidenceRecordModel.entity_id, e.id),
             }
             for e in entities
         ],
-        "pending_relationships": [
+        "pending_relationships": rel_items,
+        "pending_models": [
             {
-                "id": r.id,
-                "predicate": r.predicate,
-                "explanation": r.explanation,
-                "confidence": round(r.confidence or 0.8, 2),
-                "review_status": r.review_status
+                "id": m.id,
+                "model_name": m.model_name,
+                "equation": m.equation,
+                "assumptions": m.assumptions,
+                "extraction_method": m.extraction_method,
+                "confidence": round(m.confidence or 0.8, 2),
+                "review_status": m.review_status,
+                "evidence": _ev_for(EvidenceRecordModel.model_id, m.id),
             }
-            for r in rels
-        ]
+            for m in models
+        ],
     }
+
+
+@router.get("/reviews/history")
+def get_review_history(limit: int = 30, db: Session = Depends(get_db)):
+    rows = db.query(ReviewHistoryModel).order_by(ReviewHistoryModel.reviewed_at.desc()).limit(limit).all()
+    return [
+        {
+            "id": r.id,
+            "target_type": r.target_type,
+            "target_id": r.target_id,
+            "previous_status": r.previous_status,
+            "new_status": r.new_status,
+            "reviewer": r.reviewer,
+            "reviewer_notes": r.reviewer_notes,
+            "reviewed_at": r.reviewed_at.isoformat() if r.reviewed_at else None,
+        }
+        for r in rows
+    ]
 
 
 @router.post("/reviews/{target_type}/{target_id}/action")
 def submit_review_decision(
-    target_type: str,  # ENTITY, RELATIONSHIP, MODEL
+    target_type: str,
     target_id: str,
     action: str = Query(..., description="APPROVE, REJECT, or EDIT"),
     notes: Optional[str] = None,
-    db: Session = Depends(get_db)
+    edited_name: Optional[str] = None,
+    edited_layer: Optional[str] = None,
+    edited_description: Optional[str] = None,
+    db: Session = Depends(get_db),
 ):
-    """Approve or reject a candidate record, pushing approved records to Knowledge Graph."""
-    new_status = "APPROVED" if action.upper() == "APPROVE" else "REJECTED" if action.upper() == "REJECT" else "NEEDS_REVIEW"
-    
-    if target_type.upper() == "ENTITY":
+    act = action.upper()
+    if act == "APPROVE":
+        new_status = "APPROVED"
+    elif act == "REJECT":
+        new_status = "REJECTED"
+    elif act == "EDIT":
+        new_status = "APPROVED" if edited_name or edited_layer or edited_description else "NEEDS_REVIEW"
+    else:
+        raise HTTPException(status_code=400, detail="Unsupported action")
+
+    ttype = target_type.upper()
+    if ttype == "ENTITY":
         item = db.query(ExtractedEntityModel).filter(ExtractedEntityModel.id == target_id).first()
         if not item:
             raise HTTPException(status_code=404, detail="Entity not found")
         prev = item.review_status
+        if edited_name:
+            item.name = edited_name.strip()
+            item.normalized_name = edited_name.strip().title()
+        if edited_layer:
+            item.layer = edited_layer
+        if edited_description:
+            item.description = edited_description
         item.review_status = new_status
         if new_status == "APPROVED":
-            graph_manager.add_entity(
-                entity_id=item.id,
-                name=item.name,
-                layer=item.layer,
-                category=item.category,
-                description=item.description,
-                review_status="APPROVED"
-            )
-    elif target_type.upper() == "RELATIONSHIP":
+            item.approved_by = "human_expert"
+            item.approved_at = utcnow()
+    elif ttype == "RELATIONSHIP":
         item = db.query(ExtractedRelationshipModel).filter(ExtractedRelationshipModel.id == target_id).first()
         if not item:
             raise HTTPException(status_code=404, detail="Relationship not found")
         prev = item.review_status
+        if edited_description:
+            item.explanation = edited_description
         item.review_status = new_status
+        if new_status == "APPROVED":
+            item.approved_by = "human_expert"
+            item.approved_at = utcnow()
+    elif ttype == "MODEL":
+        item = db.query(MathematicalModelModel).filter(MathematicalModelModel.id == target_id).first()
+        if not item:
+            raise HTTPException(status_code=404, detail="Model not found")
+        prev = item.review_status
+        item.review_status = new_status
+        if new_status == "APPROVED":
+            item.approved_by = "human_expert"
+            item.approved_at = utcnow()
+    elif ttype == "PROPERTY":
+        item = db.query(ExtractedPropertyModel).filter(ExtractedPropertyModel.id == target_id).first()
+        if not item:
+            raise HTTPException(status_code=404, detail="Property not found")
+        prev = item.review_status
+        item.review_status = new_status
+        if new_status == "APPROVED":
+            item.approved_by = "human_expert"
+            item.approved_at = utcnow()
     else:
         raise HTTPException(status_code=400, detail="Unsupported target_type")
 
-    history = ReviewHistoryModel(
-        target_type=target_type.upper(),
-        target_id=target_id,
-        previous_status=prev,
-        new_status=new_status,
-        reviewer_notes=notes
+    db.add(
+        ReviewHistoryModel(
+            target_type=ttype,
+            target_id=target_id,
+            previous_status=prev,
+            new_status=new_status,
+            reviewer_notes=notes,
+            reviewer="human_expert",
+        )
     )
-    db.add(history)
     db.commit()
+    database_integration_agent.sync_approved_to_graph(db)
     return {"target_id": target_id, "status": new_status}
 
+
+@router.get("/validation/data-quality")
+def get_data_quality_report(db: Session = Depends(get_db)):
+    return generate_data_quality_report(db)
+
+
+@router.post("/validation/data-quality/quarantine")
+def run_data_quality_quarantine(db: Session = Depends(get_db)):
+    stats = quarantine_unverified_legacy_records(db)
+    database_integration_agent.sync_approved_to_graph(db)
+    return {"quarantine_stats": stats}
+
+
+# --- Graph & Reasoning (Phases 9 & 11) ---
 
 @router.get("/graph/subgraph")
 def get_graph_visualization(
     center: Optional[str] = None,
-    depth: int = Query(2, ge=1, le=5)
+    depth: int = Query(2, ge=1, le=5),
+    approved_only: bool = Query(True),
 ):
-    """Retrieve nodes and edges for 6-layer graph visualization."""
-    return graph_manager.get_subgraph(center_node=center, depth=depth)
+    return graph_manager.get_subgraph(center_node=center, depth=depth, approved_only=approved_only)
 
 
 @router.post("/reasoning/forward")
 def run_forward_impact(
-    starting_entity: str = Query(..., description="Material, component, or parameter name"),
-    property_change: str = Query("10% increase in thermal conductivity", description="Proposed change description")
+    starting_entity: str = Query(...),
+    property_change: str = Query("10% increase in thermal conductivity"),
+    db: Session = Depends(get_db),
 ):
-    """Analyze how a low-level change propagates up to product performance."""
-    result = forward_impact_engine.analyze_impact(starting_entity, property_change)
-    return result.model_dump()
+    return forward_impact_engine.analyze_impact(starting_entity, property_change, db=db).model_dump()
 
 
 @router.post("/reasoning/backward")
 def run_backward_constraints(
-    product_name: str = Query(..., description="Product name (e.g. LED Television)"),
-    limitation: str = Query("Thermal dissipation bottleneck", description="Observed bottleneck")
+    product_name: str = Query(...),
+    limitation: str = Query("Thermal dissipation bottleneck"),
+    db: Session = Depends(get_db),
 ):
-    """Trace top-level bottleneck down to components, materials, and governing principles."""
-    result = backward_constraint_engine.analyze_bottleneck(product_name, limitation)
-    return result.model_dump()
+    return backward_constraint_engine.analyze_bottleneck(product_name, limitation, db=db).model_dump()
 
 
 @router.get("/reasoning/gaps")
 def scan_knowledge_gaps():
-    """Detect structural holes in knowledge graph and generate targeted search queries."""
     gaps = gap_detector.detect_gaps()
     return {"total_gaps": len(gaps), "gaps": [g.model_dump() for g in gaps]}
 
 
+@router.post("/math/calculate")
+def calculate_approved_model(payload: MathCalcPayload, db: Session = Depends(get_db)):
+    return safe_math_engine.evaluate_model(payload.model_name, payload.variable_values, db=db)
+
+
 @router.get("/innovation/opportunities")
-def get_innovation_opportunities(domain: Optional[str] = None):
-    """Generate evidence-grounded engineering innovation candidate reports."""
-    opps = innovation_engine.discover_opportunities(domain)
+def get_innovation_opportunities(domain: Optional[str] = None, db: Session = Depends(get_db)):
+    opps = innovation_engine.discover_opportunities(domain, db=db)
     return {"total": len(opps), "opportunities": [o.to_dict() for o in opps]}
 
 
-@router.get("/jobs")
-def list_background_jobs(db: Session = Depends(get_db)):
-    """List persistent background tasks with status and progress."""
-    jobs = db.query(ProcessingJobModel).order_by(ProcessingJobModel.created_at.desc()).limit(20).all()
+# --- Conversational AI Agent (Phase 12) ---
+
+@router.get("/chat/sessions")
+def list_chat_sessions(db: Session = Depends(get_db)):
+    rows = db.query(ChatSessionModel).order_by(ChatSessionModel.updated_at.desc()).limit(20).all()
     return [
         {
-            "id": j.id,
-            "job_type": j.job_type,
-            "query": j.query,
-            "status": j.status,
-            "progress_pct": j.progress_pct,
-            "total_items": j.total_items,
-            "processed_items": j.processed_items,
-            "error_message": j.error_message,
-            "created_at": j.created_at.isoformat() if j.created_at else None
+            "id": s.id,
+            "title": s.title,
+            "provider": s.provider,
+            "model": s.model,
+            "updated_at": s.updated_at.isoformat() if s.updated_at else None,
         }
-        for j in jobs
+        for s in rows
     ]
+
+
+@router.get("/chat/sessions/{session_id}")
+def get_chat_session_messages(session_id: str, db: Session = Depends(get_db)):
+    s = db.query(ChatSessionModel).filter(ChatSessionModel.id == session_id).first()
+    if not s:
+        raise HTTPException(status_code=404, detail="Chat session not found")
+    msgs = db.query(ChatMessageModel).filter(ChatMessageModel.session_id == session_id).order_by(ChatMessageModel.created_at.asc()).all()
+    return {
+        "session": {"id": s.id, "title": s.title, "provider": s.provider, "model": s.model},
+        "messages": [
+            {
+                "id": m.id,
+                "role": m.role,
+                "content": m.content,
+                "tool_calls": json.loads(m.tool_calls_json) if m.tool_calls_json else [],
+                "status": m.status,
+                "created_at": m.created_at.isoformat() if m.created_at else None,
+            }
+            for m in msgs
+        ],
+    }
+
+
+@router.post("/chat/message")
+def send_chat_message(payload: ChatRequestPayload, db: Session = Depends(get_db)):
+    return conversational_agent.chat(
+        user_message=payload.message,
+        db=db,
+        session_id=payload.session_id,
+        provider=payload.provider,
+        model=payload.model,
+    )
+
+
+# --- Customized Reports (Phase 13) ---
+
+@router.get("/reports")
+def list_saved_reports(db: Session = Depends(get_db)):
+    return {"reports": report_generator.list_reports(db)}
+
+
+@router.post("/reports/generate")
+def generate_custom_report(payload: ReportGeneratePayload, db: Session = Depends(get_db)):
+    return report_generator.generate_report(
+        report_type=payload.report_type,
+        user_objective=payload.user_objective,
+        db=db,
+        target_entity=payload.target_entity,
+        limitation_or_change=payload.limitation_or_change,
+    )
+
+
+@router.get("/reports/{report_id}")
+def get_saved_report(report_id: str, db: Session = Depends(get_db)):
+    row = db.query(InnovationReportModel).filter(InnovationReportModel.id == report_id).first()
+    if not row:
+        raise HTTPException(status_code=404, detail="Report not found")
+    return {**json.loads(row.content_json), "markdown": row.markdown_content, "html_path": row.html_path}
+
+
+@router.get("/reports/{report_id}/download")
+def download_saved_report_html(report_id: str, db: Session = Depends(get_db)):
+    row = db.query(InnovationReportModel).filter(InnovationReportModel.id == report_id).first()
+    if not row or not row.html_path or not Path(row.html_path).exists():
+        raise HTTPException(status_code=404, detail="Report HTML file not found")
+    return FileResponse(row.html_path, media_type="text/html", filename=f"chainreaction_report_{report_id[:8]}.html")
+
+
+# --- Storage, Google Drive Archive & DB Backups (Phase 8 & 14.5) ---
+
+@router.get("/storage/status")
+def get_storage_and_archive_status(db: Session = Depends(get_db)):
+    return {
+        "archive": archive_manager.get_archive_summary(db),
+        "backups": database_backup_service.list_backups(db, limit=10),
+    }
+
+
+@router.get("/cloud/status")
+def get_cloud_infrastructure_status(db: Session = Depends(get_db)):
+    import shutil
+    from app.ai.inference_scheduler import inference_scheduler
+    from app.core.config import BASE_DIR
+    from app.providers.ollama_client import OllamaProviderAdapter
+    from app.storage.cleanup_manager import cleanup_manager
+    from app.storage.google_drive_client import GoogleDriveAPIClient
+    from infrastructure.recover import inspect_resources
+
+    ollama_adapter = OllamaProviderAdapter()
+    ollama_health = ollama_adapter.health_check() if settings.OLLAMA_ENABLED else {"healthy": False, "reason": "OLLAMA_ENABLED is false", "models": []}
+    disk = shutil.disk_usage(str(BASE_DIR))
+    sys_resources = {
+        "disk_free_gb": round(disk.free / (1024 ** 3), 2),
+        "disk_total_gb": round(disk.total / (1024 ** 3), 2),
+    }
+    try:
+        import psutil  # type: ignore
+        vm = psutil.virtual_memory()
+        sys_resources["cpu_percent"] = psutil.cpu_percent(interval=0.05)
+        sys_resources["ram_used_gb"] = round(vm.used / (1024 ** 3), 2)
+        sys_resources["ram_total_gb"] = round(vm.total / (1024 ** 3), 2)
+    except ImportError:
+        pass
+
+    drive_backend = settings.GOOGLE_DRIVE_STORAGE_BACKEND
+    drive_api_status = GoogleDriveAPIClient().get_auth_status() if drive_backend == "api" else {"authorized": True, "mode": "desktop_sync"}
+
+    return {
+        "background_provider": settings.BACKGROUND_AGENT_PROVIDER,
+        "conversational_provider": settings.CONVERSATIONAL_AGENT_PROVIDER,
+        "ollama": {
+            "readiness": settings.evaluate_ollama_readiness(),
+            "health": ollama_health,
+            "chat_model": settings.OLLAMA_CHAT_MODEL,
+            "primary_model": settings.OLLAMA_PRIMARY_MODEL,
+            "light_model": settings.OLLAMA_LIGHT_MODEL,
+            "context_window": settings.OLLAMA_CONTEXT_WINDOW,
+            "scheduler": inference_scheduler.get_status(),
+        },
+        "infrastructure": inspect_resources(),
+        "google_drive": {
+            "backend": drive_backend,
+            "auth": drive_api_status,
+            "archive_summary": archive_manager.get_archive_summary(db),
+        },
+        "cleanup_preview": cleanup_manager.run_cleanup(db, dry_run=True),
+        "system_resources": sys_resources,
+    }
+
+
+@router.post("/storage/archive-pending")
+def archive_pending_documents_now(db: Session = Depends(get_db)):
+    return archive_manager.archive_pending_documents(db)
+
+
+@router.get("/backups")
+def list_db_backups(db: Session = Depends(get_db)):
+    return {"backups": database_backup_service.list_backups(db)}
+
+
+@router.post("/backups/create")
+def create_db_backup(db: Session = Depends(get_db)):
+    rec = database_backup_service.create_backup(db, tag="manual")
+    return {
+        "id": rec.id,
+        "filename": rec.filename,
+        "integrity_check": rec.integrity_check,
+        "archive_status": rec.archive_status,
+        "file_size": rec.file_size,
+    }
+
+
+# --- Jobs & Monitoring (Phase 4) ---
+
+@router.get("/jobs")
+def list_background_jobs(status: Optional[str] = None):
+    return job_queue.list_jobs(limit=30, status=status)
+
+
+@router.get("/jobs/{job_id}")
+def get_background_job(job_id: str):
+    job = job_queue.get_job_status(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail=f"Job '{job_id}' not found.")
+    return job
+
+
+@router.post("/jobs/{job_id}/pause")
+def pause_background_job(job_id: str):
+    return {"job_id": job_id, "paused": job_queue.pause_job(job_id)}
+
+
+@router.post("/jobs/{job_id}/resume")
+def resume_background_job(job_id: str):
+    return {"job_id": job_id, "resumed": job_queue.resume_job(job_id)}
+
+
+@router.post("/jobs/{job_id}/retry")
+def retry_background_job(job_id: str):
+    return {"job_id": job_id, "retried": job_queue.retry_job(job_id)}
 
 
 @router.post("/jobs/{job_id}/cancel")
 def cancel_background_job(job_id: str):
-    """Cancel an active background job."""
-    success = job_queue.cancel_job(job_id)
-    return {"job_id": job_id, "cancelled": success}
+    return {"job_id": job_id, "cancelled": job_queue.cancel_job(job_id)}
 
 
 @router.get("/settings")
 def get_system_settings():
-    """Return non-sensitive system settings."""
     return {
-        "project_name": settings.PROJECT_NAME,
+        "project_name": settings.APP_NAME,
         "version": settings.VERSION,
         "database_url": settings.DATABASE_URL.split("///")[-1],
         "neo4j_enabled": settings.NEO4J_ENABLED,
-        "max_worker_concurrency": settings.MAX_WORKER_CONCURRENCY,
-        "gemini_model": settings.GEMINI_MODEL,
-        "gemini_key_configured": bool(settings.GEMINI_API_KEY),
-        "gemini_key_masked": get_masked_key(settings.GEMINI_API_KEY),
+        "max_worker_concurrency": settings.MAX_BACKGROUND_WORKERS,
+        "gemini_chat_model": settings.GEMINI_CHAT_MODEL,
+        "gemini_chat_key_configured": bool(settings.GEMINI_CHAT_API_KEY),
+        "gemini_chat_key_masked": get_masked_key(settings.GEMINI_CHAT_API_KEY),
+        "gemini_forger_model": settings.GEMINI_FORGER_MODEL,
+        "gemini_forger_key_configured": bool(settings.GEMINI_FORGER_API_KEY),
+        "gemini_forger_key_masked": get_masked_key(settings.GEMINI_FORGER_API_KEY),
+        "gemini_model": settings.GEMINI_CHAT_MODEL,
+        "gemini_key_configured": bool(settings.GEMINI_CHAT_API_KEY or settings.GEMINI_FORGER_API_KEY),
+        "gemini_key_masked": get_masked_key(settings.GEMINI_CHAT_API_KEY or settings.GEMINI_FORGER_API_KEY),
+        "groq_enabled": settings.GROQ_ENABLED,
+        "groq_model": settings.GROQ_MODEL,
+        "groq_light_model": settings.GROQ_LIGHT_MODEL,
+        "groq_key_configured": bool(settings.GROQ_API_KEY),
+        "groq_key_masked": get_masked_key(settings.GROQ_API_KEY),
+        "live_ai_enabled": settings.LIVE_AI_ENABLED,
+        "free_tier_confirmed": settings.FREE_TIER_CONFIRMED,
+        "gemini_chat_free_tier_confirmed": settings.GEMINI_CHAT_FREE_TIER_CONFIRMED,
+        "gemini_forger_free_tier_confirmed": settings.GEMINI_FORGER_FREE_TIER_CONFIRMED,
+        "allow_paid_fallback": settings.ALLOW_PAID_FALLBACK,
         "document_storage": settings.DOCUMENT_STORAGE_PATH,
-        "rate_limit_delay_sec": settings.SOURCE_RATE_LIMIT_DELAY_SECONDS
+        "google_drive_archive_enabled": settings.GOOGLE_DRIVE_ARCHIVE_ENABLED,
+        "google_drive_archive_path": settings.GOOGLE_DRIVE_ARCHIVE_PATH,
+        "rate_limit_delay_sec": settings.SOURCE_RATE_LIMIT_DELAY_SECONDS,
     }

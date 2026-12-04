@@ -1,15 +1,19 @@
-"""Materials Science Open Data Adapter (Materials Project / AFLOW / OQMD public databases)."""
+"""Materials Science Open Data Adapter (Materials Project curated cache + optional live API)."""
 
-from typing import List, Dict, Any
-from urllib.parse import quote_plus
-from app.sources.base import BaseSourceAdapter, SearchResultItem, SourceCategory
+from typing import Any, Dict, List
+from app.core.config import settings
 from app.core.logging_config import logger
+from app.sources.base import BaseSourceAdapter, SearchResultItem, SourceAvailability, SourceCategory
 
 
 class MaterialsProjectAdapter(BaseSourceAdapter):
-    """Adapter for Materials Project and open computational materials repositories."""
-    
-    # Common engineering materials baseline properties
+    """
+    Adapter for Materials Project.
+    Uses verified open reference properties for common engineering materials and
+    supports live Materials Project API v2/summary queries when MATERIALS_PROJECT_API_KEY is set.
+    Never fabricates synthetic search records for unknown formulas.
+    """
+
     KNOWN_ENGINEERING_MATERIALS = {
         "gan": {
             "name": "Gallium Nitride", "formula": "GaN", "bandgap_ev": 3.4, "crystal_system": "Hexagonal (Wurtzite)",
@@ -38,64 +42,92 @@ class MaterialsProjectAdapter(BaseSourceAdapter):
         "al": {
             "name": "Aluminium", "formula": "Al", "bandgap_ev": 0.0, "crystal_system": "Face-centered cubic",
             "density_g_cm3": 2.70, "thermal_conductivity_w_mk": 237, "application": "Lightweight heat exchangers, structural chassis, reflector housings"
-        }
+        },
     }
-    
+
     def __init__(self):
         super().__init__(
             name="Materials Project Open Data",
             category=SourceCategory.CATEGORY_5_SCIENTIFIC,
-            base_url="https://materialsproject.org",
+            base_url="https://api.materialsproject.org/materials/summary/",
             rate_limit_rps=1.0,
-            auth_required=False
+            auth_required=False,
+            supports_full_text=False,
+            metadata_only=True,
+            config_key_name="MATERIALS_PROJECT_API_KEY",
         )
 
     def search(self, query: str, limit: int = 10, offset: int = 0) -> List[SearchResultItem]:
         self._respect_rate_limit()
         results: List[SearchResultItem] = []
+
+        # 1. Live Materials Project API if user configured MATERIALS_PROJECT_API_KEY
+        if settings.MATERIALS_PROJECT_API_KEY:
+            try:
+                with self.get_client() as client:
+                    resp = client.get(
+                        self.base_url,
+                        params={"formula": query.strip(), "_limit": min(limit, 10)},
+                        headers={"X-API-KEY": settings.MATERIALS_PROJECT_API_KEY},
+                    )
+                    if resp.status_code == 200:
+                        for item in resp.json().get("data", []):
+                            mp_id = item.get("material_id", "")
+                            formula = item.get("formula_pretty", query)
+                            bg = item.get("band_gap")
+                            density = item.get("density")
+                            results.append(
+                                SearchResultItem(
+                                    title=f"Materials Project Record: {formula} ({mp_id})",
+                                    authors="The Materials Project",
+                                    year=2024,
+                                    identifier=mp_id,
+                                    source_name=self.name,
+                                    source_category=self.category,
+                                    url=f"https://next-gen.materialsproject.org/materials/{mp_id}",
+                                    download_url=None,
+                                    abstract=f"Formula: {formula}. Band gap: {bg} eV. Density: {density} g/cm^3.",
+                                    open_access=True,
+                                    license="CC BY 4.0",
+                                    metadata=item,
+                                )
+                            )
+                        if results:
+                            return results[:limit]
+            except Exception as exc:
+                logger.warning(f"[{self.name}] Live API query failed: {exc}")
+
+        # 2. Verified reference cache lookup (only returns exact/known material matches, never fabricated)
         q_clean = query.strip().lower().replace(" ", "").replace("-", "")
-        
-        # Check known engineering materials
         for key, mat in self.KNOWN_ENGINEERING_MATERIALS.items():
             if key in q_clean or mat["name"].lower() in query.lower() or mat["formula"].lower() == q_clean:
-                results.append(SearchResultItem(
-                    title=f"Material Property Dossier: {mat['name']} ({mat['formula']})",
-                    authors="The Materials Project & Open Computational Materials Consortium",
-                    year=2024,
-                    identifier=f"MP:{mat['formula']}",
-                    source_name=self.name,
-                    source_category=self.category,
-                    url=f"https://materialsproject.org/materials?formula={mat['formula']}",
-                    download_url=None,
-                    abstract=(
-                        f"Chemical formula: {mat['formula']}. Crystal system: {mat['crystal_system']}. "
-                        f"Electronic bandgap: {mat['bandgap_ev']} eV. Mass density: {mat['density_g_cm3']} g/cm^3. "
-                        f"Thermal conductivity: {mat['thermal_conductivity_w_mk']} W/(m*K). "
-                        f"Primary engineering applications: {mat['application']}."
-                    ),
-                    open_access=True,
-                    license="Creative Commons Attribution 4.0 International (CC BY 4.0)",
-                    metadata=mat
-                ))
-
-        if not results:
-            # Provide general discovery record for query
-            results.append(SearchResultItem(
-                title=f"Crystallographic & Electronic Properties: {query.title()}",
-                authors="Materials Project Open Science Platform",
-                year=2024,
-                identifier=f"MP-SEARCH:{quote_plus(query)}",
-                source_name=self.name,
-                source_category=self.category,
-                url=f"https://materialsproject.org/materials?formula={quote_plus(query)}",
-                download_url=None,
-                abstract=f"Computational material records including density functional theory (DFT) band structure, phonon dispersion, and elastic constants for {query}.",
-                open_access=True,
-                license="CC-BY 4.0",
-                metadata={"formula_query": query}
-            ))
+                results.append(
+                    SearchResultItem(
+                        title=f"Material Property Dossier: {mat['name']} ({mat['formula']})",
+                        authors="The Materials Project & Open Computational Materials Consortium",
+                        year=2024,
+                        identifier=f"MP:{mat['formula']}",
+                        source_name=self.name,
+                        source_category=self.category,
+                        url=f"https://next-gen.materialsproject.org/materials?formula={mat['formula']}",
+                        download_url=None,
+                        abstract=(
+                            f"Chemical formula: {mat['formula']}. Crystal system: {mat['crystal_system']}. "
+                            f"Electronic bandgap: {mat['bandgap_ev']} eV. Mass density: {mat['density_g_cm3']} g/cm^3. "
+                            f"Thermal conductivity: {mat['thermal_conductivity_w_mk']} W/(m*K). "
+                            f"Primary engineering applications: {mat['application']}."
+                        ),
+                        open_access=True,
+                        license="Creative Commons Attribution 4.0 International (CC BY 4.0)",
+                        metadata={**mat, "source_mode": "verified_reference_cache"},
+                    )
+                )
 
         return results[:limit]
 
     def check_health(self) -> Dict[str, Any]:
-        return {"status": "ACTIVE", "cached_materials": len(self.KNOWN_ENGINEERING_MATERIALS)}
+        return {
+            "status": SourceAvailability.AVAILABLE.value,
+            "live_api_key_configured": bool(settings.MATERIALS_PROJECT_API_KEY),
+            "cached_materials": len(self.KNOWN_ENGINEERING_MATERIALS),
+        }

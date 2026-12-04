@@ -1,0 +1,7 @@
+[Unit]
+Description=ChainReaction Local Healthcheck
+
+[Service]
+Type=oneshot
+ExecStart=/opt/chainreaction/deploy/healthcheck.sh
+

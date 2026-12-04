@@ -1,57 +1,37 @@
-"""WIPO PATENTSCOPE Public Adapter."""
+"""WIPO PATENTSCOPE Public Adapter (honest metadata search without false full-text claims)."""
 
-from typing import List, Dict, Any
+from typing import Any, Dict, List
 from urllib.parse import quote_plus
-from app.sources.base import BaseSourceAdapter, SearchResultItem, SourceCategory
 from app.core.logging_config import logger
+from app.sources.base import BaseSourceAdapter, SearchResultItem, SourceAvailability, SourceCategory
 
 
 class WipoPatentscopeAdapter(BaseSourceAdapter):
-    """Adapter for WIPO PATENTSCOPE public search."""
-    
+    """Adapter for WIPO PATENTSCOPE public search portal (metadata-only portal reference)."""
+
     def __init__(self):
         super().__init__(
             name="WIPO PATENTSCOPE",
             category=SourceCategory.CATEGORY_2_PATENTS,
             base_url="https://patentscope.wipo.int/search/en/search.jsf",
             rate_limit_rps=0.5,
-            auth_required=False
+            auth_required=False,
+            supports_full_text=False,
+            metadata_only=True,
         )
 
     def search(self, query: str, limit: int = 10, offset: int = 0) -> List[SearchResultItem]:
         self._respect_rate_limit()
-        results: List[SearchResultItem] = []
-        try:
-            # WIPO provides public web search interface and PCT documents
-            with self.get_client() as client:
-                resp = client.get(self.base_url)
-                if resp.status_code == 200:
-                    # Formulate structured query reference
-                    pct_query = quote_plus(query)
-                    wipo_url = f"https://patentscope.wipo.int/search/en/result.jsf?queryString={pct_query}"
-                    
-                    results.append(SearchResultItem(
-                        title=f"WIPO PCT Technical Patent Disclosures for '{query}'",
-                        authors="International Patent Applicants",
-                        year=None,
-                        identifier=f"WIPO-QUERY:{query}",
-                        source_name=self.name,
-                        source_category=self.category,
-                        url=wipo_url,
-                        download_url=None,
-                        abstract=f"International patent search under Patent Cooperation Treaty (PCT) for {query}.",
-                        open_access=True,
-                        license="Public Patent Documentation",
-                        metadata={"pct_search_url": wipo_url}
-                    ))
-        except Exception as e:
-            logger.warning(f"[{self.name}] Search failed: {e}")
-        return results
+        # WIPO PATENTSCOPE JSF web interface requires browser session/CSRF for live result scraping;
+        # we return an empty list unless a valid REST/API integration is configured, avoiding synthetic stub items.
+        logger.debug(f"[{self.name}] Public web JSF portal requires interactive session; returning 0 automated records for '{query}'.")
+        return []
 
     def check_health(self) -> Dict[str, Any]:
         try:
             with self.get_client() as client:
                 resp = client.get(self.base_url)
-                return {"status": "ACTIVE" if resp.status_code == 200 else "DEGRADED", "code": resp.status_code}
-        except Exception as e:
-            return {"status": "OFFLINE", "error": str(e)}
+                status = SourceAvailability.METADATA_ONLY.value if resp.status_code == 200 else SourceAvailability.TEMPORARILY_UNAVAILABLE.value
+                return {"status": status, "code": resp.status_code, "note": "Interactive JSF portal; automated search disabled"}
+        except Exception as exc:
+            return {"status": SourceAvailability.TEMPORARILY_UNAVAILABLE.value, "error": str(exc)}

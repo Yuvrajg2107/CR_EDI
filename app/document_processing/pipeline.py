@@ -1,24 +1,43 @@
-"""Document Acquisition and Processing Pipeline."""
+"""Hardened Document Acquisition, SSRF Defense, Integrity Verification, and Text Persistence Pipeline."""
 
-import os
 import uuid
 from pathlib import Path
-from typing import Optional, Tuple
+from typing import Optional
 import httpx
 from sqlalchemy.orm import Session
 from app.core.config import settings
-from app.core.security import safe_file_path
 from app.core.logging_config import logger
-from app.models.database import DocumentRecord
-from app.document_processing.extractors import DocumentExtractor, compute_sha256, ExtractedDocumentContent
+from app.core.security import safe_file_path, validate_public_http_url
+from app.document_processing.extractors import (
+    DocumentExtractor,
+    ExtractedDocumentContent,
+    compute_sha256,
+)
+from app.models.database import DocumentRecord, utcnow
+from app.storage.archive_manager import archive_manager
 
 
 class DocumentPipeline:
-    """Manages document acquisition, integrity verification, extraction, and persistence."""
-    
-    def __init__(self, storage_dir: Optional[str] = None):
+    """Manages safe document acquisition, checksum deduplication, full-text extraction, and storage budgets."""
+
+    ALLOWED_EXTENSIONS = {".pdf", ".html", ".htm", ".json", ".csv", ".txt", ".xml"}
+
+    def __init__(self, storage_dir: Optional[str] = None, cache_dir: Optional[str] = None):
         self.storage_dir = Path(storage_dir or settings.DOCUMENT_STORAGE_PATH)
+        self.cache_dir = Path(cache_dir or settings.CACHE_STORAGE_PATH)
         self.storage_dir.mkdir(parents=True, exist_ok=True)
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+
+    def get_local_storage_bytes(self) -> int:
+        total = 0
+        for d in (self.storage_dir, self.cache_dir):
+            if d.exists():
+                total += sum(f.stat().st_size for f in d.rglob("*") if f.is_file())
+        return total
+
+    def within_storage_budget(self) -> bool:
+        budget_bytes = int(settings.PROJECT_STORAGE_BUDGET_GB * 1024 * 1024 * 1024)
+        return self.get_local_storage_bytes() < budget_bytes
 
     def download_and_store(
         self,
@@ -26,100 +45,151 @@ class DocumentPipeline:
         title: str,
         source_name: str,
         source_category: str,
-        db: Session
+        db: Session,
+        authors: Optional[str] = None,
+        year: Optional[int] = None,
+        external_id: Optional[str] = None,
+        license_str: str = "Open",
     ) -> Optional[DocumentRecord]:
         """
-        Download document from permitted public URL, check duplicate checksum,
-        and register document record.
+        Validate URL (SSRF protection), download within size/storage budgets,
+        verify file integrity, deduplicate via SHA-256, and extract readable text.
         """
         try:
-            logger.info(f"Downloading permitted document: {title} from {url}")
+            safe_url = validate_public_http_url(url, resolve_dns=True)
+        except ValueError as sec_err:
+            logger.warning(f"Blocked document download URL '{url}': {sec_err}")
+            return None
+
+        if not self.within_storage_budget():
+            logger.warning("Project storage budget reached; skipping new document download.")
+            return None
+
+        try:
+            logger.info(f"Downloading permitted document: {title[:80]} from {safe_url}")
             headers = {"User-Agent": settings.HTTP_USER_AGENT}
-            
-            with httpx.Client(timeout=settings.HTTP_REQUEST_TIMEOUT_SECONDS, follow_redirects=True, headers=headers) as client:
-                with client.stream("GET", url) as resp:
+
+            with httpx.Client(
+                timeout=settings.HTTP_REQUEST_TIMEOUT_SECONDS,
+                follow_redirects=True,
+                headers=headers,
+            ) as client:
+                with client.stream("GET", safe_url) as resp:
                     if resp.status_code != 200:
-                        logger.warning(f"Download returned HTTP {resp.status_code} for {url}")
+                        logger.warning(f"Download returned HTTP {resp.status_code} for {safe_url}")
                         return None
-                        
-                    content_length = int(resp.headers.get("content-length", 0))
+
+                    # Re-validate final redirected URL against SSRF
+                    validate_public_http_url(str(resp.url), resolve_dns=True)
+
+                    cl_hdr = resp.headers.get("content-length")
+                    content_length = int(cl_hdr) if cl_hdr and cl_hdr.isdigit() else 0
                     if content_length > settings.MAX_DOWNLOAD_SIZE_BYTES:
-                        logger.warning(f"File size {content_length} exceeds ceiling ({settings.MAX_DOWNLOAD_SIZE_BYTES})")
+                        logger.warning(
+                            f"File size {content_length} exceeds ceiling ({settings.MAX_DOWNLOAD_SIZE_BYTES})"
+                        )
                         return None
-                        
-                    # Infer extension
-                    ext = ".pdf"
+
                     content_type = resp.headers.get("content-type", "").lower()
+                    ext = ".pdf"
                     if "html" in content_type:
                         ext = ".html"
                     elif "json" in content_type:
                         ext = ".json"
                     elif "xml" in content_type:
                         ext = ".xml"
-                        
-                    filename = f"{uuid.uuid4().hex[:12]}_{safe_file_path(str(self.storage_dir), 'doc').stem}{ext}"
-                    local_path = self.storage_dir / filename
-                    
+                    elif "csv" in content_type:
+                        ext = ".csv"
+                    elif "text/plain" in content_type:
+                        ext = ".txt"
+
+                    filename = f"{uuid.uuid4().hex[:12]}_doc{ext}"
+                    local_path = safe_file_path(str(self.storage_dir), filename)
+
                     downloaded_bytes = 0
+                    first_chunk = b""
                     with open(local_path, "wb") as f:
                         for chunk in resp.iter_bytes(chunk_size=16384):
+                            if not first_chunk:
+                                first_chunk = chunk[:16]
                             downloaded_bytes += len(chunk)
                             if downloaded_bytes > settings.MAX_DOWNLOAD_SIZE_BYTES:
                                 f.close()
                                 local_path.unlink(missing_ok=True)
-                                logger.warning(f"Download truncated - exceeded size limit")
+                                logger.warning("Download aborted: exceeded MAX_DOWNLOAD_SIZE_BYTES.")
                                 return None
                             f.write(chunk)
-                            
-            # Compute checksum
+
+            if downloaded_bytes == 0:
+                local_path.unlink(missing_ok=True)
+                return None
+
+            # Verify PDF magic bytes if saved as PDF
+            if ext == ".pdf" and not first_chunk.lstrip().startswith(b"%PDF-"):
+                logger.warning(f"Downloaded file from {safe_url} claimed PDF/binary but lacks %PDF- header; quarantining.")
+                local_path.unlink(missing_ok=True)
+                return None
+
             checksum = compute_sha256(local_path)
-            
-            # Check duplicate
             existing = db.query(DocumentRecord).filter(DocumentRecord.checksum == checksum).first()
             if existing:
-                logger.info(f"Document duplicate detected (checksum: {checksum[:8]}). Reusing existing record.")
+                logger.info(f"Duplicate document detected (SHA-256: {checksum[:10]}). Reusing existing record.")
                 local_path.unlink(missing_ok=True)
+                archive_manager.ensure_document_archived(existing, db)
                 return existing
 
-            # Process content
             extracted = self.process_file(local_path)
-            
+            doc_id = str(uuid.uuid4())
+            full_text_path = safe_file_path(str(self.cache_dir), f"{doc_id}_fulltext.txt")
+            if extracted and extracted.text:
+                full_text_path.write_text(extracted.text, encoding="utf-8", errors="ignore")
+
             doc_record = DocumentRecord(
+                id=doc_id,
                 title=title[:500],
+                authors=authors,
+                year=year,
+                doi=external_id if (external_id and "10." in external_id) else None,
+                external_id=external_id,
                 source_category=source_category,
                 source_name=source_name,
-                url=url[:1000],
+                url=safe_url[:1000],
                 file_path=str(local_path),
                 file_size=downloaded_bytes,
                 checksum=checksum,
                 mime_type=content_type or "application/octet-stream",
+                open_access_status="OPEN_ACCESS",
+                license=license_str,
                 download_status="DOWNLOADED",
-                processing_status="PROCESSED",
+                processing_status="PROCESSED" if extracted and extracted.text else "NEEDS_REVIEW",
                 extraction_status="PENDING",
-                extracted_text_preview=extracted.text[:1500] if extracted else None
+                validation_status="PENDING",
+                archive_status="LOCAL_ONLY",
+                retrieval_date=utcnow(),
+                full_text_path=str(full_text_path) if full_text_path.exists() else None,
+                extracted_text_preview=extracted.text[:2000] if extracted else None,
             )
             db.add(doc_record)
             db.commit()
             db.refresh(doc_record)
+            archive_manager.ensure_document_archived(doc_record, db)
             return doc_record
 
-        except Exception as e:
-            logger.error(f"Failed to acquire document from {url}: {e}")
+        except Exception as exc:
+            logger.error(f"Failed to acquire document from {url}: {exc}")
             return None
 
     def process_file(self, file_path: Path) -> ExtractedDocumentContent:
-        """Parse local document according to its file extension."""
         suffix = file_path.suffix.lower()
         if suffix == ".pdf":
             return DocumentExtractor.extract_from_pdf(file_path)
-        elif suffix in [".htm", ".html"]:
+        if suffix in [".htm", ".html"]:
             return DocumentExtractor.extract_from_html(file_path)
-        elif suffix == ".json":
+        if suffix == ".json":
             return DocumentExtractor.extract_from_json(file_path)
-        elif suffix == ".csv":
+        if suffix == ".csv":
             return DocumentExtractor.extract_from_csv(file_path)
-        else:
-            return DocumentExtractor.extract_from_txt(file_path)
+        return DocumentExtractor.extract_from_txt(file_path)
 
 
 document_pipeline = DocumentPipeline()

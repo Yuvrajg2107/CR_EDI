@@ -1,0 +1,22 @@
+[Unit]
+Description=ChainReaction FastAPI Dashboard & API Server
+After=network-online.target ollama.service
+Wants=network-online.target ollama.service
+
+[Service]
+Type=simple
+User=chainreaction
+Group=chainreaction
+WorkingDirectory=/opt/chainreaction
+EnvironmentFile=/etc/chainreaction/configuration/chainreaction.env
+ExecStart=/opt/chainreaction/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=10
+StartLimitIntervalSec=300
+StartLimitBurst=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+

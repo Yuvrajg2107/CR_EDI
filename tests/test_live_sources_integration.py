@@ -43,3 +43,4 @@ def test_live_category5_pubchem():
     results = pubchem.search("gallium nitride", limit=2)
     assert len(results) >= 1
     assert "PubChem" in results[0].source_name
+

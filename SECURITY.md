@@ -36,3 +36,4 @@ All external documents, web queries, research papers, patents, and API responses
 - Maximum file size: 25 MB (`MAX_DOWNLOAD_SIZE_BYTES`).
 - Connection timeout: 25 seconds (`HTTP_REQUEST_TIMEOUT_SECONDS`).
 - Standard polite User-Agent identifying the platform.
+

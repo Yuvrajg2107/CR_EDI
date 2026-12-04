@@ -1,0 +1,35 @@
+{
+  "project_tag": "chainreaction",
+  "environment": "production",
+  "region": "ap-mumbai-1",
+  "compartment_id": "",
+  "availability_domains": [],
+  "desired_state": "STOPPED",
+  "allow_paid_infrastructure": false,
+  "vm": {
+    "display_name": "chainreaction-forger-arm64",
+    "shape": "VM.Standard.A1.Flex",
+    "ocpus": 2,
+    "memory_in_gbs": 12,
+    "boot_volume_size_in_gbs": 50,
+    "os_name": "Canonical Ubuntu",
+    "os_version": "24.04",
+    "architecture": "aarch64"
+  },
+  "network": {
+    "vcn_display_name": "chainreaction-vcn",
+    "subnet_display_name": "chainreaction-public-subnet",
+    "vcn_cidr": "10.0.0.0/16",
+    "subnet_cidr": "10.0.1.0/24",
+    "ssh_allowed_cidr": "YOUR_PUBLIC_IP/32",
+    "expose_ollama_publicly": false,
+    "expose_api_publicly": false
+  },
+  "ssh_public_key_path": "~/.ssh/chainreaction_oci.pub",
+  "free_tier_limits": {
+    "max_monthly_ocpu_hours": 1500,
+    "max_monthly_gb_hours": 9000,
+    "max_combined_storage_gb": 200
+  }
+}
+

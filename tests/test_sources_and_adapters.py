@@ -50,3 +50,4 @@ def test_nist_constants_adapter():
     assert len(results) >= 1
     assert "Planck constant" in results[0].title
     assert results[0].metadata["value"] == "6.62607015e-34"
+

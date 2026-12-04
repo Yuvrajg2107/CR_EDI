@@ -1,0 +1,9 @@
+[Unit]
+Description=ChainReaction Consistent SQLite Backup
+
+[Service]
+Type=oneshot
+User=chainreaction
+Group=chainreaction
+ExecStart=/opt/chainreaction/deploy/backup.sh
+

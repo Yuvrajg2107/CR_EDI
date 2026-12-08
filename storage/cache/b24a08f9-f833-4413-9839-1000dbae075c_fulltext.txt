@@ -1,0 +1,628 @@
+--- PAGE 1 ---
+energies
+Review
+Technology Development of Electric Vehicles:
+A Review
+Xiaoli Sun 1, Zhengguo Li 1,*, Xiaolin Wang 2 and Chengjiang Li 2
+1 School of Automobile and Transportation, Shenzhen Polytechnic, Shenzhen 518055, China;
+sunxiaoli@szpt.edu.cn
+2 School of Engineering, College of Science and Engineering, University of Tasmania,
+Hobart TAS 7005, Australia; Xiaolin.wang@utas.edu.au (X.W.); Chengjiang.li@utas.edu.au (C.L.)
+* Correspondence: lizhengguo@szpt.edu.cn; Tel.: +86-0755-2673-1099
+Received: 12 November 2019; Accepted: 18 December 2019; Published: 23 December 2019
+/gid00030/gid00035/gid00032/gid00030/gid00038/gid00001/gid00033/gid00042/gid00045/gid00001
+/gid00048/gid00043/gid00031/gid00028/gid00047/gid00032/gid00046
+Abstract: To reduce the dependence on oil and environmental pollution, the development of electric
+vehicles has been accelerated in many countries. The implementation of EVs, especially battery
+electric vehicles, is considered a solution to the energy crisis and environmental issues. This paper
+provides a comprehensive review of the technical development of EVs and emerging technologies
+for their future application. Key technologies regarding batteries, charging technology, electric
+motors and control, and charging infrastructure of EVs are summarized. This paper also highlights
+the technical challenges and emerging technologies for the improvement of e ﬃciency, reliability,
+and safety of EVs in the coming stages as another contribution.
+Keywords: battery electric vehicles; batteries; charging technology; electrical motor and control;
+charging infrastructure
+1. Introduction
+The increasing number of internal-combustion vehicles which consume unrenewable conventional
+fuels has caused both energy and environmental issues [ 1]. Therefore, many countries have
+implemented new energy vehicles (NEVs) as alternatives to conventional vehicles to reduce the
+dependence on oil and air pollution caused by conventional vehicles [ 2–4]. As the world’s largest
+automotive market, China has been committed to promoting NEVs to reduce the consumption
+and import of oil [ 3,5,6]. In Europe, Germany proposes to have one million EVs in operation by
+2020 to reduce CO2 emissions [7–9]; France and UK have also aimed to restrict the in-country sale of
+conventional vehicles by 2040 [2]. To stimulate the adoption of NEVs, many countries oﬀered subsidies
+and special tax policies, such as plug-in vehicle subsidies in the UK, the clean vehicle rebate project in
+the US, and the green vehicle purchasing promotion measures in Japan and China [10]. NEVs that use
+unconventional energy to power vehicles mainly include electric vehicles (EVs), hydrogen vehicles,
+natural gas vehicles, methanol and ethanol vehicles. Among these NEVs, EVs are considered as the
+most eﬀective to achieve environmental and socioeconomic beneﬁts [11].
+As an emerging technology introduced after the industrial revolution, EVs have already existing
+for over 100 years. The ﬁrst practical electrical car was created by Thomas Parker in 1884 [ 12].
+Another famous example of early electric cars was Ferdinand Porsche’s electric car, which was
+manufactured in Germany in 1899 [ 12,13]. Compared with the steam and gasoline engines at that
+time, electric vehicles were quiet, easy to drive, and did not emit a strong-smelling pollutant [ 14].
+Before Henry Ford developed the Model T with a new mass production process, EV makers experienced
+a degree of success in the 1920s, when 28% of total vehicles produced in the U.S. were electric.
+However, the promotion of EVs slowed due to the high price of electric cars and the rapid development
+Energies 2020, 13, 90; doi:10.3390/en13010090 www.mdpi.com /journal/energies
+
+--- PAGE 2 ---
+Energies 2020, 13, 90 2 of 29
+of conventional vehicles. From the beginning of the 21st century, research on EVs has been accelerated
+due to environmental pollution and energy-related issues [15]. With the engagement of government
+and industry, infrastructure and EVs technology have been improved. Global sales of EVs reached
+one-million in 2016 [16], and the sales of global light-duty EVs and plug-in hybrid electric vehicles
+exceeded ﬁve million in 2018 [17,18]. Famous auto-makers such as Volkswagen, Mercedes, and Ford,
+have addressed their ambitions of promoting EVs.
+EVs mainly include pure electric vehicles (PEVs), hybrid electric vehicles (HEVs), and fuel cell
+electric vehicles (FCEVs) [ 16]. A pure electric vehicle, also called a battery electric vehicle (BEV),
+is entirely powered by a traction battery [19]. Figure 1 shows the simple design of a BEV . An HEV has
+two power sources and it combines an internal combustion engine system with an electric propulsion
+system. The existence of an electric power system is intended to achieve better fuel economy or better
+performance than that of conventional vehicles [ 20]. An FCEV refers to an EV that uses a fuel cell,
+instead of batteries, or in combination with a battery or supercapacitor to power an electric motor [21].
+Although technically mature HEVs account for the largest proportion in the EVs market, they are not
+completely free from fuel oil. In addition, the market share of FCEVs is still tiny [21]. At the end of
+2018, the global FCEV stock reached 11,200 [22]. The adoption of FCEVs is mainly suﬀering from the
+high cost of vehicles and infrastructure distribution. By comparison, BEVs are the optimal choice for
+addressing the environmental problems and the energy crisis because they have zero emissions and do
+not consume oil [23]. Therefore, this paper focuses on the technological development of EVs, which
+are a relatively mature technology that does not compromise the economic beneﬁts.
+Energies 2020, 13, x FOR PEER REVIEW 2 of 29 
+ 
+conventional vehicles. From the beginning of the 21st century, research on EVs has been accelerated 
+due to environmental pollution and energy-related issues [15]. With the engagement of governmen t 
+and industry, infrastructure and EVs technology have been improved. Global sales of EVs reached 
+one-million in 2016 [16], and the sales of global light -duty EVs and plug -in hybrid electric vehicles 
+exceeded five million in 2018 [17,18]. Famous auto-makers such as Volkswagen, Mercedes, and Ford, 
+have addressed their ambitions of promoting EVs. 
+EVs mainly include pure electric vehicles (PEVs), hybrid electric vehicles (HEVs), and fuel cell 
+electric vehicles (FCEVs) [16]. A pure electric vehicle, also called  a battery electric vehicle (BEV), is 
+entirely powered by a traction battery [19]. Figure 1 shows the simple design of a BEV. An HEV has 
+two power sources and it combines an internal combustion engine system with an electric propulsion 
+system. The existence of an electric power system is intended to achieve better fuel economy or better 
+performance than that of conventional vehicles [20]. An FCEV refers to an EV that uses a fuel cell, 
+instead of batteries, or in combination with a battery or supercapacitor to power an electric motor 
+[21]. Although technically mature HEVs account for the largest proportion in the EVs market, they 
+are not completely free from fuel oil. In addition, the market share of FCEVs is still tiny [21]. At the 
+end of 2018, the global FC EV stock reached 11,200 [22]. The adoption of FCEVs is mainly suffering 
+from the high cost of vehicles and infrastructure distribution. By comparison, BEVs are the optimal 
+choice for addressing the environmental problems and the energy crisis  because they have zero 
+emissions and do not consume oil [23]. Therefore, this paper focuses on the technological 
+development of EVs, which are a relatively mature technology that does not compromise the 
+economic benefits. 
+ 
+Figure 1. Simple design of a BEV. 
+Previous studies have reviewed EV technology from different perspectives. Andwari et al. [24] 
+reviewed the technology and readiness levels of BEVs. They reported the technological readiness of 
+different components of BEVs in the paper, however, the technological deve lopment challenges of 
+BEVs’ components were not a focus. Un -Noor et al. [25] studied key EV components, technologies, 
+and challenges comprehensively. Their study mentioned all types of EVs. They collected a large 
+amount of useful data about EVs but did not analyze the difficulties in the technological development 
+of EVs from the data. Coffman et al. [26] summarized the factors which affected the adoption of EVs 
+by the public. Liao et al. [27] have categorized influential factors for consumer preferences of EVs. 
+Yong et al. [28] reviewed the latest development in EV technology, focused on charging management 
+strategies and smart grids, the impacts of EV rollout, and opportunities following EV deployment. 
+Figure 1. Simple design of a BEV .
+Previous studies have reviewed EV technology from diﬀerent perspectives. Andwari et al. [24]
+reviewed the technology and readiness levels of BEVs. They reported the technological readiness of
+diﬀerent components of BEVs in the paper, however, the technological development challenges of
+BEVs’ components were not a focus. Un-Noor et al. [25] studied key EV components, technologies,
+and challenges comprehensively. Their study mentioned all types of EVs. They collected a large
+amount of useful data about EVs but did not analyze the diﬃculties in the technological development
+of EVs from the data. Coﬀman et al. [26] summarized the factors which aﬀected the adoption of EVs
+by the public. Liao et al. [ 27] have categorized inﬂuential factors for consumer preferences of EVs.
+Yong et al. [28] reviewed the latest development in EV technology, focused on charging management
+
+--- PAGE 3 ---
+Energies 2020, 13, 90 3 of 29
+strategies and smart grids, the impacts of EV rollout, and opportunities following EV deployment.
+Cuma et al. [29] presented a comprehensive review of various strategies of estimation for hybrid and
+battery EVs. In the paper of Groger et al. [30] an analysis of technological barriers for batteries in EV
+was provided. Although these studies have provided comprehensive analyses of EVs development,
+the technology of EVs is developing rapidly. In the literature of recent years, we were unable to ﬁnd a
+review on the technological development of EVs that not only focused on technological diﬃculties of
+the key components, but also considered the possible direction of future development to overcome
+those the barriers. This paper reviews the development of key technologies for EVs, which assists in
+quickly understanding the state-of-art developments and provides the likely directions of technological
+development in the future.
+The rest of this paper is structured as follows: In Sections 2–5, the detailed analyses and reviews of
+key technologies for EVs are provided. In Section 6, the challenges and emerging technologies related
+to EVs, which will be important for their future employment, are summarized.
+2. Battery Technology of EVs
+The technology development of the traction batteries has a great impact on EV industry, since the
+traction batteries are used to power the propulsion system of EV [31]. Once a rechargeable lead-acid
+battery appeared, it was applied to an EV . With the development of battery technology, an increasing
+number of diﬀerent types of power batteries have appeared in the battery market [32]. Despite the new
+technology of the battery, the requirements for the traction battery have not signiﬁcantly changed [33].
+Diﬀerently from starting, lighting, and ignition batteries, EV batteries need to provide continuous
+power. Thus, a higher energy capacity is highly important. Moreover, high speciﬁc power, high speciﬁc
+energy, and high energy density are crucial [31–34]. At present, the types of rechargeable batteries
+that are used in EVs mainly includes lead-acid batteries, nickel-metal hydride (Ni-MH) batteries,
+lithium-ion batteries [35].
+2.1. Lead-Acid Batteries
+The lead-acid battery is rechargeable and was designed by French physicist Gaston Plante in
+1860 [36]. It has a negative plate made from lead metal and a positive plate from brown lead dioxide,
+which are both immersed in an electrolyte composed of diluted sulfur acid. Electrical energy is stored
+in a lead-acid battery and can be converted from chemical energy into electrical energy. The lead-acid
+battery has the following reversible reactions [37,38]:
+Positive electrode reaction:
+PbSO4 + 2H2O↔PbO2 + 3H+ + HSO4− + 2e− (1)
+Negative electrode reaction:
+H+ + PbSO4 + 2e−↔Pb + HSO4− (2)
+Net reaction:
+2PbSO4 + 2H2O↔PbO2 + Pb + 2H+ + 2HSO4− (3)
+The lead-acid battery is the earliest and still most widely used type of rechargeable battery.
+Flooded lead-acid batteries are the cheapest batteries available and, in the past, were also the most
+common power source. Flooded lead-acid batteries can be categorized into two types: engine starter
+batteries and deep cycle batteries. An engine starter battery provides a short but high surge current
+when an engine starter works and is charged by the automobile’s alternator. Deep cycle batteries are
+designed to be regularly deeply discharged and used for EVs such as forklifts or golf carts. The valve
+regulated lead-acid battery is another kind of lead-acid battery, in which lead-acid is closed with a
+
+--- PAGE 4 ---
+Energies 2020, 13, 90 4 of 29
+pressure regulatory valve. It is also called a maintenance-free battery because it does not require
+regular checking of the electrolyte level [38].
+Some EVs chose lead-acid batteries due to their high reliability, high availability and low cost.
+Previously, the biggest problem with lead-acid batteries was the environmental impact through their
+manufacture, use, disposal, or recycling. Lead has a seriously harmful e ﬀect on human health.
+However, in the EU and USA, the collection and recovery rate of lead-based batteries has now reached
+more than 99%. This is a rather high level compared with other products. In most developed countries,
+95%–99% of used batteries are recycled [39]. However, lead-acid batteries are not applied on a large
+scale in EVs due to their lower speciﬁc energy and lower energy density. Compared with Lithium-ion
+batteries, the same mass or volume of lead-acid batteries stores less energy, as shown in Figure 2.
+The mass and volume of batteries are important for EVs. With a smaller or lighter battery, an EV can
+travel farther before recharging. Currently, lead-acid batteries are mainly used in low-speed EVs.
+Energies 2020, 13, x FOR PEER REVIEW 4 of 29 
+ 
+manufacture, use, disposal, or recycling. Lead has a seriously harmful e ffect on human health. 
+However, in the EU and USA, the collection and recovery rate of lead -based batteries has now 
+reached more than 99%. This is a rather high level compared with other products. In most developed 
+countries, 95%–99% of used batteries are recycled [39]. However, lead-acid batteries are not applied 
+on a large scale in EVs due to their lower specific energy and lower energy density. Compared with 
+Lithium-ion batteries, the same mass or volume of lead-acid batteries stores less energy, as shown in 
+Figure 2. The mass and volume of batteries are important for EVs. With a smaller or lighter battery, 
+an EV can travel farther before recharging . Currently, lead -acid batteries are mainly used in low -
+speed EVs. 
+ 
+Figure 2. Comparison of lithium-ion and lead-acid batteries. 
+2.2. Nickel-Metal Hydride Batteries 
+Nickel-metal hydride batteries are composed of nickel hydroxide as a positive electrode, 
+different materials as a negative electrode, and a potassium hydroxide solution as the electrolyte. Due 
+to different negative electrode materials, nickel batteries include nickel-iron (Ni-Fe) batteries, nickel-
+cadmium (Ni-Cd) batteries, nickel-zinc (Ni-Zn) batteries, Ni-MH batteries, and nickel-hydrogen (Ni-
+H2) batteries [36,40–44]. Among these, Ni-MH batteries have been the choice for EVs since the 1990s 
+[45,46]. Equation (4) indicates the overall electrochemical reaction that occurs in the Ni -MH battery 
+[44]: 
+X + 2NiO(OH) + 2H2O↔2Ni(OH)2 + X (OH)2 
+M(H) + 2NiO(OH)↔M + Ni(OH)2 
+H2 + NiO(OH)↔Ni(OH)2 
+(4) 
+In comparison with lead -acid batteries, a Ni -MH battery has up to double the specific energy 
+and a greater energy density, as shown in Figure 3.  However, Ni -MH batteries do have 
+disadvantages, such as having lower charging efficiencies than other batteries, and a higher self -
+discharge that is exacerbated in a high-temperature environment. The application of Ni-MH batteries 
+in EVs has become stagnant in recent years because of the pate nt encumbrance of Ni -MH batteries 
+for heavy-duty vehicles [47]. The patent encumbrance of Ni -MH batteries for heavy -duty vehicles 
+refers to the obstacles of commercialization of Ni -MH battery technology arising from the patent 
+system that is designed prote ct business benefits. The reasons for the obstacle may relate to the 
+potential importance of Ni -MH battery technology for EVs. Others think that it is the result of the 
+inability of the technology to compete with other batteries, such as lithium batteries [46]. 
+ 
+Figure 2. Comparison of lithium-ion and lead-acid batteries.
+2.2. Nickel-Metal Hydride Batteries
+Nickel-metal hydride batteries are composed of nickel hydroxide as a positive electrode, diﬀerent
+materials as a negative electrode, and a potassium hydroxide solution as the electrolyte. Due to diﬀerent
+negative electrode materials, nickel batteries include nickel-iron (Ni-Fe) batteries, nickel-cadmium
+(Ni-Cd) batteries, nickel-zinc (Ni-Zn) batteries, Ni-MH batteries, and nickel-hydrogen (Ni-H 2)
+batteries [36,40–44]. Among these, Ni-MH batteries have been the choice for EVs since the 1990s [45,46].
+Equation (4) indicates the overall electrochemical reaction that occurs in the Ni-MH battery [44]:
+X + 2NiO(OH) + 2H2O↔2Ni(OH)2 + X (OH)2
+M(H) + 2NiO(OH)↔M + Ni(OH)2
+H2 + NiO(OH)↔Ni(OH)2
+(4)
+In comparison with lead-acid batteries, a Ni-MH battery has up to double the speciﬁc energy and
+a greater energy density, as shown in Figure 3. However, Ni-MH batteries do have disadvantages,
+such as having lower charging e ﬃciencies than other batteries, and a higher self-discharge that is
+exacerbated in a high-temperature environment. The application of Ni-MH batteries in EVs has
+become stagnant in recent years because of the patent encumbrance of Ni-MH batteries for heavy-duty
+vehicles [47]. The patent encumbrance of Ni-MH batteries for heavy-duty vehicles refers to the
+obstacles of commercialization of Ni-MH battery technology arising from the patent system that is
+designed protect business beneﬁts. The reasons for the obstacle may relate to the potential importance
+of Ni-MH battery technology for EVs. Others think that it is the result of the inability of the technology
+to compete with other batteries, such as lithium batteries [46].
+
+--- PAGE 5 ---
+Energies 2020, 13, 90 5 of 29
+Energies 2020, 13, x FOR PEER REVIEW 5 of 29 
+ 
+ 
+Figure 3. Comparison of Ni-MH and lead-acid batteries. 
+2.3. Lithium-ion Batteries 
+Lithium-ion batteries captured the market for energy storage and movable electric products after 
+being first commercially produced by Sony Company in 1991. They simu ltaneously have a large 
+power storage capacity, small size and are lightweight [48]. Compared with other batteries shown in 
+Figure 4, the  lithium-ion battery has significant advantages in terms of specific energy and energy 
+density.  
+ 
+Figure 4. Comparison of the characteristics of various power batteries. 
+Additionally, since lithium -ion batteries have high energy efficiency, an unnoticeable memory 
+effect, long cycle life, and high -power density, they are presently the most competitive choice of 
+energy storage device for EVs [49,50]. Therefore, lithium-ion batteries dominate the major market for 
+commercialized automotive batteries currently. BMW i3, Telsa, Nissan Leaf, BYD and other EVs all 
+use lithium -ion batteries as driving power. According to the differe nt materials used in positive 
+Figure 3. Comparison of Ni-MH and lead-acid batteries.
+2.3. Lithium-ion Batteries
+Lithium-ion batteries captured the market for energy storage and movable electric products after
+being ﬁrst commercially produced by Sony Company in 1991. They simultaneously have a large power
+storage capacity, small size and are lightweight [48]. Compared with other batteries shown in Figure 4,
+the lithium-ion battery has signiﬁcant advantages in terms of speciﬁc energy and energy density.
+Energies 2020, 13, x FOR PEER REVIEW 5 of 29 
+Figure 3. Comparison of Ni-MH and lead-acid batteries. 
+2.3. Lithium-ion Batteries
+Lithium-ion batteries captured the market for energy storage and movable electric products after 
+being first commercially produced by Sony Company in 1991. They simu ltaneously have a large
+power storage capacity, small size and are lightweight [48]. Compared with other batteries shown in 
+Figure 4, the lithium-ion battery has significant advantages in terms of specific energy and energy 
+density.  
+Figure 4. Comparison of the characteristics of various power batteries. 
+Additionally, since lithium -ion batteries have high energy efficiency, an unnoticeable memory 
+effect, long cycle life, and high -power density, they are presently the most competitive choice of 
+energy storage device for EVs [49,50]. Therefore, lithium-ion batteries dominate the major market for 
+commercialized automotive batteries currently. BMW i3, Telsa, Nissan Leaf, BYD and other EVs all 
+use lithium -ion batteries as driving power. According to the differe nt materials used in positive 
+Figure 4. Comparison of the characteristics of various power batteries.
+Additionally, since lithium-ion batteries have high energy eﬃciency, an unnoticeable memory
+eﬀect, long cycle life, and high-power density, they are presently the most competitive choice of
+energy storage device for EVs [ 49,50]. Therefore, lithium-ion batteries dominate the major market
+for commercialized automotive batteries currently. BMW i3, Telsa, Nissan Leaf, BYD and other EVs
+all use lithium-ion batteries as driving power. According to the diﬀerent materials used in positive
+electrode, lithium-ion batteries include lithium cobalt oxide (LiCoO2) batteries, lithium manganese
+oxide (LiMn2O4) batteries, lithium iron phosphate (LiFePO4) batteries, lithium nickel-manganese-cobalt
+oxide (LiNiMnCoO2 or NMC) batteries, lithium nickel-aluminum-cobalt oxide (LiNiCoAlO2 or NCA)
+batteries and lithium titanate (Li 4Ti5O12) batteries [ 40,42,51]. Compared with other lithium-ion
+
+--- PAGE 6 ---
+Energies 2020, 13, 90 6 of 29
+batteries, the LiFePO 4 batteries are considered to have high discharge current, and low cost [ 44].
+Furthermore, they have good thermal and chemical stability and are widely applied in EVs [ 44].
+The other batteries which have been successfully adopted by car manufactures are NMC and NCA [49].
+NMC is a leading contender for automotive applications. NCA technology has been used in Tesla
+and is expected to be more dominating [49]. However, as lithium-ion batteries suﬀer from the barriers
+of charging rates, lifespan, and reliability, they need to be improved further [40,45,49–53]. The latest
+research shows that adding graphene to the cathode materials of lithium-ion batteries can improve
+their performance [54,55]. On account of widespread prospects for new-generation EV applications,
+lithium-ion battery technology has attracted signiﬁcant attention of numerous researchers.
+2.4. Other Batteries
+In addition to the batteries mentioned above, different types of energy storage systems (ESSs)
+such as sodium nickel chloride batteries, metal–air batteries, sodium-beta batteries, fuel cells (FCs),
+and ultracapacitors are also used in EV applications. Sodium nickel chloride batteries are also called
+Zebra batteries. The name “Zebra” derived from the “Zero Emission Battery Research Activity” (ZEBRA)
+project. A Zebra battery has a molten salt electrolyte that can maintain in a liquid state only at a high
+temperature of 300–350◦C [36,40,42]. It has advantages including high energy density , low corrosion, high
+safety , insensitivity to over-charging and over-discharging, a long life-cycle, and the lowest price of the EV
+batteries. The drawbacks of this battery are the low specific power, a self-discharge problem, and the need
+for temperature management. In addition to use in specific areas, such as submarines, military applications,
+and telecommunication facilities [40,44,56,57] Zebra batteries have been used in many power storage
+applications. Metal-air batteries contain a positive electrode made of metal, with oxygen in the air acting
+as the negative electrode. The anode metal can be lithium (Li), calcium (Ca), magnesium (Mg), iron (Fe),
+aluminum (Al), or zinc (Zn). Among the metal–air batteries, lithium–air (Li–air) batteries are considered
+as most promising for EV applications due to the high specific energy [44]. Sodium-beta batteries use
+solid-state electrolyte and are categorized into sodium–sulfur (Na–S) and sodium metal halide. A Na–S
+battery was first applied to powering an EV in the 1960s by Ford. Although Na–S batteries have high
+power, energy density , and energy efficiency , obstacles such as high operating temperature, high internal
+resistance, and Na corrosion, may occur in the application of Na–S batteries in EVs. Different from other
+ESSs, FCs are typical electrochemical systems, which convert chemical energy into electricity through
+chemical reactions in FCs. FCs consist of fuel in a liquid or gaseous state as anode and oxidant, with oxygen
+from the air often used as a cathode. The external supplement of fuel and oxidant makes FCs generate
+electricity continuously . FCs use hydrogen, methanol, fossil fuels, or natural gas as a fuel depending on
+the fuel and oxidant reactions, electrolyte type, working temperature, and applications. Hydrogen FCs
+(HFCs) use hydrogen as fuel and have become popular and accessible in EV applications in recent years.
+Ultracapacitors (UCs) have a similar structure and function with a normal capacitor. However, a UC can
+have high special power in the range of 1000–2000 W/kg with 95% energy efficiency . Due to fast charging
+and discharging characteristics, UCs function as energy stores in electric braking and rapid acceleration of
+EVs. Lately , lithium-ion capacitors have emerged and lithium-ion capacitors with 80 Wh/kg energy density
+are considered as substitutes for lithium-ion batteries in the market for EV applications [36,40,58,59].
+The performance of batteries for EVs power depends on some essential characteristics, such
+as energy density, power density, and energy eﬃciency. The advantages and disadvantages of the
+most commonly used batteries have been compared as shown in Table 1 [24,25,28,31,39,40,43,49,51].
+Yet, other features, such as limiting self-discharge, small size, long lifespan, and low maintenance
+are considered in batteries for EV applications. For driving power source, a good performance also
+includes matching the power requirement of EV energy consumption, which is frequently changeable
+throughout the battery discharging process. The concept of hybrid energy storage systems was thus
+proposed; that is, not only one battery or one kind of ESSs would be used as an energy resource to
+power EVs. Therefore, the materials, energy management, size, cost and safety measures of batteries
+have been continuously developed [59–61].
+
+--- PAGE 7 ---
+Energies 2020, 13, 90 7 of 29
+Table 1. Comparison of the most commonly used batteries.
+Cathode Material Speciﬁc Energy(Wh/kg) Cycle Optimal WorkingTemp (◦C) Eﬃciency (%) Advantages Disadvantages
+Lead acid 30–50 2000–4500 −20–60 70–90 Low cost, mature technology, highspeciﬁc power Low speciﬁc energy, short service life, highmaintenance requirements
+Ni-Fe 30–55 1200–4000 −10–45 75 Good scope for traction applications
+Low speciﬁc energy, power and energy
+density; high self-discharge, hydrogen
+evolution, high purchase and
+maintenance cost
+Ni-Zn 60–65 100–300 −10–50 76 High speciﬁc energy High cost, short service life
+Ni-Cd 40–50 2000–3000 −40–60 60–90 High speciﬁc energy High cost cadmium toxicity, recycling issues
+Ni-MH 50–70 500–3000 −40–50 50–80 High speciﬁc energy, safety, longservice life High cost, high self-discharge,memory eﬀect
+Ni-H2 60–70 6000–40000 −20–60 80–90
+Extreme long-life cycle and tolerance
+to overcharge or over-discharge
+without damage
+Expensive, low volumetric energy density,
+self-discharge proportional to H2 pressure
+LiCoO2 150–190 500–1000 150 80–90 In common use, high power density,high energy density Low self-discharge, low safety, high cost
+LiMn2O4 100–135 500–1000 250 85 High power density, very goodthermal stability Moderate cycle life, lower energy
+LiFePO4 90–120 1000–2000 270 90
+Very good thermal stability and
+cycle life, good power capability no
+memory eﬀect, lighter and smaller
+Low energy density
+LiNiMnCoO2 140–180 1000–2000 210 90–95
+High power density, high energy
+density, high energy eﬃciency, good
+cycle life
+Structural/chemical instabilities during
+repeated cycling
+
+--- PAGE 8 ---
+Energies 2020, 13, 90 8 of 29
+3. Charging Technology
+In addition to the capacity of batteries, charging is another challenge for BEVs. Charging technology
+and battery technology are supplementary to each other. To release the “range anxiety” of EV drivers,
+charging technology is crucial and plays an important role in the BEV industry. With the rapid
+development of charging technology and the spread of charging infrastructure, charging is becoming
+more convenient and faster.
+Under diﬀerent energy transfer modes, battery charging for EVs can be classiﬁed into conductive
+charging, inductive charging, and battery swapping [62]. According to the charging methods EVs need
+diﬀerent charging infrastructures and equipment.
+3.1. Conductive Charging
+The conductive charging scheme allows the physical connection of charger and vehicle [ 62].
+An unmediated contact occurs in power transferring from power supply to battery. It consists of
+alternating current (AC)/direct current (DC) and DC/DC converters with some power factor correction
+(PFC) and can be classiﬁed as an on-board or o ﬀ-board charger [63]. The charger is the connection
+of energy transmission. The charging process is the process of transferring the electricity from the
+power grid to the EV battery. Since EV batteries can only be charged with DC, a charger is required
+for converting AC from the power grid into DC. Figure 5 shows the basic layout of an on-board
+battery charger.
+Energies 2020, 13, x FOR PEER REVIEW 8 of 29 
+ 
+Under different energy transfer modes, battery charging for EVs can be cl assified into 
+conductive charging, inductive charging, and battery swapping [63]. According to the charging 
+methods EVs need different charging infrastructures and equipment. 
+3.1. Conductive Charging 
+The conductive charging scheme allows the physical connection of charger and vehicle [63]. An 
+unmediated contact occurs in power transferring from power supply to battery. It consists of 
+alternating current (AC)/direct current (DC) and DC/DC converters with some power factor 
+correction (PFC) and can be classifi ed as an on -board or off -board charger [64]. The charger is the 
+connection of energy transmission. The charging process is the process of transferring the electricity 
+from the power grid to the EV battery. Since EV batteries can only be charged with DC, a charger is 
+required for converting AC from the power grid into DC . Figure 5 shows  the basic layout of an on -
+board battery charger. 
+ 
+Figure 5. The basic layout of an on-board battery charger. 
+3.1.1. Battery Charger 
+According to the direction of power flow, charger systems can be classified into off-board or on-
+board chargers with one -way or two -way power flow. One -way power flow chargers decrease 
+hardware demands and makes interconnection simpler. Two -way power flow chargers allow the 
+energy flow in both directions [65]. An on-board charger is applied mainly to slow charging, and the 
+charging activity is carried out inside the EV [63]. The benefit of on -board chargers for EVs is their 
+significantly reduced requirements of external infrastructure for charging  a vehicle. The drawbacks 
+of on-board chargers are mainly increased weight, volume, and cost of EVs [64,65]. Light weight, 
+small size, high efficiency, and simple control are the desired feathers for on -board chargers [66]. 
+Whitaker et al. [67] introduced an isolated on -board charger that employs silicon carbide power 
+devices to realize high density and high efficiency for BEV application. A new electrolytic two -way 
+on-board charger without capacitor was proposed in the paper of Shin et al. [68]. With a very simple 
+control algorithm, harmonic regulation and charging/discharging control can be achieved in the 
+absence of a high -performance controller. Tera et al. [69]  proposed a core with curved edges for 
+reducing the loss of the laminated core inductor to increases the efficiency and reduce the size of the 
+on-board charger. Mithat et al. [70] presented the design and implementation of a two-way on-board 
+charger that can provide reactive power support to the power grid in addition to charging the vehicle 
+battery. 
+Off-board chargers are used for DC fast charging at level -3 and could be connected to an urban 
+area and a high way refueling station. These usually work with a 480 V or higher voltage and an AC 
+circuit, and an off-board charger is required to provide re gulated AC-DC adaption [63] Bojrup et al. 
+Figure 5. The basic layout of an on-board battery charger.
+3.1.1. Battery Charger
+According to the direction of power ﬂow, charger systems can be classiﬁed into o ﬀ-board or
+on-board chargers with one-way or two-way power ﬂow. One-way power ﬂow chargers decrease
+hardware demands and makes interconnection simpler. Two-way power ﬂow chargers allow the
+energy ﬂow in both directions [64]. An on-board charger is applied mainly to slow charging, and the
+charging activity is carried out inside the EV [62]. The beneﬁt of on-board chargers for EVs is their
+signiﬁcantly reduced requirements of external infrastructure for charging a vehicle. The drawbacks
+of on-board chargers are mainly increased weight, volume, and cost of EVs [ 63,64]. Light weight,
+small size, high e ﬃciency, and simple control are the desired feathers for on-board chargers [ 65].
+Whitaker et al. [66] introduced an isolated on-board charger that employs silicon carbide power devices
+to realize high density and high eﬃciency for BEV application. A new electrolytic two-way on-board
+charger without capacitor was proposed in the paper of Shin et al. [67]. With a very simple control
+algorithm, harmonic regulation and charging/discharging control can be achieved in the absence of a
+high-performance controller. Tera et al. [68] proposed a core with curved edges for reducing the loss of
+
+--- PAGE 9 ---
+Energies 2020, 13, 90 9 of 29
+the laminated core inductor to increases the e ﬃciency and reduce the size of the on-board charger.
+Mithat et al. [69] presented the design and implementation of a two-way on-board charger that can
+provide reactive power support to the power grid in addition to charging the vehicle battery.
+Oﬀ-board chargers are used for DC fast charging at level-3 and could be connected to an urban
+area and a high way refueling station. These usually work with a 480 V or higher voltage and an
+AC circuit, and an oﬀ-board charger is required to provide regulated AC-DC adaption [ 62] Bojrup
+et al. [70] presented a high power oﬀ-board charger, which joints fast charging with active ﬁltering.
+The paper of Ota et al. [71] proposed an oﬀ-board charger that achieves seamless charge and discharge
+control by the DC connector of the BEV .
+3.1.2. Charging Techniques of Conductive Charging
+The contact at higher voltage potential di ﬀerence is restricted by the unmediated connection
+of charger and vehicle [ 72]. Various charging techniques can be used with conductive charging.
+Constant current (CC), constant voltage (CV), constant power (CP), taper charging and trickle charging
+are the conventional charging techniques. An advanced technique, which involves a combination of
+the above techniques, such as CC/CV , is utilized to charge batteries rapidly. In addition, pulse-charging
+and negative pulse-charging are also used for fast charging [62,73].
+CC-charging means charging the EV battery with constant current ﬂow and changeable voltage.
+Nickel-cadmium and nickel-metal hydride batteries usually use this kind of charging [62]. CV-charging
+employ constant voltage and variable current to charge the battery, until the charging current declines
+to almost zero. CP is a charging method with constant charging power [ 73]. In trickle charging,
+the battery self-discharge is compensated by a small current. Taper charging uses unregulated CV
+charging, which may result in serious damage to the cells through overcharging [62,73].
+In general, the CC-CV charging technique is the optimal choice for fast charging of lithium-ion
+batteries, in which operating can be categorized into two major processes. First, a CC is employed to
+charge a battery until a predeﬁned voltage value is reached, and then CV is used until current drops
+to almost zero. The beneﬁts of CC-CV charging are the prevention of the over-voltages and reduced
+thermal stress.
+Pulse-charging means feeding charge current in pulses. Some studies have considered
+pulse-charging as a rapid battery charge technique. For this method, precise pulse control is important.
+To keep up with the charging process, some chemical reactions would take place during the rest period
+between two charging pulses and the gas formation at the electrode surface would be decreased at the
+same time. Negative pulse-charging is a supplementary method with pulse-charging. A very short
+discharge pulse is employed during the rest period of charging to remove gas bubbles built up on the
+electrode [62,73].
+3.2. Inductive Charging
+Inductive charging, also known as wireless charging, as a more ﬂexible and easier charging method
+that has attracted broad attention. Instead of a direct cable connection, the wireless link e ﬀectively
+eliminates sparking, which may be caused by plugging and unplugging, and reduces the limits of EV
+applications in a certain situation, such as near gas stations and in airports. Furthermore, inductive
+charging could make charging while driving, also called dynamic charging, possible.
+The idea of wireless power transfer (WPT) ﬁrst occurred in the late 19th century. WPT can be
+classiﬁed into two major technologies: inductive power transfer (IPT) and capacitive power transfer
+(CPT). Conventional CPT can only be used for low output power with tiny air gaps of between 10−4 and
+10−3 m, while IPT can be applied for large air gaps, up to several meters, for high power applications
+reaching beyond 10 kW.
+Wireless charging for EVs can be classiﬁed as stationary, semi /quasi-dynamic, and dynamic
+charging systems. Stationary systems function like current plug-in chargers but supply some unique
+beneﬁts such as “park and charge”. Instead of the conductive charging system, there is an onboard
+
+--- PAGE 10 ---
+Energies 2020, 13, 90 10 of 29
+receiving coil and an outside transmitting coil on the road surface. Quasi-dynamic systems provide a
+short charging time in a dynamic environment and charging can take place at a bus stop, taxi stop,
+and traﬃc lights. Dynamic wireless power transfer (DWPT) systems can charge when vehicles are
+moving. Hence, DWPT can overcome range anxiety by providing charging to a battery and increasing
+the drive distance [74]. It has been reported that the demand for battery capacity can be cut by 80%,
+which reduces the initial cost of a new EV [75].
+WPT, as a compelling technology for EVs, has been studied within a wide range of topics by many
+leading research institutes, such as the Korean Institute of Advanced Technology (KAIST, Daejeon,
+Korea), Oak Ridge National Laboratory (ORNL, Oak Ridge, TN, USA), and the University of Auckland
+(UoA, Auckland, New Zealand). KAIST focusses on DWPT and has designed multiple systems for
+EVs from “1st generation” with an E-type supply track instead of numerous charging pads, to “6th
+generation” with a W-type power supply track without a core plate in the track [76,77]. The research
+conducted by ORNL concentrates on using multiple-segmented coils to transmit energy to moving
+vehicles instead of applying a long supply track [78]. With study of coil and pad planning, vehicle
+integration, current control, and the interplay between the grid and charging system [79–83], ORNL
+designed a stable charging system, which was applied in a Toyota Prius [ 84]. In 2010, a ﬂux pipe
+was introduced by UoA, whose advantage is providing the system with increased tolerance against
+lateral oﬀset between receiving and transmitting coils and a concentrated magnetic ﬂux in the air
+gap [85]. This research was conducted partly at the UoA. In addition to the above research, the topics of
+WPT study also involve key components of a WPT system, including power converter, compensation
+topology, and coils, as well as important auxiliary features, such as foreign object detection and
+communication, high temperature superconductors (HTS) as an emerging coil material, standards of
+BEV WPT, impact of WPT on the power grid, and the cost of WPT. Furthermore, the latest research
+work focusses on the health and safety concerns of WPT systems [86].
+3.3. Battery Swapping
+Battery swapping is undoubtedly one of the most time-saving and easy charging methods. At a
+battery swapping station (BSS), EV owners can simply swap their depleted battery for a fresh one.
+A BSS mainly has a distribution transformer, AC /DC converters, battery chargers, robotic arms,
+charging racks, maintenance systems, control systems, and other equipment involved in the swapping
+and charging of the batteries [ 87–89]. From a power grid perspective, the BSS has a large variable
+demand. As an assembly of batteries, BSS could also be used to provide services to the grid, which can
+inject power back into the power system to balance the load demands of the grid. From the view of
+EV owners, a BSS provides a payable service to supply a fully charged battery. This service can be
+considered as a similar service that gasoline stations provide for internal combustion vehicles [ 90].
+Research about battery swapping not only involves the ﬁelds relevant to the BSS used for battery
+swapping, but also those in the provision of energy and auxiliary services by the BSS to the power grid.
+Yan et al. [91] presented real-time energy management for a BSS is involved in a smart community
+microgrid and uses variable renewable energy to supply EV batteries and conventional residential
+loads. The paper of Mahoor et al. [92] focused on designing a mathematical model for BSS operation
+that can both satisfy the customer demand of fully charged batteries and compensate operation cost
+through energy sellback. Furthermore, topics related to the optimal distribution and sizes of BSS
+have also been investigated in battery swapping studies. Sultana et al. [93] used a novel Grasshopper
+optimizer algorithm to help a BSS reduce energy loss and increase voltage stability. However, obstacles
+to BSS development remain, such as standardization of EV battery packs, consumer recognition of the
+BSS model, and reliable estimation of battery health status.
+3.4. EV Charging Standards
+Diﬀerent countries have their own standards for EV charging. The most popular standards in the
+world are the Society of Automotive Engineers (SAE, Warrendale, PA, USA) standards, International
+
+--- PAGE 11 ---
+Energies 2020, 13, 90 11 of 29
+Electrotechnical Commission (IEC, Geneva, Switzerland) standards, Japan Electric Vehicle Association
+Standards (JEVS), and Chinese National Standard (GB) ones. These standards are published by the
+countries whose EV numbers are among the highest globally at present, such as America, the European
+Union, Japan, and China. Table 2 shows the main charging standards that are widely implemented in
+those countries.
+Table 2. Charging standards based on SAE, ICE, GB, and JEVS.
+Code Refer to
+SAE
+SAE Electric Vehicle Conductive charge coupler
+J-1773 SAE Electric Vehicle Inductively-coupler charging
+J-2954 Wireless power transfer for light-duty plug-in Electric vehicles and alignment methodology
+ICE
+62196-X Plug, Socket-Outlets, Vehicle Couplers and Vehicle inlets–Conductive charging of electric vehicles
+61851-X Electric vehicles conductive charging system
+62840-X Electric vehicle battery swap system
+62983 Electric charge station
+61980-1:2015 Electric vehicle wireless power transfer systems
+GB
+GB/T 18487.X-2015 Electri J-1772c vehicles conductive charging system
+GB/T 20234.X-2015 Electric vehicles conduction charging connecting device
+GB/T 27930-2015 Communication protocol between the o ﬀ-board charger and battery management system
+QC/T 895-2011 Electric vehicles onboard charger
+QC/T 841-2010 Electric vehicles conductive charging interface
+JEVS
+C601: 2000 Plugs and receptacles for EV charging
+G105: 1993 Connectors applicable to quick charging system at Eco-Station for EVs
+G106: 2000 EV Inductive charging system: General requirements
+G107: 2000 Inductive charging system: Manual connection
+G108: 2001 EV Inductive charging system: Software interface
+G109: 2001 EV Inductive charging system: General requirements
+Note: X in the Table symbolizes that exists multiple standards in that series and are denoted by series number.
+The SAE J1772 standard also covers the conductive charging requirement to promote charging in
+North America. According to the US SAE standard, AC charging is categorized into AC Level 1 and
+AC Level 2, with diﬀerent charging voltages and powers. Both need to be done using an on-board
+charger. In the mode of AC Level 1, 120 V single-phase AC is used for slow charging and the charging
+current is 12–16 A [94]. This mode is suitable for most EV owners to charge at home during the night.
+The charging time of this mode is relatively long, taking almost 17 h for the battery to charge from state
+of charge (SOC) 20% to full charge. However, electricity can be directly drawn from the lighting circuit
+without any additional equipment in this mode, which is convenient and simple. The cost of installing
+AC Level 1 equipment is only $500–800. In addition, charging at night uses the grid’s low consumption
+time and incurs a discounted electricity price, which reduces the use cost of the EV . In the mode of
+AC Level 2, the charging voltage can reach up to 240 V , charging current attains 80 A, and charging
+power attains 19.2 kW, which results in a signiﬁcant reduction of charging time: it takes 1.2–7 h to
+charge from SOC 20% to full charge depending on the power of the charger. A special charging device
+is required to be installed in this mode, which usually is used in public and dedicated private facilities.
+Despite the high installation cost of an AC Level 2 charging device, which may reach $1000–3000 [94],
+most EV owners prefer to charge in this mode because of the signiﬁcantly reduced charging time.
+DC charging is mainly used for fast charging. An o ﬀ-board charger converts the AC to DC to
+charge the battery. According to the US SAE standard, DC charging is categorized into DC Level 1 and
+DC level 2. In the DC Level 1 mode, DC charging current can reach 80 A, and charging power attains
+36 kW. It takes 1.2 h to charge a battery from SOC 20% to full charge. In the DC Level 2 mode, the DC
+charging current can reach up to 200 A, charging power attains up to 90 kW, and it takes only 20 min to
+
+--- PAGE 12 ---
+Energies 2020, 13, 90 12 of 29
+charge the battery from SOC 20% to 80%. DC charging is mostly used in public charging stations, such
+as at gas stations for fuel vehicles, and is employed for charging EVs during long-distance driving,
+or for fast charging of public vehicles.
+SAE J1772 is also known as a “J plug”, which became a standard piece equipment in the U.S.
+market. Figure 6 shows the SAE J1772 and the new J1772 combo connector, which can be used for
+both AC and DC charging. The SAE J1773 supplies the minimum interface compatibility demands for
+EV inductively coupled charging in the same regions. This kind of inductively coupled charging is
+expected to transfer energy at higher frequencies than power frequencies [95]. SAE J2954 was published
+in 2017 and provided the ﬁrst worldwide standard for wireless power transfer for EVs with an 11-kW
+power level. Wireless charging with an 11-kW power level is a milestone of commercialization for EVs.
+Energies 2020, 13, x FOR PEER REVIEW 12 of 29 
+stations, such as at gas stations for fuel ve hicles, and is employed for charging EVs during long -
+distance driving, or for fast charging of public vehicles. 
+SAE J1772 is also known as a “J plug”, which became a standard piece equipment in the U.S. 
+market. Figure 6 shows  the SAE J1772 and the new J177 2 combo connector, which can be used for 
+both AC and DC charging. The SAE J1773 supplies the minimum interface compatibility demands 
+for EV inductively coupled charging in the same regions. This kind of inductively coupled charging
+is expected to transfer energy at higher frequencies than power frequencies [96]. SAE J2954 was 
+published in 2017 and provided the first worldwide standard for wireless power transfer for EVs 
+with an 11 -kW power level. Wireless charging with an 11 -kW power level is a milestone of  
+commercialization for EVs. 
+Figure 6. SAE J1772 connector. 
+Compared to the SAE standards, which classify charging ratings in “levels”, IEC employs 
+“types” and “modes” for charging standards. In IEC 62196 -2, EV connecting systems are classified 
+into a few types [97]. The connector for type 1 is known as a “Yazaki connector” or “J1772” connector. 
+For type 2, the “Mennekes 

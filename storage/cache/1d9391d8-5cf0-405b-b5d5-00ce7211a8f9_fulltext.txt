@@ -1,0 +1,535 @@
+--- PAGE 1 ---
+Environment-friendly technologies with lead-free piezoelectric materials: A
+review of recent developments, applications, and modelling approaches
+Akshayveera,∗, Federico C. Buronib, Roderick Melnika, Luis Rodriguez-Temblequec, Andres Saezc
+aMS2Discovery Interdisciplinary Research Institute, Wilfrid Laurier University, Waterloo, Ontario N2L3C5, Canada
+bDepartment of Mechanical Engineering and Manufacturing, Universidad de Sevilla, Camino de los Descubrimientos s/n,
+Seville E-41092, Spain
+cDepartment of Continuum Mechanics and Structural Analysis, Universidad de Sevilla, Camino de los Descubrimientos s/n,
+Seville E-41092, Spain
+Abstract
+Piezoelectric materials are widely used in several industries, including power sources, energy harvesting,
+biomedical, electronics, haptic, photostrictive, and sensor/actuator technologies. Conventional piezoelectric
+materials, such lead zirconate titanate (PZT), pose significant environmental and health risks due to lead
+content. Recent years have seen a growing need for eco-friendly alternatives to lead-based piezoelectric
+technologies. The drawback of lead-free piezoelectric materials is a reduced responsiveness. To enhance
+the performance of lead-free piezoelectric materials, substantial research is being undertaken using both
+experimental and numerical methods. The experimental studies provide a deep understanding of the process
+and are crucial for developing lead-free piezoelectric materials. Relying only on experimental research is
+not feasible due to high expenditures. To understand the piezoelectric properties of lead-free materials
+and enhance their efficiency, it is crucial to develop varied numerical models and computational methods.
+This paper is a comprehensive summary of lead-free piezoelectric technology breakthroughs. The study
+emphasizesnumericalmodelsthatdemonstrateenhancedpiezoelectricbehaviourandtheiruseineco-friendly
+technologies like energy harvesting, haptics, nano-electromechanical, photostrictive, and biomedical sensors
+and actuators using lead-free materials. The paper discusses the synthesis, properties, and applications
+of eco-friendly materials, highlighting their potential to revolutionize piezoelectric devices and promote
+sustainable development and conservation.
+Keywords: Lead-free piezoelectric composites, eco-friendly technologies, energy harvesting applications,
+piezoelectricity, multi-functional materials, phase transformations, numerical models, multiscale material
+modelling.
+1. Introduction
+As the world continues to place a premium on sustainability and environmental awareness, this review
+paper aims to shed light on promising advancements in lead-free piezoelectric technologies. The transition
+to eco-friendly piezoelectric materials can help mitigate environmental risks while promoting technological
+progress and innovation by raising awareness and encouraging research in this field. Precision actuators, en-
+ergy harvesting devices, high-frequency sensors, and ultrasonic transducers are just a few of the applications
+that can be enabled by piezoelectric technologies. The ability of piezoelectric materials to convert mechan-
+ical energy to electrical energy and vice versa has revolutionized many technological fields [1]. Lead-based
+compounds, particularly lead zirconate titanate (PZT), have dominated the piezoelectric material market
+due to their exceptional performance and reliability [2–4].
+∗Corresponding author
+Email address: aakshayveer@wlu.ca (Akshayveer)
+1
+arXiv:2502.20250v1  [cond-mat.mtrl-sci]  27 Feb 2025
+
+--- PAGE 2 ---
+Introduction 2
+Despite their success, lead-based piezoelectric materials have raised significant environmental and health
+concerns [5]. Lead is a toxic heavy metal that has been linked to serious health problems, particularly in
+children and vulnerable populations, even at low levels of exposure [6]. Furthermore, improper disposal or
+recycling of lead-containing devices can cause soil and water contamination, endangering ecosystems and
+human health. Researchers and industries have been increasingly motivated to investigate viable alterna-
+tives to lead-based piezoelectric materials in response to the pressing need for environmentally sustainable
+technologies [7]. [8, 9].
+Lead-free piezoelectric composites provide scalable and environmentally sustainable choices for electrome-
+chanical actuators as well as mechanical energy harvesting and sensing [1, 10–12]. Lead-free piezocomposites
+that can be printed in three dimensions (3D) provide scalable and ecologically friendly solutions for many
+technical applications. Usually, the composite system is made up of polymeric matrices that are strength-
+ened with active polycrystalline particles and maybe nanoadditives. Interfacial inclusion/matrix degradation
+not only undermines the structural integrity of the component but also profoundly affects its functionality
+as smart materials [13, 14]. These composites typically consist of softer matrices, usually polymers, filled
+with small particles of hard, crystalline, lead-free piezoelectric materials that exhibit strong piezoelectric
+activity. Examples of these materials include non-perovskites like bismuth layered structured ferroelectrics
+(BLSF) and tungsten bronze ferroelectrics [15], lithium-based ferroelectric materials [16], and perovskites
+like BaTiO3 (BT), Bi0.5Na0.5TiO3 (BNT), and K0.5Na0.5NbO3 (KNN) [17–19], etc. Lead-free piezoelectric
+materials have reduced piezoelectric coefficients in their most pure state. However, their piezoelectric per-
+formance can be improved through inherent factors such as lattice distortions and exogenous factors such
+as modifying the domain topologies [20]. Moreover, certain impurities or secondary materials are mixed in
+these lead-free materials to enhance their electromechanical properties. A novel piezoelectric material based
+on potassium sodium niobate (KNN) demonstrates enhanced piezoelectric response (d33 ∼ 500 pc/N) and a
+higher Curie temperature (Tc ∼ 200℃) by reducing lattice softening and minimizing unit cell distortion [21].
+In (1 − x)BaTiO3-xCrZnO3, a remarkably high piezoelectric response of (d33 ∼ 445±20 pc/N) is produced
+by controlling the multiphase coexistence of rhombohedral-orthorhombic-tetragonal (R-O-T) and the phase
+transition temperature [22]. This is also a perfect example of the addition of secondary elements such as
+CrZnO3 in pure lead-free BaTiO3, which alters the domain topology of the pure BT material and enhance-
+ment of piezoelectric response is seen. Similary, the piezoelectric properties of pure BNT (which has depicted
+moderate piezoelectric properties (d33 ∼ 100 pc/N) and high coercive electric field (Ec ∼ 70 kV/cm) [23])
+with certain amounts of BT doping have been enhanced by engineering template grain formation utilizing
+NN templates, which harnessed the microstructure of BNT-based ceramics [24].
+The aforementioned literature clearly indicates that there is significant potential for advancement and in-
+novation in the field of lead-free piezoelectric materials and the energy harvesting systems that rely on
+them. In recent years, numerous experimental research works [25–29] have been done to enhance the piezo-
+electric performance of lead-free piezoelectric materials. These experimental studies yield valuable insights
+into the piezoelectric properties of lead-free materials. However, the necessity for repeated studies to en-
+hance comprehension renders these experiments costly and time-consuming, with significant wastage of the
+piezoelectric material during the examination process. Consequently, many researchers [30–34] have devised
+diverse numerical models to extensively investigate piezoelectric materials. The aim is to derive new the-
+ories from these analyses and obtain more efficient versions of lead-free piezoelectric materials by utilizing
+their findings in a cost-effective and time-efficient manner. This review paper aims to provide an in-depth
+examination of environmentally friendly piezoelectric technologies based on the use of lead-free materials.
+Our primary focus is on discussing recent advancements, with a particular emphasis on the potential appli-
+cations, and various numerical models developed for synthesis of these eco-friendly materials and analysis of
+their properties. We seek to assess the viability of lead-free piezoelectric technologies and their significance
+in achieving a more sustainable and greener future by considering environmental implications, life cycle
+analysis, and performance characteristics.
+The rest of the paper is organized as follows: Section 2 provides an overview of lead-free piezoelectric
+materials, providing details of most-promising material classes, recent advancements, and the performance
+of the piezoelectric materials. Section 3 gives a comprehensive overview of abundant applications of the
+piezoelectric materials, emphasizing the importance of lead-free piezoelectric materials in these fields of ap-
+
+--- PAGE 3 ---
+Background: Principal types of lead-free piezoelectric materials 3
+Figure 1: Schematic diagram of principal types of piezoelectric materials
+plications. Section 4 focuses on the main research directions in developing the numerical models to analyze
+properties of these materials and providing enhancive measures of the electromechanical performance of
+piezoelectric-based applications. Finally, in Section 5, we summarize the importance of modelling advances
+made in lead-free piezoelectric technologies, emphasizing their environmental benefits and long-term impli-
+cations, and provide our perspective on future directions in these areas. We emphasize the importance of
+continuing R&D efforts to accelerate the adoption of these materials in mainstream industries.
+This review paper aims to contribute to the growing body of knowledge on environmentally responsible
+piezoelectric technologies. We hope to inspire further exploration and innovation in the pursuit of greener
+and more efficient piezoelectric devices by fostering a deeper understanding of lead-free materials and their
+potential applications.
+2. Background: Principal types of lead-free piezoelectric materials
+Lead-based piezoelectric materials, particularly PZTs, exhibit significantly good piezoelectric response
+and dominate the whole piezoelectric’s market. However, the lead is a toxic material itself, and it has various
+hazardous effects on human health and the environment. Therefore, a lot of research has been carried out
+on potential lead-free alternatives of PZTs such as BNT, BT, KNN, BLSF, and lithium-based piezoelectrics,
+as all of these options suffer from the low piezoelectric response. The lead-free piezoelectric can also be a
+favourable option for cochlear implants, as the disadvantage of harmful lead has been avoided.
+
+--- PAGE 4 ---
+Background: Principal types of lead-free piezoelectric materials 4
+Pure BT and KNN ceramics have a substantially lower piezoelectric coefficient (d33 ∼ 200 pC/N) than
+PZT-based ceramics. Modified BT-, KNN-, and BFO-based ceramics, on the other hand, have comparable
+d33 values to PZT-based ceramics. The use of phase boundary engineering (PBE), in particular, has re-
+sulted in non-textured BT- and KNN-based ceramics with d33 values as high as 490-700 pC/N [35–37], and
+when combined with the RTGG technique, their d33 values grew to more than 700 pC/N. Various technolo-
+gies, such as phase boundary engineering, optimizing composite design, composite ceramics, sintering, and
+preparation technology, can have inherent and extrinsic impacts on piezoelectrics, enhancing their piezo-
+electric response. Both intrinsic and extrinsic contributions [20, 38, 39] are considered when describing the
+piezo/ferroelectric characteristics of lead-free piezoceramics. The intrinsic gift is connected to their lattice
+arrangement (for example, lattice distortion). In contrast, the extrinsic contribution is mostly determined
+by their microstructure, which includes ferroelectric domains, particle size, density, and porosity. However,
+most acoustic sensors based on lead-free piezoelectric materials have failed to provide high sensitivity, de-
+sired flexibility, broad frequency selectivity, and biocompatibility simultaneously. The limitations have been
+removed by introducing a micro-cone patterning array strategy based on novel lead-free, multicomponent
+rod-shaped niobate piezoelectric materials with a morph-tropic phase boundary. The rod-based, flexible
+piezoelectric acoustic sensor’s (FPAS) output voltage is almost three times as high as the isotropic particles.
+Due to the large improvement in sound energy absorption, the micro-cone patterning FPAS with consistent
+performance in hostile conditions exhibits high sensitivity (39.22 mVPa−1cm−2) and can record sound sig-
+nals, identify audio signals, and realize human-computer interactions [40]. Because the piezoelectric response
+of piezoelectric ceramics only appears after poling engineering, the domain evolution and microscopic piezo-
+response were observed in situ using piezo-response force microscopy (PFM) and switching spectroscopy
+piezo-response force microscopy (SS-PFM), which can effectively study the local switching characteristics
+of ferroelectric materials, particularly at the nanoscale, in this work. The new domain nucleation develops
+preferentially near the edge of the relative polarization zone and extends laterally as bias voltage and tem-
+perature rise. The comparable d33 at 50 kV/cm and 120℃ achieves a maximum of 205 pC/N, approximately
+twice as high as that at room temperature, due to the specific influence of poling engineering [41].
+Current high-performing piezoelectric materials, particularly those used in advanced applications, are
+predominantly dominated by perovskite structures. These materials rely on soft optical phonon modes,
+which are stabilized by disorder near a morphotropic phase boundary (MPB) [42]. This MPB not only
+influences the material’s lattice dynamics but also plays a crucial role in the unique resilience of the polar
+response to such disorder [43]. The ability of these materials to maintain a strong piezoelectric response
+in the presence of structural disorder has made them highly effective, yet understanding the underlying
+mechanisms remains complex. To explore this phenomenon further, researchers have developed a first-
+principles sensitivity analysis approach aimed at assessing the effects of disorder on the piezoelectric response
+of materials [44]. This approach leverages data from the Materials Project database, which is a valuable
+resource for identifying potential candidate materials based on their structural properties and predicted
+behavior. The analysis reveals that in many well-known piezoelectric systems, the lattice dynamics—rather
+than internal strain or dielectric properties—play a more significant role in controlling the polar response
+[45]. This insight shifts the focus toward understanding the phonon modes within these materials, which
+are instrumental in determining their piezoelectric properties.
+A key finding from the study is the discovery of multiple stable optical phonon modes that contribute to
+the piezoelectric response. These modes act as a kind of "fingerprint" for the material’s tolerance to disorder,
+offering a way to predict how a material will perform when exposed to structural imperfections [46]. This
+observation has led to the formulation of a multiple-phonon mode criterion, which can be applied to evalu-
+ate and select candidate materials for new piezoelectric prototypes that are more tolerant of disorder. This
+criterion provides a systematic method for discovering novel materials with superior piezoelectric properties,
+particularly those that go beyond the capabilities of traditional perovskite-based systems. Through the use
+of this criterion, researchers identified five promising materials that, when altered through chemical substitu-
+tion, demonstrate potential as new piezoelectric prototypes [47]. These materials exhibit large piezoelectric
+responses that rival or exceed those of perovskites. One such material, Akermanite Sr2xCa2−2xCoSi2O7,
+stands out due to its significant improvement in piezoelectric performance. At a 50% composition, this
+material shows nearly a 20% increase in response, indicating its potential to be a valuable alternative to
+
+--- PAGE 5 ---
+Background: Principal types of lead-free piezoelectric materials 5
+conventional piezoelectric materials, offering enhanced performance in applications that require high sen-
+sitivity and durability [48]. This approach, by identifying and optimizing materials with disorder-tolerant
+piezoelectric responses, opens up new avenues for the development of next-generation piezoelectric devices
+with superior functionality and stability.
+In this section, a brief has been provided on these lead-free alternatives to PZT and other lead-based
+piezoelectric materials. The piezoelectric response of lead-free piezoelectric materials, such as KNN, BNT,
+BT, and Li-based materials, is relatively low compared to conventional lead-based materials such as PZT.
+Hence, this section provides an overview of the extensive literature on enhancing these materials’ piezoelec-
+tric performance through numerous innovative techniques such as phase boundary engineering (PBE) and
+creative multiscale designs of piezoelectric composites.
+2.1. Potassium sodium-niobate (KNN)-based piezoelectrics
+It has been observed that modifying the polarization rotation of potassium sodium-niobate (KNN) lead-
+free piezoelectric materials improves piezoelectric properties and piezo-catalytic activities. The effectiveness
+of modulating polarization rotation was demonstrated by degrading Rhodamine B (RhB) using three KNN-
+based samples with different phase structures (i.e., orthorhombic (O) phase, orthorhombic-tetragonal (O-T)
+coexistence phase, and rhombohedral-orthorhombic-tetragonal (R-O-T) coexistence phase) [49, 50]. The
+response rate constant of poled samples with the R-O-T coexistence phase is 0.091 min−1, owing to the
+most effortless polarization rotation, which is 2.12 times bigger than the reaction rate constant of poled
+O-phase samples with the most challenging polarization rotation. Improved piezo-catalytic activities are
+primarily due to easier polarization rotation and enhanced carrier concentration, followed by mechano-
+charge generation [51]. Transparent piezoelectric ceramics have sparked considerable interest in recent
+years due to their electro-optical uses. However, due to the inherent trade-off, it isn’t easy to obtain
+both strong piezoelectricity and transparency simultaneously, particularly in lead-free ceramics. Sm-doped
+KNN-based ceramics exhibit a higher openness of 63% and a higher piezoelectric response of 153 pC/N
+at a concentration ofx = 0 .004. The presence of a pseudo-cubic phase and the significant elimination of
+domain walls by the Sm modification are responsible for the high transparency. In contrast, a coexistent
+orthorhombic-tetragonal phase structure at room temperature is responsible for its superior piezoelectric
+performance, which outperforms other reported KNN-based transparent ceramics [52]. Krishnaswamy et
+al. [31] also concentrated on increasing the performance of lead-free piezoelectric composites by using poly-
+crystalline inclusions and modifying the dielectric matrix environment. In such circumstances, their study
+demonstrates that polycrystalline piezoelectric materials can outperform their single crystal counterparts in
+isolation, but these improvements could be more obvious in a composite design. They identify the causes
+of loss that prohibit polycrystalline inclusions from improving composite performance. They demonstrate
+an enhancement of 14.6% in piezoelectric response by polycrystalline inclusions. Lead-free piezoelectric
+materials with higher thermal stability and enhanced electromechanical properties are desired. Therefore,
+lead-free material 0.915(K0.45Na0.5Li0.05)NbO3-0.075BaZrO3-0.01(Bi0.5Na0.5) modified with Sm3+ ceramics
+made of TiO3 (KNLN-BZ-BNT) are created. The optimal piezoelectric constant values of 324 and 385
+pC/N are obtained with an enhanced temperature range (30-180℃) [18]. Using finite element analysis,
+PZT, KNLNTS, and BNKLBT are studied for active vibration control. It is found that KNLNTS have
+better performance than lead-based materials for actuators. This may be because KNLNTS is stiffer than
+PZT material, resulting in faster damping and vibration control [53].
+Moreover, the development of next-generation sophisticated piezoelectric transducers is heavily depen-
+dent on the use of lead-free piezoelectric ceramics. In this study, K0.5Na0.51 − xCaxNbO3 ceramics, denoted
+as (100 − x) KNCN, are synthesized using a solid-state reaction technique. The influence of defect dipoles
+and oxygen vacancies on the electromechanical properties of potassium sodium niobate (KNN) ceramics is
+investigated. The findings of this study reveal that the addition of a suitable amount of calcium ions can es-
+tablish a border between the rhombohedral and tetragonal phases (referred to as the R-O phase boundary),
+leading to enhancements in the d33 and Qm properties. In addition, the achievement of a desirable equi-
+librium between electromechanical properties and piezoelectric coefficient is attained through the process of
+annealing the sample in a nitrogen (N2) atmosphere, specifically using a combination of 2KNCN and N2. In
+comparison to 2KNCN, the d33 and Qm values of 2KNCN/N2 exhibit an approximate increase of 30% and
+
+--- PAGE 6 ---
+Background: Principal types of lead-free piezoelectric materials 6
+41%, respectively. The objective of this study is to propose a robust framework for defect engineering with
+the aim of establishing its viability as a viable option for industrial applications in the field of piezoelectric
+materials [54].
+Ferroelectric ceramic-based materials demonstrate piezoelectricity, electro-optics, acousto-optics, and
+nonlinear optical properties. The lead-free ceramic was synthesized by the process of mechanical grind-
+ing. The tetragonal and orthorhombic phases shown by a lead-free ferroelectric ceramic material with the
+chemical composition K0.35Na0.65Nb0.97Sb0.03O3. In addition to conducting structural studies by Rietveld
+analysis, the chemical composition of the items was determined using VEELS and CEELS techniques. The
+peak corresponding to the distinctive characteristics of perovskite structures becomes evident when the tem-
+perature reaches 950◦C [55]. The high temperature tetragonal phase distributions limit the formation of
+orthorhombic phases. It is demonstrated, in particular, that two main mechanisms regulate the reduction
+of stress processes in which structural and microstructural effects are correlated; the first is associated with
+a purely microstructural development in which bimodal grain distribution inhibits the formation of non-
+180◦ domains. Conversely, the second is primarily regulated by ferroelectric domain distribution and the
+presence of pseudo-cubic areas around room temperature linked with local structural heterogeneity (polar
+nano-regions, PNRs). These processes, in particular, produce areas with various stress states and explain the
+expansion of the phase transition owing to phase coexistence [56]. Further, MnO2-doping can increase the de-
+velopment and electrical characteristics of K0.5Na0.5NbO3-BiAlO3 (KNN-BA) single crystals. Furthermore,
+at x = 0 .005, the size of the(1 − x)(KNN-BA)-xMnO2 crystals reached a maximum of around 18×17×2
+mm3; due to the addition of MnO2, the colour of the crystals progressively changed from bright yellow to
+dark brown. The XRD and refinement data revealed that adding MnO2, in the range of0 < x <0.009,
+did not affect the crystalline structure of the perovskite crystals. All crystals have a two-phase perovskite
+crystalline structure with orthorhombic and tetragonal phases. With an increase in MnO2, the orthorhombic
+phase content dropped while the tetragonal phase content rose. Furthermore, the domains in the crystals
+were mainly180◦ and had a parallel lamellar structure. In addition, crystals withx = 0.003 had the shortest
+average domain width. These crystals exhibited the highest piezoelectric constant (568 pC/N) and overall
+performance [57].
+2.2. Bismuth sodium titanate (BNT)-based piezoelectrics
+The BNT and BNT-based piezoelectric ceramics demonstrate robust ferroelectric properties, including
+a significant remnant polarization of Pr =38µ C/cm2, and superior piezoelectric attributes when compared
+to lead-free piezoelectric ceramics. As a result, BNT is seen as a good contender for use as a crucial
+material in lead-free piezoelectric ceramics [58, 59]. However, data on the piezoelectric characteristics of
+the BNT ceramic are sparse since, except in specialized work, it is impossible to pole this ceramic due to
+a strong coercive field (Ec =73kV/cm) [60]. Further, in a site-based study, it is found that BNT can be
+poled easily, and the electromechanical coupling factor, k33, of the BNT ceramic as the end-member of
+solid solutions ranges from 0.25 to 0.40 because of differences in sintering circumstances. The BNT ceramic
+requires a high sintering temperature of more than 1200 ◦C to get a dense body. Bi-ion vaporization
+is predicted to occur during the sintering process at temperatures more than 1200◦C, leading to poor
+poling treatment due to low resistivity. According to the thermograph (TG, weight loss) measurement, the
+loss due to Bi vaporization occurred at temperatures over 1130◦C. Many techniques and methods are
+proposed to prevent Bi vaporization and achieve stoichiometric BNT ceramic. As a result, the BNT ceramic
+should be sintered at 1100◦C or below [61, 62]. For improved piezoelectric and dielectric characteristics,
+(1 − x)BNT−xKNN(x = 0 − 0.02) and 1 wt% Gd2O3 are studied. The inclusion of KNNG composition
+resulted in a decrease in the Td and TC values. The frequency dispersion in TC demonstrates the relaxor
+behaviour of BNT-KNNG ceramics. The leakage current density was significantly lowered by replacing
+KNNG in the BNT system, and the dielectric and piezoelectric characteristics were enhanced. According to
+the results, high-power electromechanical applications may benefit from BNT-KNNG(x = 0.01) ceramics
+[28]. The high-temperature performance of lead-free BNT-type piezoelectric material is enhanced by shifting
+the phase structure from R to RT coexisting phase; a steady operating temperature of 150◦C was attained.
+This is accomplished by incorporating PMN and BST into a non-stoichiometric BNT matrix, which increases
+
+--- PAGE 7 ---
+Background: Principal types of lead-free piezoelectric materials 7
+the material’s ferroelectric relaxor by reducing the residual polarization while maintaining the maximum
+polarization [63].
+It has been demonstrated that in quenched BNT-7BT ceramics, the depolarization temperature may be
+raised by 44◦C while maintaining a temperature-independent d33 throughout a wide temperature range of
+25-170 ◦C. We concluded that the built-in field produced by simple quenching encourages the improvement
+of the ferroelectric state connected to the R3C phase, which is critical for increasing the Td and preserving
+the thermal stability of d33. Therefore, the synthesis of Eb in quenched BNT- 7BT ceramics has offered a new
+approach to addressing the conflict between temperature stability, Td, and d33 in lead-free piezoceramics
+[64]. Furthermore, 1 mol% AlN elevates d33 from 165 to 234 pC/N and raises Td by 50◦C. Rietveld analysis
+of X-ray powder diffraction (XRD) data showed an increase in the quantity of the tetragonal phase at 1 mol%
+AlN inclusion. Furthermore, the modified ceramics feature larger grains and high-density lamellar nano-
+domains with widths ranging from 30 to 50 nm with this composition. As a result, polarization reversal and
+domain mobility are considerably increased, resulting in the massive d33. Temperature-dependent dielectric
+and XRD analyses revealed that the delayed thermal depolarization in the modified ceramics is caused by
+an improved and poling-field stable tetragonal structure [65]. The piezo-catalytic activity of Ag/BNT-AN
+piezo-catalyst was considerably increased by combining the enhancement of piezoelectricity by Ag and Nb co-
+substitution with the promotion of O2 reduction and H2O oxidation processes by surface modification with
+Ag nanoparticles and hydroxyl groups. Under ultrasonic vibration, the ideal Ag/BNT-AN piezo-catalyst
+produced 469 µ mol/gh, 13 times greater than pure BNT. Furthermore, when the catalyst was subjected
+to simple stirring as mechanical stress, H2O2 could be synthesized, showing the potential of Ag/BNT-AN
+to capture low-frequency mechanical energy. This study proposes a kilogram-level catalyst design paradigm
+and an effective technique for controlling piezo-catalysts [19].
+Among other experimental techniques used for piezoelectrc materials, we should mention the electro-
+spinning method [66]. For example, by electrospinning flexible lead-free piezoelectric nanofiber composites
+of BNT-ST (0.78Bi0.5Na0.5 TiO3-0.22SrTiO3) ceramic and PVDF polymer. The crystal structure, mi-
+crostructure, and morphology of the as-prepared BNT-ST/PVDF nanofibers composite with varied BNT-ST
+concentrations ranging from 0% to 80% were investigated using XRD, FE-SEM, and EDS. The polarization-
+electric field (P-E) loops were used to analyze the piezoelectric characteristics, and the findings showed
+that a BNT-ST content of 60% had improved piezoelectric elements. The potential of frequency sensing
+application was proven by evaluating the output voltage as a function of frequency of the BNT-ST/PVDF
+nanofiber composite with a BNT-ST content of 60% [66]. Hard-type piezoelectric ceramics that are envi-
+ronmentally sustainable are in great demand for high-power transducer applications, replacing lead-based
+piezoelectric ceramics. Piezoelectric material without lead (1 − x)(0.8Bi0.5Na0.5TiO3-0.2Bi0.5K0.5TiO3)
+On Pt(111)/Ti/SiO2/Si substrates, (1 − x)Bi(Ni0.5Zr0.5)O3 thin films (abbreviated as BNT−BKT−xBNZ)
+(x = 0 .00, 0.01, 0.02, 0.03, 0.04) were made using the sol-gel process. A thorough investigation was also
+conducted into the effects of Bi(Ni0.5Zr0.5)O3 content on the microstructure, dielectric, ferroelectric, and
+piezoelectric characteristics. It was discovered that the Bi(Ni0.5Zr0.5)O3 composition significantly impacted
+the rise in relaxor and the fall in oxygen vacancies, which are essential for enhancing thin-film characteristics.
+With polarisation of 40.27C/cm2, dielectric constants of 477, and an effective inverse piezoelectric coefficient
+of up to 125.9 pm/V, the thin film of BNT-BKT-0.02BNZ demonstrated the best electrical characteristics.
+The BNT-BKT thin films with 0.02 mol% Bi(Ni0.5Zr0.5)O3-doped were found to be a type of lead-free
+piezoelectric material with outstanding manifestations and a promising future for application development
+[67].
+Moreover, Bi0.5Na0.5TiO3 piezoelectrics must be thermally stable for practical applications. Adding Ag
+to the perovskite 0.94Bi0.5Na0.5TiO3-0.06BaTiO3 The (BNT-6BT) matrix experiences an increase in tensile
+stress after cooling from sintering temperatures due to a large thermal expansion coefficient difference.
+The FEM study led to this finding. Silver (Ag) is added to BNT-6BT and composite ceramics with a
+perovskite/metal structure (BNT-6BT/100xAg) to raise the depolarization temperature (Td). The mix
+with x = 0 .06 has a thermal decomposition temperature (Td) of 145 ◦C, which is 45 ◦C higher than the
+BNT-6BT prototype and doesn’t change its piezoelectric response. Research shows that residual thermal
+stress, particle size beyond 200µm, and oxygen vacancies all raiseTd [68]. Furthermore, high performance,
+compactness, and simple integration with semiconductor processes have made piezoelectric micromachined
+
+--- PAGE 8 ---
+Background: Principal types of lead-free piezoelectric materials 8
+ultrasonic transducers (PMUTs) popular. A simulated Bi0.5Na0.5TiO3 piezoelectric single-crystal film was
+used to make the PMUT. It has a high frequency, a larger electromechanical coupling factor (k2ef f), and a
+high sensitivity. As a result, it is well-suited for medical ultrasound imaging that requires high resolution and
+high frequency. The BNT-BT piezoelectric single-crystal film’s static sensitivity andk2ef fare both improved
+by changing the Euler angleγ. This gives it a value of 1.34 between 45±5◦. The spinning BNT-BT in the
+PMUT gave it a relative pulse-echo sensitivity of -46dB and a bandwidth of 35% at a 200µm reflecting
+surface [69].
+2.3. Barium titanate (BT) based piezoelectrics
+Lead-free piezo composites with CNT-modified matrix have been studied by Krishnaswamy et al. [70],
+and they found 2-3 orders of magnitude increase in piezoelectric response by simultaneously hardening the
+matrix and improving its permittivity by adding CNT in the matrix. They discovered that near nanotube
+percolation, nanotube clustering can lead to more significant matrix hardening and higher permittivities,
+resulting in more than 30% piezoelectric response increases compared to non-agglomerated structures. They
+claimed that altering the polycrystalinity of piezoelectric inclusions improved piezoelectric responsiveness by
+more than 50%. It has also been discovered that the atomic vacancy defect in nanotubes softens the matrix,
+which may be enhanced by agglomerating nanotubes at higher length scales. Further, Krishnaswamy et al.
+[3] added graphene nanotubes in PVDF matrices with BT as piezoelectric inclusions and found that the
+mechanical properties are superior to CNT inclusions. However, the material hardening is half in the case of
+graphene nano-inclusions compared to CNT inclusions. They go on to explore the influence of the electric
+flux and fields in the graphene-modified piezo composite on the polycrystalinity of the piezoelectric inclusions
+to discover polycrystalline configurations that might lead to increased performance in such nano-modified
+piezo composites.
+Several CaHfO3 modified BiFeO3-0.33BaTiO3(BF-0.33BT-xCH) lead-free piezoceramics were produced
+using the solid-state sintering technique. The elimination of core-shell structures featuring non-uniform
+element distributions in their compositions can be achieved through the addition of a significant amount
+of CH content, specifically whenx exceeds 0.05. The BF-0.33BT-0.01CH piezoceramic exhibits the high-
+est saturation polarization (40.1µC/cm2), remnant polarization (26.8µC/cm2), and converse piezoelectric
+coefficient (290 pm/V), which are notably improved compared to the undoped BF-0.33BT piezoceramic.
+The piezoelectric capabilities of BF-0.33BT-xCH ceramics demonstrate a quick fall with an increase in CH
+content, leading to the manifestation of relaxor ferroelectric features [71]. Moreover, due to its high Curie
+temperature (TC) and superior piezoelectric performance, lead-free BiFeO3-BaTiO3 ceramics have received
+much interest in the past 20 years. Here, using a cutting-edge poling technique (AC-bias+ DC-bias) with
+a high TC of 455 ◦C, it was possible to produce an excellent piezoelectric constant (d33) of 325 pC/N in
+the Nd-modified 0.67BiFeO3-0.33BaTiO3 ceramics. Additionally, in the temperature range of 25 to 125
+◦C, a very high normalized piezoelectric strain (d33=Smax/Emax; where Smax is the maximum mechanical
+strain, and Emax is the maximum electric potential) of 808pm/V was produced at the average/typical and
+relaxor-ferroelectrics phase border concurrently with thermal solid stability (∆ d33(T)=20%) [72]. Further,
+piezoelectric ceramics made of 0.67Bi1.03FeO3-0.33BaTi1−xZrxO3 (BF0.33BT-100xZr with x = 0.00 − 0.05)
+were examined for their structural evolution and electrical property change. Near the morphotropic phase
+boundary (MPB), it was possible to get an improved static piezoelectric coefficient (d33) of 248 pC/N with a
+high Curie temperature (TC) of roughly 400◦C. As the temperature was raised to 100◦C, it was discovered
+that the dynamic piezoelectric coefficient (d∗33) at room temperature steadily rose from 460 to 620 pm/V.
+The BF0.33BT-3Zr ceramic demonstrated a significant electrostrictive coefficient (Q33) in the 25–100 ◦C
+temperature range of 0.018–0.032 m4/C2. The thermal facilitation of domain switching is related to the am-
+plification of the ferroelectric and piezoelectric responses of the ceramic with rising temperature [73]. MnO
+doping decreased the rhombohedral phase’s lattice distortion and aided the pseudo-cubic phase’s emergence
+in the 0.75BiFeO3-0.25BaTiO3 system. Furthermore, it resulted in domain morphological variety and do-
+main size reduction. XPS study revealed that Mn2+ ions inhibited the transition from Fe3+ to Fe2+ ions,
+increasing oxygen vacancies. As a result, adding MnO raises the d33, Kp, and Qm while decreasing thetanδ
+of 0.75BiFeO3-0.25BaTiO3 ceramics. The aberrant rise in hard-type characteristics is mainly attributed to
+an increase in extrinsic contribution rather than a pinning effect caused by oxygen vacancies [74].
+
+--- PAGE 9 ---
+Background: Principal types of lead-free piezoelectric materials 9
+2.4. Li-doped lead-free piezoelectric materials
+Certain studies have shown lithium doping to raise the Curie temperature (TC) and decrease the phase
+transition orthorhombic-tetragonal temperature (To-T) to a lower value, close to room temperature [19].
+While improving the performance of the piezoelectric characteristics, low-temperature melting additives like
+lithium (Li2CO3, LiF) can also aid in lowering the sintering temperature [75]. However, since Li2O has a
+higher melting point (over 1700℃), the doping process must be altered to produce a greater density and im-
+pact the material’scrystallinity[76]. Fullycrystalline materials have a greater density than othermaterials in
+the secondary phase. Aside from that, lithium, Li doping on piezoelectric materials, can alter the structure.
+A particular quantity of lithium doped on KNN-based material results in the coexistence of orthorhombic-
+tetragonal phase structures at room temperature [77]. As a result, the piezoelectric characteristics of that
+material are enhanced. Material with orthorhombic-tetragonal phase coexistence offers more excellent piezo-
+electric characteristics than material with solely orthorhombic or tetragonal phases [16]. For all electri-
+cal parts, the material 0.995(K0.5Na0.5)1-xLixNbO3-0.005BiAlO3 with x =0.00,0.01,0.02,0.03,0.04,0.05,0.06,
+and 0.08 yields an inconsistent result. However, the electrical property coefficients have the most significant
+value when the material is at the orthorhombic-tetragonal phase border [78]. On the other hand, the coex-
+istence of the rhombohedral-tetragonal phase boundary was shown to be the most beneficial in increasing
+the piezoelectric response [79].
+However, deformation of phase structures can occur with specific quantities of lithium doping, as seen
+by the band gap. The band gap decreases as the concentration of Li doping rises in 0.97Bi0.5Na0.4 −
+xLixK0.1TiO3-0.03CaZrO3 (BNKTCZ-xLi) with x =0.00,0.01,0.02,0.03,0.04, and 0.05. According to Quyet
+et al. [80], one of the causes of the lower optical band gap is a deformed structure. To improve piezoelectric
+characteristics, lithium doping can move the polymorphic phase transition closer to ambient temperature
+[81]. Aside from that, lithium dopants have been frequently utilized since they are less expensive than
+other dopants. The doping of lithium in lead-free piezoelectric BCTZ. has enhanced its electromechanical
+properties tremendously. A doping of 0.5 wt % of Li2CO3 has increased the value of the piezoelectric coef-
+ficient (d33) up to 530 pC/N, which is a huge increment [75]. Investigations were done into how low lithium
+substitution affected the electrical characteristics and microstructure of (K0.5Na0.5)(1−x)LixNbO3 (KNLN)
+ceramics. The sol-gel technique was used to synthesize each sample. The monoclinic-tetragonal (TM-T)
+phase transition gradually slowed as the ceramics’ Curie temperature (TC) increased. Li+ substitution sig-
+nificantly increased the piezoelectric coefficient (d33) up to 181 pC/N and greatly impacted the ferroelectric
+characteristics [82].
+2.5. Advancing materials discovery through databases
+A promising strategy to accelerate the discovery of lead-free piezoelectric materials is leveraging compu-
+tational tools and atomistic simulations. The Materials Project (MP,www.materialsproject.org), aligned
+with the Materials Genome Initiative, is a comprehensive platform designed to use high-throughput first-
+principles calculations for predicting a wide range of material properties [83]. This initiative has become a
+cornerstone in materials design and discovery. Within this broader framework, the work of de Jong et al. [84]
+focuses specifically on piezoelectric constants, significantly expanding the database of computed piezoelec-
+tric tensors. By identifying key structural and compositional factors influencing piezoelectric performance,
+their contribution exemplifies the Materials Project’s capacity to inform the development of predictive mod-
+els. Such models provide invaluable insights and tools for designing next-generation lead-free piezoelectric
+compounds with enhanced functionality and sustainability.
+The piezoelectric properties in the MP database are obtained using first-principles quantum-mechanical
+calculations based on Density Functional Theory (DFT), particularly Density Functional Perturbation The-
+ory (DFPT) [84]. These calculations yield intrinsic piezoelectric constants associated with bulk, defect-free,
+and strain-free materials at a temperature of 0 K. However, the database presented by de Jong et al. [84]
+does not differentiate lead content, and since the paper’s publication, many new materials have been in-
+corporated. Originally, their study featured 941 materials, but the database has since expanded under the
+Materials Project framework. In this study, we extend the MP database by incorporating additional prop-
+erties via post-processing DFT data. Our screening includes a total of 3,292 piezoelectric materials. During
+
+--- PAGE 10 ---
+Background: Principal types of lead-free piezoelectric materials 10
+Figure 2: Bar charts showing the four Figures of Merit for the piezoelectric coefficients of all materials analyzed. The top-left
+plot presents the maximum longitudinal piezoelectric coefficient,|eNn∥|max, for all materials, while the top-right plot zooms in
+on values exceeding1 C/m2. The bottom row provides details for|eNn⊥|max, |eSn∥|max, and |eSn⊥|max.
+this process, the database was curated to identify lead (Pb) content and to categorize materials as either
+lead-based (58 materials) or lead-free (3,234 materials). The database was accessed on August 21, 2024, via
+the MP API.
+From the piezoelectric properties provided by the MP API, we computed four Figures of Merit based on
+the piezoelectric stress coefficients. The longitudinal piezoelectric coefficient, denoted aseNn∥, measures the
+electric displacement in a directionn where the strain is applied parallel to this direction. The subscript∥
+indicates that the strain is aligned withn, while the superscriptN refers to a normal strain. Conversely,
+the subscript ⊥ indicates that the normal strain is applied perpendicular to the directionn. When the
+superscript is S, the strains considered are shear strains, with∥ and ⊥ referring to out-of-plane and in-plane
+strains, respectively.
+Figure 2 presents the four Figures of Merit for each compound as bar charts. Note that this is not
+a cumulative distribution; the data are simply sorted for clarity. At the top, the maximum longitudinal
+piezoelectric coefficient, |eNn∥|max, is shown for all materials. The top-right subfigure focuses on data above
+
+--- PAGE 11 ---
+Applications of lead-free piezoelectric materials 11
+1 C/m2, highlighting the maximum values for lead-free and lead-based materials, which are91.58 C/m2 and
+90.61 C/m2, respectively. Notably, more than97% of materials exceeding this threshold are lead-free. For
+comparison, lead zirconate titanates (PZTs) exhibit maximum absolute piezoelectric tensor components in
+the range of approximately6 − 12 C /m2 [84]. The bottom row of Figure 2 provides detailed data for the
+maximum |eNn⊥|, |eSn∥|, and |eSn⊥|.
+While many materials in the MP database remain unsynthesized, these results highlight the untapped
+potential of lead-free compounds as sustainable, high-performance alternatives to lead-based piezoelectrics,
+with promising opportunities for application-specific optimization.
+This section has presented an overview of specific steps for improving the performance of the most
+prominent lead-free piezoelectric materials through such innovative techniques as phase boundary engineer-
+ing (PBE) and other creative multiscale designs of piezoelectric composites. The improved performance by
+these innovative techniques of environmentally friendly piezoelectric materials has a significant impact on a
+wide range of applications. The following sections present the information on most important enhancement
+techniques used to different piezoelectric materials and their impact of improved performance for certain
+applications.
+3. Applications of lead-free piezoelectric materials
+Piezoelectric materials have been employed in a variety of applications. Some prominent examples in-
+clude the nanogenerator application by Barium Titanate (BT) and Barium Calcium (BC) material was
+owing to high power density (0.64µ W/cm2) [85]; however, a hydrothermal approach was used to apply
+ZnO at polyvinylidene fluoride (PVDF) material for wearable nanogenerator use [86]. Aside from nanogen-
+erators, lead-free piezoelectric materials are employed in medical tools as transducers. The end product of
+(K,Na)NbO3-KTiNbO5-BaZrO3-Fe2O3-MgO (KNN-NTK-FM) is a biomedical ultrasonic imaging material
+with high frequencies (52.6 MHz), a broad bandwidth (64.4%), and an excellent electromechanical coupling
+coefficient (kp ∼ 0.45) [87].
+Because of their environmental friendliness and potential for a wide range of applications, lead-free
+piezoelectric materials have received much interest. They have comparable piezoelectric capabilities to
+standard lead-based materials but without the harmful consequences of lead. The following are some of the
+most essential uses for lead-free piezoelectric materials.
+3.1. Actuator applications
+Actuators often need piezoceramics with a high Curie temperature (TC), a sizeable electric-field-induced
+strain, and a significant blocking force (force generated in the wholly clamped condition). These settings
+primarily define the actuator’s functioning range and are changed to meet the needs of each unique device.
+Murata Manufacturing Co., Ltd. of Japan was at the forefront of developing lead-free multilayer piezo-
+ceramic actuators with base-metal inner electrodes [88, 89]. They discovered that lead-free piezoceramics
+based on KNN may be densely sintered at low oxygen partial pressure. Using a unique formula, they con-
+structed a 12-layer multilayer piezoelectric actuator with the most significant recorded electric-field induced
+normalized strain, Smax/Emax, at 2 kV/mm. Although this value is only approximately half that of PZT-
+based actuators, it is hypothesized that by adding more piezoceramic layers and decreasing their thickness,
+KNN-based multilayer ceramic actuators might attain the same displacement as PZT-based actuators. Fur-
+ther, Noliac A/S of Denmark created lead-free multilayer actuators with relaxor ferroelectrics [90] utilizing
+BNT-based piezoceramics. While their strain response was lower than that of PZT-based actuators, they
+demonstrated outstanding cycle stability in numerous formulations.
+The high values of piezoelectric response and strain responsiveness of BNT can be harnessed by increas-
+ing its density by doping it with other materials. Nguyen et al. [91] created ceramics by altering bismuth
+sodium potassium titanate with lithium and calcium zirconate, culminating in the formation of Li-modified
+bismuth sodium potassium titanate-Calcium zirconate (BNKT-CZ) ceramics. When subjected to an electric
+field strength of 60 kV/cm and containing a lithium ion concentration of 4 mol%, these ceramics displayed a
+strain of 0.40%. The ceramics had strain characteristics that were twice as large as those of an undoped com-
+position. Nguyen et al. [92] reported that the strain of bismuth sodium potassium tin titanate (BNKSnT)
+
+--- PAGE 12 ---
+Applications of lead-free piezoelectric materials 12
+Figure 3: Schematic diagram of various applications of lead-free piezoelectric materials
+
+--- PAGE 13 ---
+Applications of lead-free piezoelectric materials 13
+ceramics was 0.39%. These ceramics were doped with 4 mol% Li+ and were positioned in close proximity
+to the phase transition point. Additionally, the researchers observed an improvement in the density of the
+ceramics that were produced by utilizing this combination, in addition to an improvement in the formation
+of the grain structure. For the purpose of producing Sn-modified BNKT, Xi et al. [93] employed the solid-
+state reaction technique as their method of experimentation. Ceramics exhibit a transition from a tetragonal
+structure to a pseudo-cubic relaxor type when the amount of Sn4+ present in the material is increased by
+up to 0.02 mil. The composition was found to have a maximum strain of 0.37%, and the P-E hysteresis loop
+was found to be quite narrow.
+3.2. Sensor applications
+Piezoelectric sensors convert external mechanical strain into electrical signals, allowing the detection of
+various acoustical impulses or pressures [94].
+NGK Spark Plug Co., Ltd. of Japan created a spray-drying composite system combining KNN-based
+piezoceramics and KTiNbO5 (KNN-KTN) [95]. The material is offered in 100-kg increments and has a high
+planar coup

@@ -1,0 +1,698 @@
+--- PAGE 1 ---
+Unusually low thermal conductivity of gallium nitride nanowires
+Csaba Guthy, Chang-Yong Nam, and John E. Fischer a/H20850
+Department of Materials Science and Engineering, University of Pennsylvania,
+Philadelphia, Pennsylvania 19104, USA
+/H20849Received 30 October 2007; accepted 8 January 2008; published online 28 March 2008 /H20850
+We report measurements of thermal conductivity /H9260 on individual gallium nitride nanowires /H20849GaN
+NWs/H20850 with diameters ranging from 97 to 181 nm grown by thermal chemical vapor deposition. We
+observed unexpectedly small /H9260 values, in the range of 13–19 W /m K at 300 K, with very weak
+diameter dependence. We also observe unusual power law /H9260 /H11011 Tn behavior with n=1.8 at low
+temperature. Electron-energy-loss-spectroscopy measurements indicate Si and O concentrations in
+the ranges of 0.1–1 and 0.01–0.1 at. %, respectively. Based on extensive numerical calculations, we
+conclude that both the unexpectedly low /H9260 and the T1.8 dependence are caused by unusually large
+mass-difference scattering, primarily from Si impurities. Our analysis also suggests that
+mass-difference scattering rates are signiﬁcantly enhanced by the reduced phonon group velocity in
+nanoscale systems. Planar defects running the length of the NW, previously characterized in detail,
+may also play a role in limiting the phonon mean free path. © 2008 American Institute of Physics .
+/H20851DOI: 10.1063/1.2894907/H20852
+I. INTRODUCTION
+Recently, the thermal properties of semiconductor nano-
+wires /H20849NWs/H20850 have become the subject of signiﬁcant attention
+both for basic science and practical applications. Numerous
+theoretical calculations1–3 predicted a signiﬁcant decrease of
+the phonon thermal conductivity /H9260 of inorganic semiconduc-
+tor NWs compared to the bulk value due to modiﬁcation of
+phonon dispersion relation and increased boundary scattering
+at submicron length scales. A signiﬁcant reduction is likely
+to create problems in thermal management of high speed and
+high power nanodevices. Conversely, low /H9260 could be advan-
+tageous for nanoscale solid-state energy conversion devices.4
+Despite this interest, 1–3,5–8 experimental investigations
+are few in number. Shi et al. 9 developed a microdevice
+which uses two adjacent SiN x membranes suspended with
+long beams to measure /H9260 of individual freestanding NWs and
+nanotubes. Li et al.10 studied diameter- and T-dependent /H9260 of
+Si NWs. While their results were in general agreement with
+predictions,2 they observed a gradual transition from T3 to
+linear T dependence at low T as Si NW diameter decreased
+from 110 to 22 nm. Since /H9260/H20849T/H20850 follows the T-dependent heat
+capacity for phonon transport, this implies one-dimensional
+phonon transport at 22 nm, much larger than expected. 11
+Mingo3 calculated /H9260 of Si NWs from complete phonon dis-
+persions and obtained good overall agreement with Si NW
+data.10 However, no discussion of low temperature /H9260/H20849T/H20850 and
+deviation from T3 dependence was given.
+Similar measurements were performed on several other
+NWs.12–15 The high bulk /H9260 of GaN /H20849Refs. 16 and 17/H20850 is one
+of the advantages of this wide band gap semiconductor ma-
+terial for high frequency, high power, and high temperature
+electronic and optoelectronic applications. 18–20 Despite the
+promise of GaN NWs for optoelectronic applications, 21–23 to
+our knowledge, there has been no experimental data reported
+to date on GaN NW /H9260. In contrast to the few nanometer thick
+amorphous surface oxide of Si NWs, 11 GaN NWs exhibit
+smooth well-developed facets with only a few monolayers of
+surface oxide. 24 The comparison of experimental /H9260 data on
+Si and GaN NWs, in principle, opens the opportunity to in-
+vestigate the effects of the boundary scattering on thermal
+transport in these conﬁned structures.
+The rest of this paper is organized as follows. In Sec. II,
+we summarize the important characteristics of our GaN NWs
+based on our previous works 24,25 and describe the experi-
+mental “suspended island” technique and sample transfer
+method. Section III provides theoretical background upon
+which we draw to analyze and interpret our data. In Sec. IV ,
+we present our results and discussion. Section V summarizes
+our ﬁndings and conclusions.
+II. EXPERIMENTAL DETAILS
+Our GaN NWs were grown by thermal chemical vapor
+deposition /H20849CVD/H20850 method26 and were extensively character-
+ized previously by Tham et al.24,25 This analysis showed that
+these NWs preferentially grew in the /H20851120/H20852 direction /H20849perpen-
+dicular to the c axis /H20850 and had smooth surfaces along the
+growth axis and typically exhibited triangular /H20849isosceles/H20850
+cross sections. Most importantly, transmission electron mi-
+croscopy /H20849TEM/H20850 analysis24 showed that the NWs contained
+numerous stacking faults /H20849SFs/H20850 running along the entire NW
+length parallel to one of the facets /H20849the /H20849001/H20850 planes/H20850. Due to
+the presence of these extended defects, the low temperature
+phonon mean path /H20849MFP/H20850 due to boundary scattering will be
+shorter than expected from the sample diameter and will be
+determined by the average interstacking fault separation.
+To measure /H9260 of NWs, we developed our version of the
+technique, described in detail in Ref. 9. In short, in this sus-
+pended island method, one uses a microfabricated device
+with two adjacent low-stress silicon nitride /H20849SiNx/H20850 membrane
+islands, each suspended on ﬁve long SiNx beams /H20849see Fig. 1/H20850.a/H20850Electronic mail: ﬁscher@seas.upenn.edu.
+JOURNAL OF APPLIED PHYSICS 103, 064319 /H208492008/H20850
+0021-8979/2008/103/H208496/H20850/064319/8/$23.00 © 2008 American Institute of Physics103, 064319-1
+Downloaded 29 Apr 2008 to 130.91.116.168. Redistribution subject to AIP license or copyright; see http://jap.aip.org/jap/copyright.jsp
+
+--- PAGE 2 ---
+Gold resistance thermometers /H20849GRTs/H20850 patterned on each is-
+land allow four-probe resistance measurements. Two Au
+electrodes at the tip of islands provide electrical contact to
+the sample bridging the islands and allow thermopower mea-
+surements. The suspended devices were fabricated using a
+combination of a two-step e-beam lithography and SF 6 reac-
+tive ion etching.
+The two suspended islands with the GRTs on top allow
+one to establish a temperature gradient across the bridging
+NW sample by driving a large dc heating current I through
+one of the GRTs /H20849heating GRT/H20850. The temperature rises /H9004Th
+and /H9004Ts of the heating and sensing islands, respectively, are
+determined from the changes of four-probe ac resistance
+measured using two SR830 digital lock-in ampliﬁers. In the
+case of the heating island, the large dc current has to be
+combined with a much smaller ac measuring current, which
+is accomplished using a summation ampliﬁer and voltage-to-
+current converter. The heat current Q2 conducted through the
+NW sample will be further conducted through the beams
+supporting the sensing islands, hence,
+Q2 = Gb/H20849Ts − T0/H20850 = Gs/H20849Th − Ts/H20850, /H208492.1/H20850
+where Gs and Gb are the thermal conductions of the sample
+and beams, and Qh and QL are the Joule heats generated by
+the dc current in the thermometer and two supplying leads,
+respectively. The Joule heats can be obtained from the
+known dc current I and the measured dc resistances of heat-
+ing GRT, Rh, and supplying leads, RL /H20849from two- and four-
+probe dc resistances /H20850. Although the thermal conductance of
+the beams Gb can be calculated from /H9260 of SiN x and the
+dimensions of the beams, Gb can be obtained more accu-
+rately from measurement according to 9
+Gb = Qh + QL/H9004Th + /H9004Ts . /H208492.2/H20850
+Measurements were performed in a closed-cycle cold
+ﬁnger cryostat /H20849/H1102110−6 Torr/H20850 in the temperature range of
+22–320 K with ﬂuctuations maintained below 20 mK. Mea-
+surement errors due to radiation loss were minimized by
+keeping /H9004T across the sample in the range of 3–5 K and
+utilizing a radiation shield. To verify the validity of our mea-
+surements, we performed several tests. The resistance of
+GRTs showed linear temperature response in the 22–320 K
+range. The temperature rises /H9004Th and /H9004Ts of both the heating
+and sensing islands showed linear response with applied dc
+power /H20849I2/H20850 at various temperatures. The coupling of the dc
+and ac currents affects the response of the heating thermom-
+eter at intermediate frequencies.9 To avoid these frequencies,
+we measured the resistance change of the heating GRT in
+response to a constant dc current as a function of measuring
+signal frequency at 22, 56, 96, 195, and 298 K. Based on
+these considerations, we chose our working frequency of
+2274 Hz in the whole temperature range and for all samples
+since all of our devices have the same dimensions and,
+hence, thermal time constant /H9270.
+The nanostructures can be transferred from the substrate
+to the suspended device just by putting the substrate in close
+proximity of the suspended structure facing it. From our ex-
+perience, a large number of nanostructures will be trans-
+ferred this way though in a random fashion. This method
+requires numerous attempts /H20849on the order of 100 /H20850 to success-
+fully place a NW on the suspended structure such that it
+bridges the two islands. After each attempt, the gap between
+the islands was examined under an optical microscope for
+the presence of a NW. Once a promising transfer is detected,
+FIG. 1. SEM images of the suspended device showing the islands /H2084915/H1100325 /H9262m2/H20850, suspending beams /H20849500 nm /H110033 /H9262m /H11003250 /H9262m/H20850, serpentine GRTs /H2084930 nm
+thick/H20850 with connecting leads, and GaN NW bridging the islands. A dc current I is applied to the heating GRTs. The generated Joule heat in the GRT and the
+two Au leads supplying the current raises the temperature of the heating island to Th. The sample bridging the two islands conducts an amount of heat Q2 from
+the heating island to the sensing one raising the temperature of the latter to Ts. Q2 is further conducted to the environment at T0 through the ﬁve beams
+suspending the sensing island. These ﬁve beams serve as a measure of the heat current Q2 through the sample.
+064319-2 Guthy, Nam, and Fischer J. Appl. Phys. 103, 064319 /H208492008/H20850
+Downloaded 29 Apr 2008 to 130.91.116.168. Redistribution subject to AIP license or copyright; see http://jap.aip.org/jap/copyright.jsp
+
+--- PAGE 3 ---
+the structure is examined in scanning EM /H20849SEM/H20850 to conﬁrm
+the presence of the NW. Despite its tediousness, we chose
+this “dry transfer” method because it provides a clean trans-
+fer of NWs without any solvent residue.
+To improve the thermal and electrical contact between
+the NW and the islands, the structure is transferred into a
+dual beam focused ion beam /H20849FIB/H20850 system /H20849FEI Strata
+DB235/H20850. The contacts are improved by focused electron
+beam /H20849FEB/H20850 Pt deposition /H20849see Fig. 1/H20850. Even though FIB
+deposition results in a signiﬁcantly better quality /H20849lower re-
+sistivity/H20850 Pt, we decided to use FEB deposition. The reason
+behind this is that from our experience, 27 FIB exposure re-
+sults in signiﬁcant damage /H20849amorphization/H20850 of the NWs. The
+wires that would interfere with the measurement are cut
+away using FIB.
+III. CALLAWAY MODEL AND PHONON SCATTERING
+PROCESSES
+We analyzed our results within the framework of the
+/H20849pretty standard /H20850 Callaway model 28,29 of heat conduction.
+The thermal conductivity /H9260 is given as
+/H9260/H20849T/H20850 = /H20873kB
+/H6036 /H20874
+3 kB
+2/H92662vG T3/H208850
+/H9258D/T /H9270x4ex
+/H20849ex −1 /H208502 dx, /H208493.1/H20850
+where /H9258D is the Debye temperature, kB is the Boltzmann
+constant, vG is the phonon group velocity, x= /H6036/H9275 / kBT, /H9275 is
+the phonon frequency, and /H9270C is the combined phonon relax-
+ation time. In the Callaway expression, the cutoff frequency
+is the Debye frequency /H9275max, which is obtained from the
+condition that the total number of modes is 3 N,
+/H9275max = /H20881
+3 6/H92662
+V0
+vG, /H208493.2/H20850
+where V0 is the volume of a unit cell and /H9258D = /H6036/H9275max / kB is the
+Debye temperature. The two important parameters inﬂuenc-
+ing /H9260 are the phonon group velocity vG and the combined
+relaxation time /H9270C. We discuss next what goes into /H9270C.
+We consider the following major phonon scattering pro-
+cesses which limit /H9260 of a solid: three-phonon umklapp,
+boundary, mass-difference /H20849impurity and isotope /H20850, and
+phonon-electron scatterings. Normal processes are only im-
+portant for isotopically pure crystals and are, therefore, ne-
+glected in our analysis /H20849the natural Ga isotope composition is
+60:40 69Ga: 71Ga/H20850. According to Matheissen’s rule, the in-
+verse combined phonon relaxation time /H20849or combined pho-
+non scattering rate /H20850 /H9270C−1 is the sum of the individual inverse
+relaxation times,
+1
+/H9270C
+= 1/H9270U + 1/H9270B + 1/H9270M + 1/H9270ph-e . /H208493.3/H20850
+The scattering rate for umklapp processes can be written as 2
+/H9270U−1 = C2/H92752Te−C3/T, /H208493.4/H20850
+where constants C2 and C3 are usually determined from the
+best ﬁt of bulk experimental data.
+When at low temperatures, the MFP becomes compa-
+rable to the NW diameter, /H9260 becomes a function of sample
+dimensions. Boundary scattering is also responsible for the
+T3 low temperature dependence of three-dimensional /H208493D/H20850
+bulk /H9260. The scattering rate can be written as
+/H9270B−1 = vGLC , /H208493.5/H20850
+where LC represents the effective MFP, or Casimir length,
+and is of the order of the cross-sectional dimensions. It takes
+into account the sample size, geometry, aspect ratio,
+specular/diffuse scattering at the surface, etc. For a circular
+cylinder with radius R, this length is equal to LC =2 R= D.
+However, partial specularity of phonon scattering can in-
+crease the effective MFP above the sample cross-sectional
+size and cause a deviation from the low temperature T3
+dependence.30–32
+In a crystal containing a low concentration of atoms of
+different masses, phonons will be scattered by the mass dif-
+ference. The scattering rate is given by the Rayleigh
+formula,33
+/H9270M−1 = /H9003V0/H927544/H9266vG3 , /H208493.6/H20850
+where /H9003 measures the strength of the scattering,
+/H9003 = /H20858
+i
+fi/H208731− MiM /H20874, /H208493.7/H20850
+where fi is the fraction of sites occupied by atoms of mass
+Mi and M = /H20858i fiMi is the average mass.
+Ziman calculated the phonon-electron scattering rate us-
+ing the effective mass approximation and obtained 34
+/H9270ph-e−1 = E12meff2 kBT2/H9266/H60364/H9267 · vL /H20900/H6036/H9275kBT −l n 1 + exp/H20873/H9023 + /H6036/H92752kBT /H208741 + exp/H20873/H9023 − /H6036/H92752kBT /H20874/H20901,
+/H208493.8/H20850
+where
+/H9023 = /H60362/H92752
+8meffvL2kBT + meffvL22kBT − EFkBT /H208493.9/H20850
+for the scattering of longitudinal phonons. E1 is a constant
+specifying the strength of the phonon-electron interaction
+and is called the deformation potential, EF is the Fermi en-
+ergy, meff is the electron effective mass, /H9267 is the density, and
+vL is the velocity of longitudinal phonons.
+Assuming donors only, the Fermi energy is given by 35
+EF = Eg − Ed + kBT ln/H20875− 14 + /H20881116 + ND2NC exp/H20873 EdkBT /H20874/H20876,
+/H208493.10/H20850
+where Ed is the donor ionization energy, Eg is the energy gap,
+ND is the donor concentration, and NC is the density of states
+near the conduction band edge and is given by 35
+NC/H20849T/H20850 =2 /H208732/H9266meffkBT/H60362 /H208741.5. /H208493.11/H20850
+064319-3 Guthy, Nam, and Fischer J. Appl. Phys. 103, 064319 /H208492008/H20850
+Downloaded 29 Apr 2008 to 130.91.116.168. Redistribution subject to AIP license or copyright; see http://jap.aip.org/jap/copyright.jsp
+
+--- PAGE 4 ---
+IV. RESULTS AND DISCUSSION
+Figure 2/H20849a/H20850 shows /H9260 vs T for ﬁve GaN NW samples with
+“diameters” ranging from 97 to 181 nm and length of
+/H110115 /H9262m. The smallest one exhibits a signiﬁcantly lower /H9260 at
+all T compared to the other four with /H9260/H20849300 K/H20850 values in the
+range of 13–19 W /m K. The much lower /H9260 of the 97 nm
+sample can be attributed to unintentional FIB induced dam-
+age, as apparent from SEM and observed previously. 36 The
+17 W /m K average is surprisingly low compared to reported
+bulk values of 130–220 W /mK .16,17 To verify that /H9260 is not
+limited by the electron beam contacts, we measured several
+samples with different contact areas /H20849different amounts of
+FEB deposited Pt /H20850 and different diameters /H20849160, 100, and
+181 nm/H20850 and found no systematic differences. If contact re-
+sistance was limiting the heat transport, we should observe a
+decreasing apparent /H9260 with increasing NW diameter. There-
+fore, we conclude that the thermal conduction in our sus-
+pended devices is not limited by the thermal contact resis-
+tance and the observed signiﬁcant reduction of NW /H9260 is real.
+Plotting the thermal conductivity in log-log scale /H20851Fig.
+2/H20849c/H20850/H20852 gives a low temperature slope of /H110111.8 for all samples.
+One would expect T3 dependence signaling 3D behavior for
+diameters in the range of 100–200 nm, while the 1.8 expo-
+nent is closer to two-dimensional behavior. This is fortuitous
+and has nothing to do with dimensional crossover, as we
+show in the following.
+To calculate /H9260, we ﬁrst need to determine the parameters
+C2 and C3 of the umklapp scattering rate /H20851Eq. /H208493.4/H20850/H20852.W e
+followed the approach of Ref. 3 and obtained these by ﬁtting
+bulk experimental data 17 from which we obtained C2
+= /H208492.47/H20850 /H1100310−19 s /K and C3 =230.7 K. Also required are the
+mass density /H9267=6150 kg /m3, molar mass M =83.73
+/H11003103 kg/mol, and phonon group velocity vG =5071 m /s ac-
+cording to
+vG = 3vL−1 + vT1−1 + vT2−1 , /H208494.1/H20850
+where vL, vT1, and vT2 are the longitudinal and two trans-
+verse phonon velocities. The latter are calculated from the
+values of 390, 145, and 105 GPa /H20849Ref. 37/H20850 for the elastic
+constants c11, c12, and c44, respectively,
+vL = /H20881c11/H9267 , /H208494.2/H20850
+vT1 = /H20881c44/H9267 , /H208494.3/H20850
+vT2 = /H20881c11 − c122/H9267 . /H208494.4/H20850
+The Debye cutoff frequency is calculated from vG according
+to Eq. /H208493.2/H20850, where the atomic volume V0 = /H208813a2c /4 with a
+=3.189 Å and c=5.185 Å for wurtzite GaN. 37
+Two adjustable parameters were used to obtain the best
+ﬁts: the Casimir length /H20849LC/H20850 and the mass-difference scatter-
+ing parameter /H9003. /H9003 for bulk samples is well speciﬁed by the
+precisely controlled dopant concentrations. Here, the GaN
+NWs are unintentionally doped with O and Si during CVD
+growth. From electron-energy-loss spectroscopy /H20849EELS/H20850
+analysis, we estimate the concentrations of Si and O to be
+0.1–1 and 0.01–0.1 at. %, respectively. 24 This high carrier
+concentration /H208492.3/H110031019 cm−3/H20850 also necessitates accounting
+for phonon-electron scattering, which was calculated accord-
+ing to Eqs. /H208493.8/H20850 and /H208493.9/H20850 with a deformation potential of
+10.1 eV /H20849Ref. 38/H20850 and electron effective mass of 0.22 me.39
+The Fermi level EF was calculated according to Eqs. /H208493.10/H20850
+and /H208493.11/H20850 with ionization energies Ed of 30.8 and 32.4 meV
+for Si and O, respectively. 40 Because of the presence of SFs,
+the Casimir length LC will be limited by average interstack-
+ing fault separation rather than sample diameter. Details of
+FIG. 2. /H20849a/H20850 Temperature dependence of the experimental /H9260 of GaN NWs in
+the range of 24–320 K and the best ﬁts using the Callaway approach. All
+samples with apparent triangular cross sections /H20849160, 100, 126, and 181 nm /H20850
+have very similar room T /H9260 in the range of 13–19 W /m K. The much lower
+/H9260 of 97 nm sample is due to FIB damage. /H20849c/H20850 All samples exhibit an unusual
+T1.8 low temperature /H9260 dependence /H20849note the log-log scale /H20850. The ﬁts will be
+discussed later.
+064319-4 Guthy, Nam, and Fischer J. Appl. Phys. 103, 064319 /H208492008/H20850
+Downloaded 29 Apr 2008 to 130.91.116.168. Redistribution subject to AIP license or copyright; see http://jap.aip.org/jap/copyright.jsp
+
+--- PAGE 5 ---
+individual sample morphologies were not determined, thus,
+the rationale for including LC as a ﬁt parameter.
+As Figs. 2/H20849a/H20850 and 2/H20849b/H20850 illustrate, we were able to obtain
+very good ﬁts to the experimental data. The parameters ob-
+tained from the best ﬁt are summarized in Table I below. We
+can see from Table I that LC is a factor of 2-4 lower than the
+sample diameter, which we attribute to the presence of SFs.
+A somewhat surprising result was that the mass-variance fac-
+tor /H9003 obtained from the ﬁts is signiﬁcantly higher /H20849almost
+two orders of magnitude /H20850 than the value of 2.16 /H1100310−4 cal-
+culated based on Eqs. /H208493.6/H20850 and /H208493.7/H20850 for pure GaN. We at-
+tribute this to the high dopant concentration of Si and O.
+To illustrate which scattering mechanism dominates the
+heat transport at various temperatures, we calculated the
+MFP due to each scattering mechanism as a function of pho-
+non frequency /H9275 at 5, 30, 80, and 300 K for the 181 nm
+sample /H20851see Figs. 3/H20849a/H20850–3/H20849d/H20850/H20852, respectively. The differential
+thermal conductivity /H9260diff plotted as a function of /H9275 shows
+which phonon frequencies dominate the heat transport at a
+given temperature. The total /H9260 is given by the area under-
+neath the /H9260diff curve. Note the log-log scale. This analysis
+shows that the unusually high mass-difference scattering
+rates are responsible for the deviation from the T3 low tem-
+perature /H9260 dependence.
+At 5 K, the combined MFP of dominant phonons is de-
+termined exclusively by boundary scattering /H20851see Fig. 3/H20849a/H20850/H20852
+which is independent of /H9275, as is the group velocity vG. Thus,
+/H9260, which is the product of MFP, vG, and the heat capacity Cp
+will have T3 dependence at low T for NWs of this size.
+However, specular scattering of low frequency phonons may
+also result in deviation from T3 dependence.30–32
+At 30 K, the scattering rates are largely unchanged /H20851see
+Fig. 3/H20849b/H20850/H20852 compared with those at 5 K with the exception of
+increased umklapp scattering. However, umklapp scattering
+rates are not high enough to limit the combined MFP. The
+main change comes from the shift to higher dominant pho-
+non frequencies. Mass-difference scattering of the higher fre-
+TABLE I. Casimir length LC and mass-difference factor /H9003 obtained from the
+best ﬁts of experimental GaN NW /H9260 data using the bulk phonon group
+velocity vG of 5071 m /s.
+“Diameter”
+/H20849nm/H20850
+Length
+/H20849/H9262m/H20850
+Casimir length
+LC /H20849nm/H20850
+Mass-difference
+scattering
+parameter /H9003
+160 5 89 1.60 /H1100310−2
+100 5 41 1.64 /H1100310−2
+97 5 12 10.34 /H1100310−2
+126 5 41 1.34 /H1100310−2
+181 5 62 1.26 /H1100310−2
+FIG. 3. Phonon mean free path /H20849MFP/H20850 due to different scattering mechanisms as a function of phonon angular frequency for the 181 nm GaN NW sample at
+/H20849a/H20850 5, /H20849b/H20850 30, /H20849c/H20850 80, and /H20849d/H20850 300 K. The dotted, dash-dot, dash-dot-dot, and short dashed lines represent the MFP due to boundary, umklapp, mass-difference,
+and phonon-electron scatterings, respectively. The dotted line represents the combined MFP, while the short dash-dot designates the differential thermal
+conductivity.
+064319-5 Guthy, Nam, and Fischer J. Appl. Phys. 103, 064319 /H208492008/H20850
+Downloaded 29 Apr 2008 to 130.91.116.168. Redistribution subject to AIP license or copyright; see http://jap.aip.org/jap/copyright.jsp
+
+--- PAGE 6 ---
+quency phonons starts to limit /H9260, although only to a small
+extent. The combined MFP is largely limited by boundary
+scattering from SFs.
+As temperature increases from 30 to 300 K, the phonons
+dominating the heat transport gradually shift to higher /H9275 /H20851see
+Figs. 3/H20849c/H20850 and 3/H20849d/H20850/H20852. The phonon MFP and, therefore, /H9260 be-
+come more and more limited by impurity rather than bound-
+ary scattering. This gradual shift is responsible for the devia-
+tion from T3 dependence. The higher the defect/impurity
+concentration is, the lower the onset of this deviation is.
+Although the umklapp scattering rates are increasing as the
+temperature is raised, their magnitude does not reach that of
+impurity scattering even at 300 K. The strength of the
+phonon-electron scattering is not high enough to limit the
+combined MFP at any temperature.
+As mentioned earlier, the ﬁtted mass-variance factor /H9003
+was signiﬁcantly higher than the value calculated for clean
+GaN. Assuming Si as the main impurity, the obtained /H9003 cor-
+responds to an unreasonably high concentration
+/H20849/H1101110 at. % /H20850 of Si impurities. A natural explanation for this
+contradiction lies in the inverse cubic dependence of mass-
+difference scattering rates on vG /H20851see Eq. /H208493.6/H20850/H20852. Even a mod-
+erate reduction in vG will signiﬁcantly enhance the mass-
+difference scattering rates. To estimate the reduction of vG in
+our GaN NWs, we followed the approach of Zou and Balan-
+din to calculate phonon dispersion of the conﬁned acoustic
+modes. Their results for a freestanding cylindrical Si quan-
+tum wire with diameter of 20 nm showed that vG was re-
+duced /H11011 twofold from the bulk value. 2
+The results of our calculations are presented in Figs. 4/H20849a/H20850
+and 4/H20849b/H20850. Figure 4/H20849a/H20850 shows the acoustic phonon dispersion
+curves for the 15 lowest conﬁned branches /H20849solid lines/H20850 in a
+40 nm diameter GaN NW. The dashed line designates the
+bulk /H20849Debye/H20850 dispersion relation. Similar to the results in
+Ref. 2, we ﬁnd that only the ﬁrst branch has a linear disper-
+sion for very small values of wave vector q, while all other
+branches have a lower cutoff frequency. The slope of all
+phonon branches is lower than those in the bulk resulting in
+reduced vG. The population-averaged vG is shown in Fig.
+4/H20849b/H20850 as a function of phonon frequency. The average vG is
+reduced by half compared to the bulk value /H20851dashed line in
+Fig. 4/H20849b/H20850/H20852 starting at a /H9275 /H110115 /H110031011 rad/s. Figures 3/H20849b/H20850–3/H20849d/H20850
+show that in the 25–320 K experimental temperature range,
+the frequency of dominant phonons lies in this reduced vG
+range. Thus, for a freestanding 40 nm diameter GaN NW, a
+constant group velocity of 2500 m /s can be used.
+The diameter of investigated GaN NWs ranges from
+97 to 181 nm. Therefore, we expect a smaller vG reduction
+than calculated for a 40 nm NW. It is also likely that the
+onset of vG reduction starts at higher /H9275. It should also be
+noted that strictly speaking, the results are only valid for
+circular NWs; thus, the obtained reduction is not exact.
+We take vG as an adjustable parameter and assume that
+the impurity concentrations are the same in all samples and
+are equal to the upper limit of experimentally determined
+impurity concentrations /H208491 at. % Si, 0.1 at. % O, and
+0.1 at. % of VGa from EELS analysis /H20850. The obtained ﬁts are
+very similar to those in Figs. 2/H20849a/H20850 and 2/H20849b/H20850. The best ﬁt
+parameters are summarized in Table II. Recall that the 97 nm
+sample sustained substantial Ga ion beam damage which is
+known to increase the nitrogen vacancy /H20849VN/H20850
+concentration.41 Due to the low formation energy of Ga va-
+cancies /H20849VGa/H20850 under Ga-rich conditions 42 and high binding
+energy43 of the VGa-VN complex, we expect higher VGa con-
+centration as well. For this sample, we therefore used a
+FIG. 4. /H20849a/H20850 Acoustic phonon dispersion curves for the 15 lowest conﬁned branches in a GaN nanowire with a diameter of 40 nm. /H20849b/H20850 Population-averaged
+phonon group velocity as a function of phonon frequency. The group velocity converges to a reduced value of /H110112500 m /s compared to the bulk value of
+/H110115000 m /s.
+TABLE II. Parameters of the best ﬁt /H20849Casimir limit LC and reduced vG/H20850
+assuming the upper limit /H208491 at. % Si and 0.1 at. % O /H20850 of EELS data for the
+impurity concentrations in all samples, except the ion beam damaged 97 nm
+sample /H208494 at. % VGa/H20850.
+“Diameter”
+/H20849nm/H20850
+Length
+/H20849/H9262m/H20850
+Casimir limit
+LC /H20849nm/H20850
+Reduced
+group
+velocity
+vG /H20849m/s/H20850
+160 5 35 3800
+100 5 18 3700
+97 5 5 3800
+126 5 21 3800
+181 5 33 3800
+064319-6 Guthy, Nam, and Fischer J. Appl. Phys. 103, 064319 /H208492008/H20850
+Downloaded 29 Apr 2008 to 130.91.116.168. Redistribution subject to AIP license or copyright; see http://jap.aip.org/jap/copyright.jsp
+
+--- PAGE 7 ---
+higher VGa concentration /H208494 at. % /H20850. It can be seen from the
+results that vG had to be reduced to /H110113700–3800 m /s. This
+reduction in vG increases the mass-difference scattering rates
+such that a lower impurity concentration is adequate to ob-
+tain a good ﬁt. The reduced vG also reduces the boundary
+scattering rates, thus, requiring shorter LC, indicating a
+higher density of SFs compared to those in Table I.
+The presence of SFs complicates the analysis for several
+reasons. We have observed24 that the SFs always run parallel
+to each other and to one of the NW facets and in this way,
+they dissect the NW into several “slabs.” In addition, the
+interstacking fault separation is not constant and SFs tend to
+be more closely spaced in the apex of the triangular cross
+section. Because of this, these NWs consist of several re-
+gions with different “local” /H9260: the regions in the apex have
+small cross sections and, therefore, will have a low /H9260 /H20849due to
+size effect /H20850; there is a thicker “core” region /H20849no SFs and
+larger width /H20850 which is expected to dominate the thermal
+transport.
+All the above factors are responsible for the discrepan-
+cies between the experimental and calculated ﬁtting param-
+eters. Nevertheless, these discrepancies are small and do not
+change the basic physical picture of the reduced heat transfer
+in our thermal CVD grown GaN NWs: the low temperature
+/H9260 is limited by boundary scattering from the NW surface and
+SFs; the room temperature /H9260 is mainly limited by the unusu-
+ally large mass-difference scattering due to high impurity
+concentration as well as enhancement of the mass-difference
+scattering rates as a result of decreased phonon group veloc-
+ity.
+The experimental /H9260 values are surprisingly low, due to
+high impurity concentration which is unavoidable in our
+growth method. It is possible to grow GaN NWs with much
+lower impurity levels using molecular beam epitaxy in ultra-
+high vacuum.44,45 In this section, we investigate /H9260 of hypo-
+thetical “pure” GaN /H20849mass-difference scattering from the
+natural isotope concentration only/H20850 as a function of diameter.
+GaN with Si and other impurity concentration of /H110211016 cm−3
+would be close to this idealized situation. Figure 5 shows /H9260
+vs T for pure GaN for diameters from 10 to 10 nm.
+As expected, /H9260 at a given low T is proportional to diam-
+eter, consistent with the MFP being limited by boundary
+scattering. In contrast, the size dependence becomes negli-
+gible at high T, down to /H110111 /H9262m because the combined pho-
+non MFP is limited by umklapp scattering. Below 1 /H9262m, the
+phonon MFP due to boundaries becomes smaller than that
+due to umklapp. At these sizes, one also expects reduction of
+the phonon group velocity and, hence, increase of mass-
+difference scattering. This leads to a further reduction of /H9260.
+For a 50 nm GaN NW, /H9260 at 300 K is expected to decrease by
+a factor of /H110115 /H20849to 40 W /mK /H20850. For comparison, we also
+included the experimental /H9260 of the 181 nm GaN NW sample.
+It can be seen that this curve lies very close to that calculated
+for a 10 nm pure GaN NW. It is also lower by a factor of /H110115
+compared to the curve calculated for pure GaN with a diam-
+eter of 200 nm. We attribute this signiﬁcant reduction to the
+high impurity levels. These results show that even for pure
+GaN, /H9260 is signiﬁcantly reduced as the diameter of the wire
+approaches the sub-100 nm regime. This reduction would be
+present even if no phonon conﬁnement occurred as the size
+is decreased, simply because the sample boundaries limit the
+phonon MFP. It should be noted that for samples with very
+smooth surface, the low T phonon MFP might be longer than
+the sample diameter due to specular scattering of phonons.
+However, at higher temperatures, higher frequency phonons
+dominate the heat transport, and even a very small surface
+roughness will result in diffusive scattering. This result sug-
+gests that the promising electrical properties of semiconduc-
+tor NWs, in general, might be overshadowed by the signiﬁ-
+cant reduction of /H9260. Nevertheless, the situation might not be
+as hopeless as it seems. The size reduction also increases the
+surface-to-volume ratio, thus, allowing more efﬁcient heat
+dissipation between NW and substrate. The reduced /H9260 also
+has its advantages, especially in thermoelectric devices. The
+very high resistance /H20849on the order of gigohms /H20850 of FEB de-
+posited Pt contacts prevented us from obtaining reliable ther-
+mopower data. To estimate the ﬁgure of merit ZT, we use the
+thermopower of bulk GaN /H20849/H11011120 /H9262V /K/H20850/H20849 Ref. 46/H20850 and the
+two-probe resistivity value of /H110111.4/H1100310−4 /H9024 m /H20849Ref. 47/H20850 ob-
+tained for a 150 nm GaN NW contacted using e-beam lithog-
+raphy. We estimate the ZT of our GaN NWs to be 0.0018.
+V. CONCLUSIONS
+We report the ﬁrst experimental investigation of thermal
+conductivity in individual freestanding GaN NWs. The diam-
+eters of the studied NW samples were in the range of
+97–181 nm and they were grown by thermal CVD method.
+We observed an unexpectedly large /H9260 reduction as well as a
+strange T1.8 low temperature dependence. In addition, we
+have found very weak correlation between room temperature
+/H9260 and NW diameters, indicating that the phonon scattering
+mechanism limiting the MFP is independent of the NW cross
+section. Our GaN NWs contain numerous SFs running their
+whole length parallel to one of the facets. TEM analysis also
+revealed high impurity levels of Si and O in the ranges of
+0.1–1 and 0.01–0.1 at. %, respectively. Based on the com-
+parison of our numerical calculations according to the Calla-
+FIG. 5. Temperature dependence of thermal conductivity of “impurity-free”
+GaN for samples with diameters d in the range of 10–10 nm. The calcula-
+tions are performed with the assumption that the sample length L /H11271 d.F o r
+comparison, the experimentally measured thermal conductivity of the GaN
+sample with a diameter of 181 nm /H20849triangles/H20850 is shown as well. The signiﬁ-
+cant decrease of /H9260 compared to the theoretical curve for a 200 nm wire is
+due to the high impurity concentration in the nanowire.
+064319-7 Guthy, Nam, and Fischer J. Appl. Phys. 103, 064319 /H208492008/H20850
+Downloaded 29 Apr 2008 to 130.91.116.168. Redistribution subject to AIP license or copyright; see http://jap.aip.org/jap/copyright.jsp
+
+--- PAGE 8 ---
+way model with our experimental data, we conclude that the
+unexpectedly large reduction of /H9260 as well as the strange T1.8
+temperature dependence are a result of the very high mass-
+difference scattering of phonons from Si and O impurities
+and Ga vacancies. The mass-difference scattering rates are
+likely to be enhanced due to the reduced phonon group ve-
+locity in these conﬁned structures. SFs also play an impor-
+tant role in limiting the phonon MFP, especially at low tem-
+peratures. The large /H9260 reduction is advantageous for
+thermoelectric power generation. Although the estimated ZT
+of 0.0018 for our GaN NWs is low compared to those of the
+current commercial thermoelectrics, further enhancements
+are expected if the NW properties are deliberately tailored to
+reduce /H9260 without degrading their thermoelectric properties.
+ACKNOWLEDGMENTS
+We are grateful to Aaron Stein and James Misewich for
+valuable advice and assistance in the early phases of this
+work. Support was provided by the Department of Energy,
+No. DE-FG02-98ER45701.
+1A. Balandin and K. L. Wang, Phys. Rev. B 58, 1544 /H208491998/H20850.
+2J. Zou and A. Balandin, J. Appl. Phys. 89, 2932 /H208492001/H20850.
+3N. Mingo, Phys. Rev. B 68, 113308 /H208492003/H20850.
+4L. D. Hicks and M. S. Dresselhaus, Phys. Rev. B 47, 16631 /H208491993/H20850.
+5Y . F. Chen, D. Y . Li, J. R. Lukes, and A. Majumdar,ASME Trans. J. Heat
+Transfer 127,1 1 2 9/H208492005/H20850.
+6A. V . Zhukov, S. Yang, and J. Cao, JETP Lett. 81, 190 /H208492005/H20850.
+7W. X. Li, K. Q. Chen, W. H. Duan, W. Jian, and B. L. Gu, J. Phys. D 36,
+3027 /H208492003/H20850.
+8T. Prosen and D. K. Campbell, Phys. Rev. Lett. 84, 2857 /H208492000/H20850.
+9L. Shi, D. Y . Li, C. H. Yu, W. Y . Jang, D. Kim, Z. Yao, P. Kim, and A.
+Majumdar, ASME Trans. J. Heat Transfer 125, 881 /H208492003/H20850.
+10D. Y . Li, Y . Y . Wu, P. Kim, L. Shi, P. D. Yang, and A. Majumdar, Appl.
+Phys. Lett. 83, 2934 /H208492003/H20850.
+11K. W. Adu, H. R. Gutierrez, U. J. Kim, G. U. Sumanasekera, and P. C.
+Eklund, Nano Lett. 5, 409 /H208492005/H20850.
+12J. H. Zhou, C. G. Jin, J. H. Seol, X. G. Li, and L. Shi, Appl. Phys. Lett. 87,
+133109 /H208492005/H20850.
+13F. Zhou, J. Szczech, M. T. Pettes, A. L. Moore, S. Jin, and L. Shi, Nano
+Lett. 7, 1649 /H208492007/H20850.
+14D. Y . Li, Y . Wu, R. Fan, P. D. Yang, and A. Majumdar,Appl. Phys. Lett.
+83, 3186 /H208492003/H20850.
+15L. Shi, Q. Hao, C. H. Yu, N. Mingo, X. Y . Kong, and Z. L. Wang, Appl.
+Phys. Lett. 84, 2638 /H208492004/H20850.
+16E. K. Sichel and J. I. Pankove, J. Phys. Chem. Solids 38,3 3 0 /H208491977/H20850.
+17A. Jezowski, B. A. Danilchenko, M. Bockowski, I. Grzegory, S.
+Krukowski, T. Suski, and T. Paszkiewicz, Solid State Commun. 128,6 9
+/H208492003/H20850.
+18S. Nakamura, S. Pearton, and G. Fasol, The Blue Laser Diode: The Com-
+plete Story /H20849Springer-Verlag, Berlin, 2000/H20850, pp. 7–9.
+19S. J. Pearton and F. Ren, Adv. Mater. /H20849Weinheim, Ger./H20850 12,1 5 7 1/H208492000/H20850.
+20S. N. Mohammad, A. A. Salvador, and H. Morkoc, Proc. IEEE 83, 1306
+/H208491995/H20850.
+21Y . Huang, X. F. Duan, Y . Cui, and C. M. Lieber,Nano Lett. 2,1 0 1/H208492002/H20850.
+22J. C. Johnson, H. J. Choi, K. P. Knutsen, R. D. Schaller, P. D. Yang, and R.
+J. Saykally, Nat. Mater. 1, 106 /H208492002/H20850.
+23S. Gradecak, F. Qian, Y . Li, H. G. Park, and C. M. Lieber, Appl. Phys.
+Lett. 87, 173111 /H208492005/H20850.
+24D. Tham, C. Y . Nam, and J. E. Fischer, Adv. Funct. Mater. 16,1 1 9 7
+/H208492006/H20850.
+25D. Tham, C. Y . Nam, K. Byon, J. Kim, and J. E. Fischer, Appl. Phys. A:
+Mater. Sci. Process. 85, 227 /H208492006/H20850.
+26C. Y . Nam, D. Tham, and J. E. Fischer,Appl. Phys. Lett. 85, 5676 /H208492004/H20850.
+27C. Y . Nam, D. Tham, and J. E. Fischer, Nano Lett. 5,2 0 2 9/H208492005/H20850.
+28J. Callaway, Phys. Rev. 113, 1046 /H208491959/H20850.
+29R. Berman, Thermal Conduction in Solids /H20849Clarendon, Oxford, 1976 /H20850.
+30M. Asen-Palmer, K. Bartkowski, E. Gmelin, M. Cardona, A. P. Zhernov,
+A. V . Inyushkin, A. Taldenkov, V . I. Ozhogin, K. M. Itoh, and E. E. Haller,
+Phys. Rev. B 56, 9431 /H208491997/H20850.
+31S. B. Soffer, J. Appl. Phys. 38, 1710 /H208491967/H20850.
+32D. P. Singh and Y . P. Joshi, Phys. Rev. B 19, 3133 /H208491979/H20850.
+33J. E. Parrott and A. D. Stuckes, Thermal Conductivity of Solids /H20849Pion,
+London, 1975/H20850, pp. 64–65.
+34J. E. Parrott, Rev. Int. Hautes Temp. Refract. 16, 393 /H208491979/H20850.
+35S. M. Sze, Physics of Semiconductor Devices , 2nd ed. /H20849Wiley-Interscience,
+New York, 1981/H20850.
+36D. Tham, C. Y . Nam, and J. E. Fischer, Adv. Mater. /H20849Weinheim, Ger./H20850 18,
+290 /H208492006/H20850.
+37W. L. Liu and A. A. Balandin, J. Appl. Phys. 97, 073710 /H208492005/H20850.
+38S. Yamakawa, S. Aboud, M. Saraniti, and S. M. Goodnick, Semicond. Sci.
+Technol. 19, S475 /H208492004/H20850.
+39A. M. Witowski, K. Pakula, J. M. Baranowski, M. L. Sadowski, and P.
+Wyder, Appl. Phys. Lett. 75, 4154 /H208491999/H20850.
+40H. Wang and A. B. Chen, J. Appl. Phys. 87, 7859 /H208492000/H20850.
+41S. Dhara, A. Datta, C. T. Wu, Z. H. Lan, K. H. Chen, Y . L. Wang, Y . F.
+Chen, C. W. Hsu, L. C. Chen, H. M. Lin, and C. C. Chen, Appl. Phys.
+Lett. 84, 3486 /H208492004/H20850.
+42C. G. Van de Walle and J. Neugebauer, J. Appl. Phys. 95, 3851 /H208492004/H20850.
+43T. Mattila and R. M. Nieminen, Phys. Rev. B 55, 9571 /H208491997/H20850.
+44K. A. Bertness, N. A. Sanford, J. M. Barker, J. B. Schlager, A. Roshko, A.
+V . Davydov, and I. Levin, J. Electron. Mater. 35,5 7 6 /H208492006/H20850.
+45K. A. Bertness, A. Roshko, N. A. Sanford, J. M. Barker, and A. Davydov,
+J. Cryst. Growth 287, 522 /H208492006/H20850.
+46W. L. Liu and A. A. Balandin, J. Appl. Phys. 97, 123705 /H208492005/H20850.
+47Data provided by Michelle Chen, University of Pennsylvania.
+064319-8 Guthy, Nam, and Fischer J. Appl. Phys. 103, 064319 /H208492008/H20850
+Downloaded 29 Apr 2008 to 130.91.116.168. Redistribution subject to AIP license or copyright; see http://jap.aip.org/jap/copyright.jsp

@@ -1,0 +1,910 @@
+--- PAGE 1 ---
+Received 25 April 2023, accepted 13 May 2023, date of publication 17 May 2023, date of current version 24 May 2023.
+Digital Object Identifier 10.1 109/ACCESS.2023.3277200
+Gallium Nitride Power Devices: A State
+of the Art Review
+ANDER UDABE
+ , IGOR BARAIA-ETXABURU
+ , AND DAVID GARRIDO DIEZ
+Electronics and Computer Science Department, University of Mondragon, Arrasate, 20500 Mondragon, Spain
+Corresponding author: Ander Udabe (audabe@mondragon.edu)
+ABSTRACT Wide Bandgap (WBG) semiconductor materials present promising electrical and thermal
+characteristics for Power Electronics applications. These WBG devices make it possible the development of
+more efficient converters with higher power densities. In contrast to Silicon Carbide (SiC) devices, Gallium
+Nitride (GaN) devices are several steps behind in terms of development, standardization and achievable
+power levels. This makes the use and integration of these devices in real power applications more challenging.
+Commercially available current Power GaN devices are based on lateral normally ON HEMT transistors.
+In order to get normally OFF power transistors, two transistor structures have been proposed: enhancement
+mode (e-mode) and hybrid transistors. Current E-mode transistors present a low gate threshold voltage which
+could lead to crosstalk problems. In contrast, hybrid transistors have higher gate threshold voltages, however,
+the use of a Silicon MOSFET in their structure limits their performance. The lack of a standard power GaN
+device makes it difficult the adoption of these promising devices by the industry. Thus, in order to facilitate
+the adoption of these power GaN devices, this paper presents a State of the Art of power Gallium Nitride
+devices focusing on their structures, basics and gate terminal requirements.
+INDEX TERMS GaN devices, review, wide bandgap semiconductor.
+I. INTRODUCTION
+Power converters are widely used to transform and control
+electrical power in order to satisfy specific needs of the
+application. Thus, it is possible, for example, to use these
+converters to control electrical machines or battery chargers,
+among many other applications [1], [2]. It is estimated that
+today 80% of the total electrical energy consumption passes
+through some kind of power converter [3]. Moreover, this
+trend is expected to continue increasing with the electrifica-
+tion of applications such as road transport [4]. There is a clear
+tendency to miniaturize power converters while maintaining
+high efficiency levels in order to benefit the final application.
+Power converters are based on switching power semicon-
+ductor devices, such as the diode and the transistor, that
+traditionally are made of Silicon (Si). In the last decades,
+these Silicon devices have experienced great improvements in
+terms of higher current carrying capability, blocking voltage
+capability, heat dissipation and switching efficiency, which
+The associate editor coordinating the review of this manuscript and
+approving it for publication was Nagesh Prabhu
+ .
+have helped to improve the efficiency and power density
+of the converters. After years of development, these Silicon
+based devices can now be manufactured practically with-
+out any defects. This means that currently, it is the semi-
+conductor material itself which limits the improvement of
+the electrical and thermal characteristics of Silicon based
+power devices [5], [6]. For this reason, the industry has been
+looking for alternative materials to further improve power
+semiconductors.
+In the last 20 years, Wide Bandgap (WBG) semiconductor
+materials like Silicon Carbide (SiC) and Gallium Nitride
+(GaN) have received special attention due to their promis-
+ing electrical and thermal characteristics. Since then, WBG
+switching devices have been introduced to the market, which
+present superior conduction and switching characteristics
+compared to Silicon devices. These new devices have made
+possible more efficient converters with higher power densi-
+ties [1], [7], [8]. Silicon Carbide (SiC) MOSFETs are mature
+enough to displace Silicon IGBTs and diodes in some appli-
+cations offering higher efficiency levels and standard gate
+terminal requirements. Thus, it is relatively straightforward
+48628
+This work is licensed under a Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 License.
+For more information, see https://creativecommons.org/licenses/by-nc-nd/4.0/ VOLUME 11, 2023
+
+--- PAGE 2 ---
+A. Udabe et al.: Gallium Nitride Power Devices: A State of the Art Review
+to adopt these SiC devices to improve the performance and
+the power density of the converter.
+Power GaN devices have promising conduction and
+switching characteristics. However, current GaN power
+devices are still several steps behind in terms of development
+and standardization compared to SiC devices. This makes
+their integration into new power applications more challeng-
+ing for engineers due to the lack of familiarity with them.
+Thus, this paper intends to provide a state-of-the-art of GaN
+devices, putting effort into understanding the nature of exist-
+ing GaN device structures and gate terminal requirements.
+The paper is organized as follows. First, in section II,
+Wide Bandgap materials and their characteristics are briefly
+introduced. Section III discusses the crystal structure of GaN
+material necessary to understand current GaN devices pre-
+sented in section IV. Section V focuses on the dynamic
+on-resistance and output capacitance losses of current GaN
+transistors. In section VI different normally off GaN transistor
+structures are discussed. Then, in section VII GaN based
+monolithic Integrated Circuits (IC) and bidirectional switches
+are presented. Finally, in section VIII a brief discussion about
+the design challenges of GaN based power converters is
+presented.
+II. WIDE BANDGAP MATERIALS
+The width of the forbidden energy bandgap (Eg) of a material
+defines the energy required by an electron to leave the valence
+band and reach the conduction band. In the conduction band,
+ideally, the electron can move freely. Materials with a wider
+bandgap are electrically more stable, since they can keep their
+electrical properties under large external energy stimulus
+(such as an electric field or heat) [5].
+Silicon Carbide (SiC) and Gallium Nitride (GaN) are the
+preferred Wide Bandgap semiconductor materials to develop
+power semiconductor devices. Table 1 shows properties and
+parameters of Silicon and Wide Bandgap materials.
+A higher energy bandgap (E g) leads to a higher maxi-
+mum electric field blocking capability (E max). This makes
+possible the reduction of the device width and therefore
+its on-resistance and switching times. In addition, the leak-
+age current is also reduced since fewer charge carriers are
+generated in the depletion region during the blocking state.
+Likewise, a larger electric field implies a higher charge car-
+rier density, further reducing the on-resistance and switching
+times [9].
+On the other hand, the electron mobility (µ n) and the satu-
+ration velocity (vsat ) of the electrons are directly related to the
+ease of movement that the electrons have in an electric field.
+High electron mobility values and saturation velocity values
+reduce both the switching times and the on-resistance of the
+device [10], [11], [12]. In addition, the relative permittivity
+defines the value of the parasitic internal capacitances. The
+lower the relative permittivity, the lower the value of these
+capacitances and in consequence, the lower the switching
+times [9]. Finally, the thermal conductivity measures the
+heat transfer capability of the material. Thus, a high thermal
+TABLE 1. Properties of Si, SiC and GaN semiconductors [5], [6].
+FIGURE 1. Comparison of theoretical on-resistance in one dimension for
+unipolar Si, SiC and GaN devices.
+conductivity results beneficial for high power applications
+with demanding thermal requirements [11].
+From the parameters shown in Table 1, it can be concluded
+that due to its better thermal conductivity, SiC is the preferred
+material for high temperature power applications. In contrast,
+due to its electron saturation velocity, electron mobility, rel-
+ative permittivity and maximum electric field, GaN is the
+most promising material to achieve the lowest on-resistance
+and switching times. In consequence, it is the most suitable
+material for applications requiring high efficiency and power
+density.
+Figure 1 shows a comparison of the achievable theoretical
+drift region on-resistance of a N-type MOSFET designed
+for different breakdown voltages and different semiconductor
+materials (Figure 1). As can be seen, the minimum drift region
+resistance that can be obtained with GaN is about 5.7 times
+lower than SiC and about 2781 times lower than Si. Thus,
+GaN material can considerably reduce the conduction losses
+of the power switching devices.
+Despite their superior characteristics, it is important to
+consider that the development of GaN and SiC devices are far
+from reaching their theoretical limits. As a result, the conduc-
+tion and switching characteristics of commercially available
+WBG devices are not yet exploiting their full potential.
+The conduction and switching characteristics of power
+devices are dependent on the used device structure and the
+fabrication quality. In particular, the development of SiC
+VOLUME 11, 2023 48629
+
+--- PAGE 3 ---
+A. Udabe et al.: Gallium Nitride Power Devices: A State of the Art Review
+power MOSFETs and SiC power Schottky diodes have seen
+significant improvements in recent years and in consequence,
+Medium V oltage SiC MOSFETs and Schottky diodes can be
+made with superior conduction and switching characteristics
+than their Si IGBT/MOSFET/Diode counterparts. In addi-
+tion, the semiconductor industry has focused on achieving
+SiC MOSFETs controllable with the standards +15 V / −5 V
+gate voltage levels imposed by IGBT devices. This has made
+possible the rapid adoption of SiC MOSFET in real Medium
+V oltage applications.
+In contrast, the development of power GaN components
+may be considered to be at a less mature stage. Commer-
+cially available GaN transistors with low on-resistances and
+fast switching transitions have demonstrated their potential
+compared to their Si or SiC transistor counterparts. However,
+the lack of a standard GaN transistor structure (e.g., cascode,
+direct drive, p-GaN gate, GIT, etc. as shown in section VI)
+suggests that it is still an emerging technology for power
+applications [13], [14], [15]. In addition, different gate struc-
+tures with different gate voltage/current requirements can
+be found in the current commercially available GaN power
+devices which makes the adoption of GaN components in the
+industry more difficult. Therefore, GaN is a promising mate-
+rial for power electronics applications, but as an emerging
+technology, it still has a long way to go before it can fully
+exploit its potential.
+Current GaN devices are basically lateral HEMT transis-
+tors with exceptional conduction and switching capabilities.
+However, their lateral structure limits their maximum block-
+ing voltage in the range of 15 V to 650 V [14], [16]. Generally,
+the performance of GaN transistors surpass the performance
+of Si transistors in this voltage range so GaN has already
+demonstrated its capability to displace its low voltage Si
+counterparts [17], [18], [19]. In addition, it should be noted
+that SiC devices with breakdown voltages below 650 V are
+not commercially available [16].
+Figure 2 shows that the low breakdown voltage of GaN
+devices limits their use to medium and low power appli-
+cations. However, due to their good switching performance
+GaN devices can operate at higher switching frequencies
+than their Si counterparts. Thus, GaN devices make possible
+the increase of power density keeping high efficiency levels.
+As a consequence, it is common to use GaN transistors in
+mobile phone and laptop chargers or power supplies for data
+servers [20], [21]. It should be noted that SiC and GaN
+devices are still in a development stage so in the near future,
+the extension of their operation limits is expected.
+III. BASICS OF GROUP III NITRIDES
+The structures and basics of GaN transistors differ from the
+structure of Si and SiC devices since the high conductivity
+of GaN devices does not depend on highly doped material
+regions, but rather on a high electron mobility channel formed
+as a consequence of the intrinsic polarization of the GaN
+structure [5]. In order to understand these differences and
+FIGURE 2. Semiconductor material used in applications in relation to
+their required power and switching frequency. [20], [21].
+their implications on actual power devices it is essential to
+understand the crystal structure that forms GaN.
+A. CRYSTAL STRUCTURE OF GROUP III NITRIDES
+Group III Nitrides are a class of materials composed of group
+III elements (such as Gallium, Aluminum, Indium, Boron,
+etc.) combined with Nitrogen. This combination results in
+materials such as Gallium Nitride (GaN), Aluminum Nitride
+(AlN) and Indium Nitride (InN). These materials can crys-
+tallize in three different structures; wurtzite, zinc-blende, and
+rock-salt [11]. The wurtzite structure is the most thermally
+stable and therefore the easiest to synthesize. Therefore, it is
+the most commonly used crystalline structure to synthesize
+GaN power devices.
+In wurtzite crystalline structures, the atoms tend to arrange
+themselves in a packed manner forming different patterns.
+These patterns in three-dimensional space are known as crys-
+tal lattices. Thus, this repetitiveness within the crystal lattice
+allows to know the distribution of the atoms inside the crystal
+and from this distribution, it is possible to study the physical
+properties of the material.
+The wurtzite structure is commonly depicted as the hexag-
+onal structure shown in Figure 3(a). However, this is not
+the simplest repeating portion of the structure. The simplest
+repeating portion of the crystal lattice is known as unit cell
+and can be seen in the section highlighted in red in Figure3(a)
+and in Figure 3(b).
+B. POLARIZATION OF GROUP III NITRIDE MATERIALS
+In the GaN wurtzite structure, each Nitrogen atom shares
+electrons with the neighboring Gallium atoms by means
+of covalent bonds. But, due to the higher electronegativity
+of Nitrogen (the tendency of a given atom to attract elec-
+trons), electrons tend to stay closer to the Nitrogen atom.
+In consequence, a charge difference appears between the
+atoms (Nitrogen is negatively charged) causing the bond to
+be partially ionic. This provides a certain polarization to
+48630 VOLUME 11, 2023
+
+--- PAGE 4 ---
+A. Udabe et al.: Gallium Nitride Power Devices: A State of the Art Review
+FIGURE 3. (a) Crystal structure of wurtzite. (b) Unit cell of the wurtzite structure.
+FIGURE 4. Representation of Bravais-Miller index.
+the bond [22], [23]. This polarization alongside the lack
+of symmetry in the wurtzite structure leads to a non-zero
+net polarization of the material. This material polarization
+is crucial to understand the formation of the high electron
+density channel (2DEG) of GaN devices.
+1) SYMMETRIES IN THE WURTZITE CRYSTAL STRUCTURE
+In crystallography, axes are used to identify planes and direc-
+tions within a crystal structure. Where, a plane is a flat, two-
+dimensional surface, and a direction is a line that extends
+indefinitely in a specific direction. In this regard, for the
+wurtzite structure, the Bravais-Miller index notation system is
+commonly used. As shown in Figure4, using the indicesc, a1,
+a2 and a3 the planes and directions in the wurtzite structure
+can be represented [24].
+An important feature of crystal structures is the inversion
+symmetry, which is the property of having an inversion cen-
+ter. A crystalline structure exhibits inversion symmetry if
+its unit cell is symmetrical with respect to its center point.
+So, considering a unit cell, each atom inside it has another
+identical atom equidistant from the center, but on the opposite
+side [25]. The lack of inversion symmetry is a sine qua
+non condition for piezoelectric materials, that is, for materi-
+als that exhibit electric polarization under mechanical stress
+[26], [27]. In the case of the GaN wurtzite structure, each
+unitary cell has inversion symmetry in thea1, a2 and a3 direc-
+tions but does not have inversion symmetry on the c direction
+(Figure 3(a)). This lack of inversion symmetry makes GaN
+wurtzite a piezoelectric material.
+2) PIEZOELECTRIC POLARIZATION
+The piezoelectric polarization appears as a consequence of
+the mechanical stress applied to the material. For example,
+at the junction of two different materials a mechanical stress
+appears. Since the distance between atoms is different in each
+material, in the junction, the atom distances must be adapted
+causing mechanical stress [28]. This mechanical stress mod-
+ifies the angle between the bonds, causing a polarization
+change at the material level. This can be seen by considering a
+single tetrahedron as the one highlighted in Figure 3(b). In an
+ideal tetrahedron, the net polarization is zero because the elec-
+tric charge is distributed symmetrically along the tetrahedron.
+However, if a mechanical stress is applied to the crystal, it can
+change the bond angles between the atoms (Figure 6 and 7).
+This alters the distribution of the electric charge along the
+structure and leads to a non-zero net polarization. In the
+wurtzite structure, due to the lack of inversion center in the c-
+axis, this non-zero net piezoelectric polarization is reflected
+at the material level.
+3) SPONTANEOUS POLARIZATION
+Due to asymmetries in the wurtzite structure, some polar-
+ization appears at the material level in the c-direction axis
+without the application of any mechanical stress. This polar-
+ization is known as spontaneous polarization [29]. For sim-
+plicity, it could be said that the tetrahedrons are not perfectly
+symmetrical so in consequence, their bond polarizations are
+not totally compensated (discussed in section III-B2). Due
+to the lack of inversion center this net polarization is also
+reflected at the material level on the axis parallel to the
+c-direction.
+VOLUME 11, 2023 48631
+
+--- PAGE 5 ---
+A. Udabe et al.: Gallium Nitride Power Devices: A State of the Art Review
+FIGURE 5. Piezoelectric polarization for Ga and N polarities.
+4) DIRECTION OF POLARIZATIONS
+Spontaneous and piezoelectric polarizations appear always in
+the c-axis. However, the direction of the polarization depends
+on the material orientation and the bond angle variation
+(reduction or increment) within the tetrahedron.
+Since the spontaneous polarization is due to the lack of
+an inversion center in the c axis, the GaN wurtzite structure
+can vary the polarization direction changing the orientation
+of the wurtzite structure. In other words, since the material
+is not symmetrical in the c axis, the bottom and top surface
+polarizations are different. In this way, two polarities can
+be defined: Ga-polarity and N-polarity. Some other sources
+refer to these polarities as Ga-face and N-face or Ga-polar
+and N-polar. The Ga-polarity and N-polarity are shown in
+Figure 5 [30], [31]. In GaN power devices, the Ga-polarity
+wurtzite is commonly used [31].
+For the piezoelectric polarization, the strain is the material
+deformation measurement as a result of an applied stress.
+Depending on the type of stress applied to the material, strain
+can be tensile or compressive. That is to say, the tetrahe-
+dron can be strained in two ways depending on how varies
+its bond angles; increasing or decreasing (Figure 6). In the
+Figure 6(a) the crystal is compressed while in the Figure 6(b)
+is tensile. Logically, depending on the angle variation the
+resultant polarization direction is different. Figure 6 shows
+both possible polarization directions for Ga-polarity Gallium
+Nitride [32].
+For piezoelectric polarization it is also important to know
+whether the material is Ga-polar or N-polar. In Figure 5(a),
+it can be seen how a Ga-polar structure is formed by tetra-
+hedrons like those shown in Figure 7, with a Gallium atom
+surrounded by four Nitrogen atoms (with three bonds at the
+bottom). Similarly, N-polar structures (Figure 6(b)) can be
+represented as a Nitrogen atom surrounded by 4 Gallium
+atoms. Therefore, the polarization directions for the N-polar
+tetrahedron are the opposite to those of the Ga-polar tetra-
+hedron since the polarization of each bond is also the oppo-
+site [33] (Figure 7).
+In summary, there are two polarization types: the sponta-
+neous polarization and the piezoelectric polarization. These
+polarizations arise due to the lack of an inversion center
+of the wurtzite, resulting in an uncompensated polariza-
+tion across the c-axis in the material. Therefore, a cer-
+tain polarization appears in each unit cell. Thus, the unit
+cell within the material can be represented as a dipole,
+where there is a positive charge between the two ends
+(Figure 8).
+IV. LATERAL GaN DEVICES
+GaN material has promising electrical characteristics for syn-
+thesizing power electronic devices. However, in order to take
+advantage of these characteristics, it is important to use a
+suitable semiconductor structure.
+Power semiconductor devices can be synthesized with
+either a vertical or a lateral structure. Traditionally, due to the
+higher surface area utilization, all Si and SiC power devices
+have been vertical devices [33]. However, to synthesize ver-
+tical devices, native wafers of the same material are required.
+While this is currently possible for Si and SiC devices, it is
+not yet feasible to produce native GaN wafers at a compet-
+itive cost and with sufficient quality [33]. There are some
+companies such as Oddysey Semiconductor and NexGen
+Power Systems that claim to be able to manufacture vertical
+normally OFF GaN transistors. However, these devices are
+not yet commercially available [34], [35]. Currently, due to
+the high cost of the GaN wafer, one of the biggest challenges
+for vertical GaN devices is its economic viability. As a result,
+there are currently no commercially available vertical GaN
+devices. Therefore, this paper focuses exclusively on lateral
+GaN devices.
+48632 VOLUME 11, 2023
+
+--- PAGE 6 ---
+A. Udabe et al.: Gallium Nitride Power Devices: A State of the Art Review
+FIGURE 6. (a) Compressed tetrahedron of Ga-polarity (b) Tensile tetrahedron of Ga-polarity.
+FIGURE 7. (a) Compressed tetrahedron of N-polarity (b) Tensile tetrahedron of N-polarity.
+FIGURE 8. (a) Unit cell of the wurtzite structure. (b) Dipole representing
+the unit cell polarization.
+A. STRUCTURE OF LATERAL GaN DEVICES
+GaN devices are commonly grown on the top of a substrate
+material by means of the epitaxy. Sapphire, Silicon, and
+Silicon Carbide are common substrates for GaN devices due
+to their similarity to the wurtzite structure. However, Silicon
+is the preferred substrate for power GaN devices due to its
+reduced cost [36], [37]. The total production cost of GaN
+devices can be reduced if GaN layers are grown on a Silicon
+wafer avoiding the use of native GaN wafers. In addition,
+GaN devices have a higher breakdown voltage than their
+Silicon counterparts, which allows them to be made smaller.
+This means that less material is required for their fabrication,
+resulting in a lower cost compared to Silicon devices [5].
+Despite their similar crystal structures, the distance
+between atoms in GaN wurtzite is not identical to that in
+Silicon. If a GaN layer is directly grown on top of the
+Silicon wafer, the GaN structure must conform to the Sil-
+icon structure. This leads to structural imperfections and a
+degradation of the GaN layer quality. In order to mitigate
+these detrimental effects, a buffer layer is employed between
+the Silicon substrate and the active GaN layer (Figure 9).
+This buffer layer is typically composed of an alternating
+sequence of GaN and AlGaN thin films. This buffer serves as
+an intermediary between the Silicon substrate and the active
+GaN layer providing a smooth transition between both layers
+and guaranteeing a good quality of the active GaN layer.
+Thus, the layers prior to the active GaN layer play a cru-
+cial role in reducing dislocation density, improving the qual-
+ity of crystalline structures, and enhancing the conductivity
+and switching characteristics of devices [38]. Consequently,
+buffer design has been extensively researched. For example,
+in the paper [39] a SiN nano-mask layer is placed on top
+of the sapphire substrate and before the buffer to reduce the
+dislocation density.
+On top of the buffer the active GaN layer is grown. Finally,
+an Aluminum-GaN alloy (AlGaN) layer is grown on top of
+the active GaN layer (Figure 9). Both the GaN and AlGaN
+layers, have the wurtzite structure and therefore both lay-
+ers present the spontaneous and piezoelectric polarizations
+[23], [40].
+In order to explain and understand the behavior of the
+GaN device, the substrate and buffer layers can be omit-
+ted since they are only used for manufacturing purposes
+and ideally, they do not influence the operation of the GaN
+device. As previously described, these layers are typically
+VOLUME 11, 2023 48633
+
+--- PAGE 7 ---
+A. Udabe et al.: Gallium Nitride Power Devices: A State of the Art Review
+FIGURE 9. GaN HEMT simplified structure.
+FIGURE 10. GaN/AlGaN interface polarizations and 2DEG.
+used to make possible the growth of a high-quality GaN layer
+(Figure 10).
+In the AlGaN/GaN structure, the GaN layer only presents
+the spontaneous polarization since the buffer layer is designed
+to minimize the strain in the buffer/GaN junction. Therefore,
+there is no piezoelectric polarization in the GaN layer [23],
+[41]. On the top of the GaN layer, the AlGaN layer is
+grown. The spontaneous polarization of the AlGaN layer
+is higher than that of GaN. In addition, the AlGaN layer
+has to accommodate to the GaN structure where the atoms
+are closer to each other. Thus, the piezoelectric polarization
+appears in the AlGaN layer. All in all, the AlGaN layer has a
+higher polarization than the GaN layer [23], [31]. Although
+opposite polarization directions could be obtained, current
+GaN devices are synthetized with the polarization directions
+shown in Figure 10.
+As explained in section III each unit cell of the wurtzite
+structure can be represented as dipoles, Figure 10. Along
+the material, the negative pole of a dipole is next to the
+positive pole of the previous dipole and in consequence, the
+charges are compensated (Figure 10). Thus, inside the GaN
+and AlGaN structures, the net charge of each dipole pair is
+zero. However, this does not happen at the ends of the GaN
+and AlGaN structures resulting in a non zero net charge in
+both material surfaces (Figure 11(a)).
+When the AlGaN layer is grown on top of the GaN layer,
+the net charge in the junction of both structures is the sum
+of the positive charge of the AlGaN layer and the negative
+charge of the GaN layer. Due to the higher polarization of
+the AlGaN layer (i.e., the net charge is higher in AlGaN), the
+junction results in a positive net charge. It should be noted
+that the positive net charge in the junction is a fixed charge
+(Figure 11(b)).
+B. GENERATION OF THE TWO-DIMENSIONAL
+ELECTRON GAS (2DEG)
+The positive net charge at the AlGaN/GaN junction attracts
+free electrons from the material to reach charge neutrality in
+the junction. The accumulation of a large number of free elec-
+trons in the junction forms a high mobility and high density
+electron channel. This channel is known as Two-Dimensional
+Electron Gas (2DEG) (Figure 10) and is the key component to
+synthesize power devices with low on-resistances and switch-
+ing times.
+Due to the large amount of energy needed by electrons to
+escape from the 2DEG channel, electrons are considered to
+be confined into two dimensions. Thus, electrons can move
+only in the parallel plane to the junction surface, Figure 10.
+In general, the mobility of the electrons within a mate-
+rial is limited by the interaction the electrons have with the
+surrounding atoms [22]. Thus, confining the electrons in the
+2DEG channel reduces the interaction the electrons may have
+with surrounding atoms. In addition, in the 2DEG channel,
+a high electron density is achieved without the need to dope
+the semiconductor. Since impurities added by dopants inter-
+act mostly with electrons, the lack of dopants in the 2DEG
+channel further improves the electron mobility [22]. Thus,
+while the Gallium Nitride presents a electron mobility around
+1000 cm2/Vs, the electron mobility in the 2DEG channel
+increases to around 1500 cm2/Vs - 2000 cm2/Vs and has an
+electron density around 10 13 cm−2 [40].
+C. THE GaN HIGH ELECTRON MOBILITY TRANSISTOR
+(GaN HEMT)
+By adding three terminals to the structure shown in Figure10,
+the basic structure of the HEMT (High Electron Mobility
+Transistor) lateral GaN transistor is obtained (Figure 12) [5].
+These three terminals are known as gate, drain and source.
+The source and the drain terminals are placed in contact with
+the 2DEG channel at each end of the lateral transistor struc-
+ture. Between the source and drain terminals the gate terminal
+is connected to the body of the device. The gate terminal
+makes possible the conductivity control of the transistor by
+means of the applied gate-emitter voltage. It must be noted
+that the HEMT device shown in Figure 12 is a normally
+ON device and a negative gate-emitter voltage is required to
+cut-off the 2DEG channel and turn off the transistor.
+In general, the material utilization by lateral structures
+is lower than by vertical structures. This increases the
+on-resistance and therefore the conduction losses of the
+device. However, due to the high electron mobility and high
+electron density in the 2DEG channel, it is possible to fab-
+ricate lateral GaN devices with competitive conduction and
+switching characteristics. Nonetheless, to increase the maxi-
+mum voltage blocking capabilities of these devices, the length
+of the transistor structure must be increased and in conse-
+quence, the on-resistance increases. Therefore, exceeding a
+certain body length, the transistor’s on-resistance is no longer
+competitive. Thus, the usual maximum breakdown voltage
+of this type of GaN devices is currently limited to 650 V
+(although there are devices up to 1200 V), which limits the
+use of this type of transistors to low and medium power
+applications [42].
+48634 VOLUME 11, 2023
+
+--- PAGE 8 ---
+A. Udabe et al.: Gallium Nitride Power Devices: A State of the Art Review
+FIGURE 11. Dipole representation ((a) of AlGaN and GaN materials (b) of AlGaN/GaN junction.
+FIGURE 12. GaN high electron mobility transistor (HEMT).
+V. PROBLEMS RELATED TO CURRENT GaN HEMTs
+Current GaN HEMTs have promising conduction and
+switching characteristics that can benefit the efficiency
+and miniaturization of power converters. However, due to
+their incipient development state, current GaN transistors
+present some problems that penalizes their performance.
+The two most important problems are the dynamic
+on-resistance and the output capacitance losses (C oss
+losses). To understand both phenomena it is essential
+to understand the trap concept due to crystal structure
+imperfections.
+A. BASICS OF SEMICONDUCTOR IMPERFECTIONS
+AND TRAPS
+In the manufacture of a semiconductor, the resulting crys-
+tal structure is usually not perfect. These imperfections or
+defects can manifest in various forms, such as the presence
+of foreign atoms or cracks in the crystal structure.
+Defects and imperfections in the crystal structure can inter-
+act with holes and electrons capturing and emitting them.
+These defects and imperfections are known as traps. Those
+traps act as energy levels within the forbidden energy gap
+of the semiconductor and they are called trap states. Traps
+can be differentiated into acceptors and donors, depending
+on whether they ‘‘accept’’ or ‘‘donate’’ an electron respec-
+tively [43], [44].
+VOLUME 11, 2023 48635
+
+--- PAGE 9 ---
+A. Udabe et al.: Gallium Nitride Power Devices: A State of the Art Review
+FIGURE 13. Band diagram of a semiconductor with deep-level and
+shallow-level traps.
+Trap states can be shallow, meaning they are close to the
+valence or conduction band, or they can be deep, meaning
+they are in the middle of the forbidden bandgap, far from
+both, the valence and conduction bands. The energy levels of
+a shallow trap usually are created by intentionally introduc-
+ing impurities (dopants) into the semiconductor material in
+order to manufacture electronic devices such as MOSFETs
+or diodes. In contrast, deep traps are usually generated by
+unintentional defects in the crystal structure, rather than by
+intentional doping. Deep traps can have a negative impact
+on the performance of a semiconductor, because they can
+trap electrons or holes, preventing them from flowing freely
+through the material [45], [46].
+The energy required to populate a trap state depends on
+its position within the energy gap. Shallow trap states require
+less energy to populate, while deep trap states require more
+energy. Another important characteristic of traps is the time
+constant, which is a measure of the average time that takes
+for an electron to be captured by a trap and then released. The
+time constant can be affected by the energy level at which the
+trap is located, as well as the number of traps present in the
+material. For example, shallow traps with a large number of
+traps will have a shorter time constant, while deep traps with
+a smaller number of traps will have a longer time constant.
+That is, by giving a certain energy to the electrons, the traps
+require a certain time to trap them. Likewise, when energy is
+no longer applied, a certain time is also required to release
+them [47].
+B. DYNAMIC ON-RESISTANCE
+Some traps in the semiconductor can trap electrons and
+become negatively charged (ionized) [43], [44]. In GaN
+HEMTs, the negatively charged traps (Figure 14) repel some
+electrons from the 2DEG, reducing the electron density of the
+2DEG channel and increasing the on-resistance. The increase
+of the on-resistance due to this effect is known as dynamic
+on-resistance or ‘‘current collapse’’. In GaN HEMTs, this
+phenomena leads to a higher than nominal on-resistance at
+the beginning of the conduction state [43], [44], [48].
+As mentioned, electrons need a certain amount of energy
+to be trapped. There are two main mechanisms that generate
+the required energy to get electrons trapped [43], [44], [49].
+FIGURE 14. Trapped electron positions in a HEMT transistor.
+• The drain to source voltage during the blocking
+state: Increasing the blocking voltage increases the elec-
+tric field between drain and gate. This causes accep-
+tors to be ionized by electron capture in the buffer or
+GaN layers (Figure 14). Increasing the blocking volt-
+age provides higher energy to electrons and therefore
+they can ionize more acceptors, consequently increasing
+the on-resistance when the transistor is switched on.
+Meanwhile, increasing the blocking state time makes it
+possible to ionize acceptors with higher time constants,
+increasing the total amount of ionized acceptors. There-
+fore, the number of ionized acceptors increases with
+increasing the blocking voltage and voltage blocking
+time.
+• The overlap between current and voltage in hard-
+switching transients: During hard switching transients,
+a large electric field is applied to a high amount of elec-
+trons in the 2DEG channel. This provides high energy
+to electrons that are known as hot electrons. Thus, dur-
+ing switching transients, the number of ionized accep-
+tors increases with the applied drain-to-source voltage
+(which increases the energy of the electrons), the chan-
+nel current (increases the number of electrons) and the
+gate voltage and resistance (affects to the overlap time of
+the current and voltage). Ionized traps with this mecha-
+nism are generally located in the GaN layer between the
+drain and the gate terminals and in the passivation layer
+next to the gate terminal [44], [50] (Figure 14).
+Thus, during the operation of the GaN device, negatively
+charged traps are generated that repel the electrons from the
+2DEG channel and increases the on-resistance. However, the
+traps tend to emit the trapped electrons once the high electric
+field has gone and thus, the 2DEG channel recovers it high
+conductivity level. Therefore, the dynamic on-resistance is
+a reversible phenomenon. Figure 15 shows the evolution of
+the dynamic on-resistance as a function of the drain-source
+voltage and the time [47].
+In general, ionized traps by hard switching transients have
+time constants in the range of 5-50 µs, whereas traps ionized
+by the blocking voltage have larger time constants in the
+range of 1 second to 10 seconds. Therefore, in hard switching
+applications where conduction time intervals are longer than
+5-50 µs, most traps have sufficient time to emit the previously
+48636 VOLUME 11, 2023
+
+--- PAGE 10 ---
+A. Udabe et al.: Gallium Nitride Power Devices: A State of the Art Review
+FIGURE 15. Detrapping/trapping of electrons and its effect on the
+on-resistance.
+trapped electrons. Thus, a reduction of the on-resistance can
+be observed during the conduction state (Figure 15) [44].
+However, in the case of ionized traps during large blocking
+time intervals, time constants are much larger than conduction
+times. Thus, during the conduction time interval a reduction
+of the on-resistance cannot be seen. Thus, until the steady
+state is reached, the electrons trapped during the long lasting
+blocking states are more than those emitted when the transis-
+tors are in the conduction state. This causes the increase of
+the on-resistance until the steady state is reached.
+Temperature is another factor that affects the dynamic on-
+resistance. On the one hand, a higher temperature increases
+the atom vibrations and then, their interaction with the chan-
+nel electrons. In consequence, the kinetic energy (electron
+mobility) of the 2DEG channel electrons is reduced [51].
+Thus, higher temperatures can reduce the dynamic
+on-resistance phenomena under hard switching conditions,
+since reducing the kinetic energy of the channel electrons,
+fewer electrons have enough energy to reach the traps energy
+levels. At this point, the resultant on-resistance is a trade-off
+between the reduction of trapped electrons during the switch-
+ing transient and of course, the increase of the on-resistance
+during the conduction state due to the reduction of electron
+mobility. On the other hand, if the energy required by an
+electron to occupy a trap energy level is less than the energy
+the trap needs to emit the electron, a higher temperature can
+increase the number of ionized traps and in consequence the
+on-resistance [51].
+All in all, according to the literature, the parameters that
+affect the dynamic on-resistance can be summarized as fol-
+lows [43], [44]:
+• Blocking voltage
+• Switching frequency.
+• Duty cycle.
+• Gate resistance
+• Gate voltage
+• Junction temperature
+• Switching current
+• Switching mode (soft or hard switching).
+Generally, manufacturers consider the dynamic on-
+resistance problem solved [52], [53], [54] or even they
+FIGURE 16. Output capacitance charge (Q oss) during charging and
+discharging.
+simplify the problem pointing to the high blocking voltage
+as the only parameter affecting the dynamic on-resistance
+[52], [55]. However, as several studies have proven, this is not
+the case [43], [44]. The literature emphasizes the importance
+of providing information about the dynamic on-resistance
+on datasheets. However, so far, few datasheets provide this
+information.
+C. OUTPUT CAPACITANCE (C oss) LOSSES
+Ideally, the energy stored in the output capacitance of the GaN
+transistor during the switch off process should be equal to the
+energy released during the switch on process. However, the
+output capacitances of current GaN transistors present some
+energy losses during these transients.
+The origin of Coss losses in HEMT transistors is related
+to two different phenomena: traps or resistive losses. Specif-
+ically, traps located in the buffer layer and the resistance
+of the Silicon substrate are the main contributors to these
+losses [56].
+As previously explained, traps activated by the high elec-
+tric fields during the blocking state have large time constants.
+These traps are generally located in the buffer layer. This
+means that when the transistor is turned on, the electrons may
+not have enough time to be released from the traps, produc-
+ing losses in the device [56]. Thus, as shown by Figure 16
+the total charges injected to the output capacitance during
+the turn off process are more than that extracted during the
+turn on process from this output capacitance. This charge
+difference leads to the power losses related to the output
+capacitance. At higher temperatures, the trapped electrons
+have more energy and are able to be released from the traps
+more quickly. As shown in [56] at 100 ◦C the Coss losses due
+to the traps are drastically reduced compared to the losses at
+25 ◦C.
+On the other hand, due to the resistivity of the buffer layers
+and the Silicon substrate (usually connected to the source)
+VOLUME 11, 2023 48637
+
+--- PAGE 11 ---
+A. Udabe et al.: Gallium Nitride Power Devices: A State of the Art Review
+FIGURE 17. Transistor equivalent circuit considering capacitance RC
+behavior.
+the behavior of the output capacitance can be modeled by
+a series resistor-capacitor (RC) circuit instead of a single
+capacitor (Figure 17). Thus, the displacement current across
+the capacitor due to applied dv/dt-s causes power losses in the
+resistance. This creates losses during charging and discharg-
+ing processes of the output capacitance. According to [56]
+these losses occur mainly in the substrate and according
+to [57], the losses related to the buffer have been considerably
+reduced by means of buffer layer modifications.
+These losses, known as Coss losses, contribute to the effi-
+ciency reduction of the transistor and they should be taken
+into account when designing converters that use GaN transis-
+tors [57], [58], [59].
+According to [60], due to the output capacitance losses,
+the efficiency of the soft switching converter was 5% lower
+than expected. This highlights the importance of taking these
+losses into account when designing these types of converters,
+as they can have a significant impact on the overall efficiency
+of the converter.
+Generally, the datasheet does not provide information
+about this phenomenon. Therefore, an experimental power
+loss estimation should be performed to evaluate the power
+losses of the device.
+VI. NORMALLY-OFF TRANSISTORS
+As described in section IV, the AlGaN/GaN junction results
+in a highly conductive 2DEG channel. Due to its structure,
+this results in a normally ON device. This type of device is
+known also as depletion mode (d-mode) transistors. However,
+they are not preferred by the industry due to their startup
+problems and short circuit risk in case of the driver failure [7],
+[10].
+In this context, research efforts have been focused on man-
+ufacturing normally OFF GaN devices. Thus, two different
+groups of normally OFF transistors have been proposed:
+enhancement transistors (e-mode) and hybrid transistors.
+Enhancement transistors or e-mode transistors are nor-
+mally OFF transistors. These transistors require a positive
+gate-source voltage, higher than a given gate threshold volt-
+age, to switch on the device. Basically, normally OFF GaN
+transistors are based on the 2DEG principle however, the gate
+terminal structure is modified to cut off the 2DEG channel if a
+gate voltage lower than the gate threshold voltage is applied.
+Hybrid transistors contain a HEMT GaN transistor com-
+bined with a Silicon normally OFF transistor in their struc-
+ture (cascode and direct-drive GaN transistors). The Silicon
+transistor provides the normally OFF characteristic to cas-
+code GaN devices and protection capabilities to the direct-
+drive transistor. However, the structural complexity of these
+devices is higher than that of pure GaN devices [1].
+A. ENHANCEMENT MODE GaN TRANSISTORS
+From an industry point of view, the desirable e-mode GaN
+transistor should be similar to a MOSFET in terms of
+the gate terminal structure and gate voltage levels. In this
+context, MISHEMT (Metal–Insulator–Semiconductor High
+Electron Mobility Transistors) and MOSHEMT (Metal–
+Oxide–Semiconductor High Electron Mobility Transistors)
+transistor structures have been proposed [40], [41], [61], [62].
+However, it is currently not possible to manufacture these
+device structures with enough reliability.
+Apart from MISHEMTs and MOSHEMTs, other normally
+OFF GaN transistor structures can be found in the literature,
+however, this section focuses on the structures that can be
+currently successfully manufactured for power applications.
+1) RECESSED GATE TRANSISTOR
+The gate terminal of this transistor is embedded or
+‘‘recessed’’ inside the AlGaN layer reducing the layer thick-
+ness. The polarization of the AlGaN layer under the gate
+terminal depends on the depth to which the gate terminal has
+been inserted into. The deeper the gate terminal is embedded,
+the less polarization the AlGaN layer has [5], [12]. In con-
+sequence, by reducing the polarization of the AlGaN layer
+under the gate terminal, the electron density of the 2DEG
+channel under the gate terminal is reduced.
+Depending on the semiconductor doping level, the junction
+between the gate terminal metal and the semiconductor can
+provide two types of contacts. If the semiconductor doping
+level is very high, an ohmic contact is achieved. This contact
+behaves as a resistor. In contrast, if the semiconductor doping
+level is low, a Schottky contact is achieved. In this case, if a
+Schottky contact is formed, a certain polarization appears at
+the metal-semiconductor junction [63].
+In a recessed gate transistor, the gate contact is designed
+to form a Schottky junction, so in the Schottky junction,
+a potential barrier appears. The polarization direction of the
+Schottky junction is in opposition to the polarization of the
+AlGaN layer thus, reducing the electron density of the 2DEG
+channel under the gate terminal. In simplified terms, it could
+be said that this is equivalent to applying a negative voltage
+to the gate terminal. As mentioned before, by decreasing the
+thickness of the AlGaN layer, the fixed positive polarization
+at the AlGaN/GaN junction is reduced. Thus, for a certain
+thickness of the AlGaN layer the Schottky junction potential
+barrier is sufficient to repel all the electrons from the 2DEG
+48638 VOLUME 11, 2023
+
+--- PAGE 12 ---
+A. Udabe et al.: Gallium Nitride Power Devices: A State of the Art Review
+FIGURE 18. D-mode transistor (a) turned on (V gs = 0) (b) turned off (V gs < Vth).
+FIGURE 19. Recessed gate HEMT transistor structure.
+under the gate terminal. Thus, in absence of a positive gate
+voltage, the 2DEG channel is cut-off and this leads to a
+normally OFF transistor [5], [12].
+This transistor is in essence a field effect transistor. There-
+fore, it can be used in the way a Silicon MOSFET is used.
+However, it has two major problems. On the one hand, this
+gate structure leads to a normally OFF GaN transistor, but its
+gate threshold voltage (V th) is very low. Although it is possi-
+ble to set a higher gate threshold voltage introducing deeper
+the gate into the AlGaN layer, the conduction on-resistance
+increases since the electron density under the gate terminal
+is drastically reduced. Thus, a trade-off results mandatory
+between the gate threshold voltage and the on-resistance.
+On the other hand, the resultant gate leakage current in this
+structure is high since the isolation capability of the thinner
+AlGaN layer is reduced [1], [40], [64]. There are different
+proposals in the literature to reduce this gate leakage current.
+For example, isolating the gate terminal and the AlGaN layer
+with an insulator. However, there is not any commercially
+available GaN transistor of this type due to the premature
+degradation of the insulator [64].
+2) FLUORINE IMPLANTED TRANSISTOR
+Fluorine atoms have high electronegativity, as a result, these
+atoms have a high tendency to attract electrons and in con-
+sequence, they tend to behave as negatively charged ions.
+FIGURE 20. Fluorine implanted HEMT transistor structure.
+This Fluorine atoms can be implemented under the gate
+terminal (in the AlGaN layer) to attract electrons close to
+the gate terminal. Thus, these negative charges repel electrons
+from the 2DEG channel and drive the 2DEG channel to the
+cut-off state, Figure 20 [64].
+Since the AlGaN layer thickness is not reduced as for the
+Schottky contact, the AlGaN layer behaves as an insulator
+due to its wide forbidden bandgap. In consequence, the gate
+leakage current with the Fluorine implantation is notoriously
+lower than that of the Schottky contact. However, the resultant
+low threshold voltage is still a drawback for these devices.
+In addition, during the fabrication process of this type of tran-
+sistors, a certain amount of Fluorine ions can penetrate into
+the 2DEG channel, generating impurities and consequently
+reducing the electron mobility in the 2DEG channel [12]. All
+in all, there are currently no commercially available discrete
+devices of this type.
+3) GATE INJECTION TRANSISTOR (GIT)
+The structure of the Gate Injection Transistor (GIT) is shown
+in Figure 21. In this structure, a doped p-type GaN layer,
+p-GaN, is inserted under the gate terminal [12], [65]. The
+polarization discontinuity between the p-GaN and AlGaN
+layers generates a negative net fixed surface charge at their
+junction which repels electrons from the 2DEG channel. This
+VOLUME 11, 2023 48639
+
+--- PAGE 13 ---
+A. Udabe et al.: Gallium Nitride Power Devices: A State of the Art Review
+FIGURE 21. Gate injection transistor (GIT) structure.
+drives the device into the blocking state and thus, a normally
+OFF GaN device is obtained [12]. The excess of holes in
+the p-GaN layer attracts also free electrons that depletes
+the 2DEG chann

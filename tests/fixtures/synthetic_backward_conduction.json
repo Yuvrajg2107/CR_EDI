@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "fixture-backward-01",
+  "target": {
+    "entity_id": "fixture.component",
+    "parameter_id": "fixture.heat_flow",
+    "operator": ">=",
+    "value": 150.0,
+    "unit": "W"
+  },
+  "adjustable_parameters": ["fixture.conductivity"],
+  "fixed_values": {
+    "fixture.area": { "value": 0.01, "unit": "m^2" },
+    "fixture.temperature_difference": { "value": 20.0, "unit": "K" },
+    "fixture.thickness": { "value": 0.02, "unit": "m" }
+  },
+  "bounds": {
+    "fixture.conductivity": { "min": 1.0, "max": 20.0, "unit": "W/(m*K)" }
+  },
+  "context": {
+    "steady_state": true,
+    "one_dimensional": true,
+    "constant_conductivity": true,
+    "negligible_contact_resistance": true
+  },
+  "max_hops": 6,
+  "max_paths": 10
+}
+

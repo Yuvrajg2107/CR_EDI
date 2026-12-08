@@ -1,0 +1,874 @@
+--- PAGE 1 ---
+arXiv:2505.10142v1  [cs.CE]  15 May 2025
+Knowledge-Based Aerospace Engineering -
+A Systematic Literature Review
+Tim Wittenborg∗ and Ildar Baimuratov†
+L3S Research Center, Hannover, Lower Saxony, 30167, Germany
+Cluster of Excellence SE²A – Sustainable and Energy-Efficient Aviation, Technische Universität Braunschweig,
+Germany
+Ludvig Knöös Franzén‡
+Linköping University, Linköping, Östergötland, 58183, Sweden
+Ingo Staack§ and Ulrich Römer¶
+Technische Universität Braunschweig, Braunschweig, Lower Saxony, 38106, Germany
+Cluster of Excellence SE²A – Sustainable and Energy-Efficient Aviation, Technische Universität Braunschweig,
+Germany
+Sören Auer‖
+TIB – Leibniz Information Centre for Science and Technology and L3S Research Center, Hannover, Lower Saxony,
+30167, Germany
+Cluster of Excellence SE²A – Sustainable and Energy-Efficient Aviation, Technische Universität Braunschweig,
+Germany
+Acronyms
+3D three-dimensional.
+AIArtificial Intelligence.
+AIAA American Institute of Aeronautics and Astronautics.
+ANFIS Adaptive Neuro-Fuzzy Inference System.
+ATMONTOAir Traffic Management Ontology.
+BFOBasic Formal Ontology.
+CADComputer-Aided Design.
+CATIAComputer Aided Three Dimensional Interactive Applica-
+tion.
+CLIFCommon Logic Interchange Format.
+CMDOWSCommon multi-disciplinary optimization workflow
+schema.
+CPACSCommon Parametric Aircraft Configuration Schema.
+CSV Comma-separated values.
+DL Description Logic.
+DLR Deutsches Zentrum für Luft- und Raumfahrt.
+DTADDigital Thread for Airplane Design.
+FAIRFindable, Accessible, Iinteroperable, Reusable.
+JSON JavaScript Object Notation.
+JSON-LD JSON for Linked Data.
+KADMOS Knowledge- and graph-based Agile Design with
+multi-disciplinary optimization System.
+KBE Knowledge-Based Engineering.
+KIF Knowledge Interchange Format.
+KM knowledge management.
+MBSE model-based systems engineering.
+∗PhD Student, L3S Research Center, Appelstr. 9a, 30167 Hannover, tim.wittenborg@l3s.de
+†Postdoc, L3S Research Center, Appelstr. 9a, 30167 Hannover, ildar.baimuratov@l3s.de
+‡Assistant Professor, Division of Fluid- and Mechatronic Systems, SE-581 83 Linköping, Sweden, ludvig.knoos.franzen@liu.se
+§Professor, Overall Aircraft Design, Hermann-Blenk-Str. 35, ingo.staack@tu-braunschweig.de
+¶Professor, Modeling of Complex Systems under Uncertainty, Langer Kamp 19, u.roemer@tu-braunschweig.de
+‖Professor and Director, Data Science and Digital Libraries, Welfengarten 1B, 30167 Hannover, auer@tib.eu
+
+--- PAGE 2 ---
+MDAOmulti-disciplinary analysis and optimization.
+MDAxMDAO Workflow Design Accelerator.
+MDOmulti-disciplinary optimization.
+NASANational Aeronautics and Space Administration.
+OMG Object Management Group.
+ORKGOpen Research Knowledge Graph.
+OWLWeb Ontology Language.
+PIDO Process Integration and Design Optimization.
+PLM Product Lifecycle Management.
+RaDEX Rationale-based Design Explanation.
+RCEremote component environment.
+RDFResource Description Framework.
+RDFaRDF in Attributes.
+SE²ASustainable and Energy-Efficient Aviation.
+SLR Systematic Literature Review.
+SPARQLSPARQL Protocol And Resource Description Frame-
+work Query Language.
+STEPStandard for the Exchange of Product model data.
+SWARM-SLRStreamlined Workflow Automation for Machine-
+actionable Systematic Literature Reviews.
+SWRL Semantic Web Rule Language.
+SysMLSystems Modeling Language.
+TU Technische Universität.
+UMLUnified Modeling Language.
+URIUniform Resource Identifier.
+W3C World Wide Web Consortium.
+XMLExtensible Markup Language.
+I. Introduction
+The aerospace industry operates at the frontier of technological innovation, combining complex systems and
+cutting-edge research to achieve advancements in design, manufacturing, and operational efficiency. With the current
+trendtowardsnewsystemarchitectures,includingnoveltechnologies,thecomplexityofaircraftdesignanditsverification
+and validation is significantly growing and can no longer be handled with traditional engineering approaches. At
+the same time, the aerospace industry is known for high standards regarding safety and reliability, leading to rather
+incremental design evolution, where radical new configurations and products are rare. In this environment, with an
+enormouspotentialforre-useandadaptationofexistingsolutionsandmethods,itisnotsurprisingthatKnowledge-Based
+Engineering (KBE) [1] has been applied for decades.
+KBE is an engineering methodology that focuses on capturing, structuring, and automating engineering knowledge
+to support decision-making and improve efficiency. Nowadays widely used within Computer-Aided Design (CAD) and
+design automation, traditional rule-based KBE can be applied to any engineering domain in which data or information
+maybereusedinanarroworbroadercontext. Examplesrangefromstructuraldesigninformationreuse[ 2],requirement
+engineering [3], and system component and architecture design [4, 5]. An overview of KBE methods and tools is given
+in [6, 7]. Figure 1 highlights the increasing spread throughout the aerospace domain in recent years with a trend to
+extendKBEtowardsknowledgecaptureandmanagementnotsolelyfocusingonexplicitlystatedinformationbutmaking
+use of automatically extracted metadata from various sources, see e.g., [8]. While conventional KBE is well-suited
+for traditional evolutionary design engineering, the conventional KBE methods have shortcomings with radically new
+design challenges, that are imposed by the need towards sustainable aviation [6,9]. Here, the potential of KBE with
+2
+
+--- PAGE 3 ---
+regards to flexible data reuse and information needs to be unlocked. These needs imply findability, accessibility,
+interoperability and reusability (FAIR) [10] of aerospace engineering knowledge. This knowledge management (KM)
+process, focusing on extraction, creation and utilization of machine-readable knowledge representation, is referred to as
+knowledge engineering.
+1 1 1 1 1 1 2 1 3 1 4 2 3
+7
+5
+14
+10
+14
+22
+272826
+32
+48
+38
+36
+48
+41
+45
+41
+55
+67
+60
+69
+66
+64
+48
+11
+1969
+1984
+1985
+1986
+1989
+1990
+1991
+1993
+1994
+1995
+1997
+1998
+1999
+2000
+2001
+2002
+2003
+2004
+2005
+2006
+2007
+2008
+2009
+2010
+2011
+2012
+2013
+2014
+2015
+2016
+2017
+2018
+2019
+2020
+2021
+2022
+2023
+2024
+Year
+0
+10
+20
+30
+40
+50
+60Number of papers published
+Number of papers in the dataset, from 1969 to 2024 (N = 944)
+Fig. 1 The 944 unique available papers to our knowledge-based aerospace engineering literature review, plotted
+over their publication year. A rise in relevant papers in recent years is noticeable.
+The objective of this study is to identify and examine state-of-the-art knowledge management practices in the field
+of aerospace engineering. As outlined in section IV, we performed a preliminary literature review in advance to refine
+the objective and methodology, leading to the formulation of three research questions:
+• RQ1: By which means, such as knowledge representations and schemas, do aerospace engineers externalize, such
+as formalize and visualize, knowledge?
+• RQ2: By which means, such as knowledge bases and services, do aerospace engineers utilize, such as organize
+and interface with, explicit knowledge?
+• RQ3: By which means, such as tools and methods, do aerospace engineers exchange, such as transfer and
+distribute explicit knowledge?
+Answering these questions, we aim to provide a recommendation framework for the further adoption and improvement
+of knowledge management practices.
+3
+
+--- PAGE 4 ---
+Inordertoachievethisobjective,thesystematicliteraturereviewmethodologyStreamlinedWorkflowAutomationfor
+Machine-actionable Systematic Literature Reviews (SWARM-SLR) [11] was used. This approach offers guidance and
+state-of-the-art tool support for conducting systematic literature reviews, while simultaneously producing FAIR artifacts.
+With the help of this streamlined workflow, we proceeded to survey over 1,000 articles aiming to answer our research
+questions. A thorough manual review of 245 computationally recommended articles resulted in 164 articles included
+for dedicated analysis. With this approach, we collected over 700 knowledge-based aerospace-engineering-related
+items and classified them into several categories, such as processes, tools, and data, which are discussed in the sections
+Process Findings, Software Findings and Data Findings respectively. Our findings are discussed in section IX, and the
+work is concluded in section X with a final summary.
+Our contributions include:
+1) A SWARM-SLR of over 1,000 articles with qualitative analysis of 164 selected articles, supported by two
+aerospace engineering domain expert surveys.
+2) Aknowledgegraphofover700knowledge-basedaerospaceengineeringprocesses,software,anddata,formalized
+in the interoperable Web Ontology Language (OWL) and mapped to Wikidata∗ entries where possible. The
+knowledge graph is represented on the Open Research Knowledge Graph (ORKG)†, and an aerospace Wikibase‡,
+for reuse and continuation of structuring aerospace engineering knowledge exchange.
+3) Our resulting intermediate and final artifacts of the knowledge synthesis, available as a Zenodo dataset§.
+The findings of this review not only provide a detailed understanding of current practices but also pave the way for
+developing interoperable knowledge-sharing infrastructures. These contributions are anticipated to foster collaborative
+innovation, enhance operational efficiency, and uphold the aerospace industry’s commitment to excellence and
+sustainability.
+Thedescriptionofthissurveyanddevelopmentprocessisstructuredasfollows: Initially,thesectionIIandsectionIII
+will provide the required context for this work. Following this, section IV will cover all information related to the survey
+design. Consecutively, section V covers the general results, while three dedicated sections discuss the findings for
+each partition of the survey: section VI describes the processes relevant to either aerospace or knowledge engineers,
+section VII describes the tools used to solve these tasks, and section VIII concludes on which data items, formats, and
+models are used and produced by these activities. How these findings could be further developed will be discussed in
+section IX. Finally, the section X concludes this article.
+∗https://www.wikidata.org/
+†https://incubating.orkg.org/observatory/Knowledge_Based_Aerospace_Engineering
+‡https://aerospace.wikibase.cloud
+§https://zenodo.org/records/14790367?preview=1&token=eyJhbGciOiJIUzUxMiJ9.eyJpZCI6ImQzZTczMWY1LWI2NmMtNDhiNS04Y2NjLTMwOGRlMzdmOGM3NyIsImRhdGEiOnt9LCJyYW5kb20iOiJkZTExMGE0OGRkODExYTc3ODQ3NDM4Y2JiMjFjYmZiYiJ9.
+gs-5KInBiNzr8pSu-YT0FzcGuMc76_F-PHW2jlFn-niYjbFBRxTZHBwUfkLEnAYyRW2e0SNy98cfA8yYRZk5cA (Note to the reviewer: this is a
+preview accessible via token, for camera-ready we will provide a public url)
+4
+
+--- PAGE 5 ---
+II. Related Work
+Systematic literature reviews, which offer an unbiased and comprehensive overview of existing research, are rare in
+the field of knowledge-based aerospace engineering. Tallying the literature reviews and literature surveys present in the
+American Institute of Aeronautics and Astronautics (AIAA) search index, a new literature review is published only
+once every five years, starting from 1952, as illustrated in Figure 2. Using Google Scholar, OpenAlex, and AIAA, we
+identified a total of 34 relevant literature reviews, which are curated in the Zotero library¶. However, most of these
+reviews focus on peripheral topics, lacking either an aerospace domain focus, a knowledge focus, or both, as depicted in
+Table 1.
+0
+0,2
+0,4
+0,6
+0,8
+1
+1,2
+0
+2
+4
+6
+8
+10
+12
+14
+16
+18
+1952
+1954
+1956
+1958
+1960
+1962
+1964
+1966
+1968
+1970
+1972
+1974
+1976
+1978
+1980
+1982
+1984
+1986
+1988
+1990
+1992
+1994
+1996
+1998
+2000
+2002
+2004
+2006
+2008
+2010
+2012
+2014
+2016
+2018
+2020
+2022
+total / average aerospace literature reviews by year
+Total Average per year (starting from 1952)
+Fig. 2 Development of AIAA literature reviews over time. An increase since 2021 is noticeable.
+Table 1 Related literature reviews by topics, in ascending similarity to our scope
+Source Topic
+[12] model management
+[13] [14] multi-disciplinary optimization (MDO)
+[15] [16] [17] [18] [19] [20] digital twins
+[21] application of Artificial Intelligence (AI) in aerospace engineering
+[22] knowledge maps
+[23] sensor ontologies in manufacturing
+[24] [25] Product Lifecycle Management (PLM), [25] particularly on ontologies in PLM
+[26] model-based systems engineering (MBSE)
+[6] Knowledge-Based Engineering (KBE)
+[27] platform health management in aerospace
+[28] knowledge representations in concept development
+[29] [30] [31] knowledge management, [30] specifically using linked data in the aerospace industry
+[32] knowledge acquisition, exchange and collaboration in aerospace software development
+¶https://www.zotero.org/groups/5420201/sea-b-aerospace-knowledge-swarm-slr/collections/3J2G3DAG
+5
+
+--- PAGE 6 ---
+Only three of these reviews focus on knowledge-based engineering. Hassan et al.[21]examine the application of AI
+in aerospace engineering. Oprea et al.[32]discusse knowledge acquisition, exchange standards, and multidisciplinary
+collaboration in software development. The most relevant work to our focus on knowledge-based engineering is Procko
+and Ochoa[30]: “Leveraging Linked Data for Knowledge Management: A Proposal for the Aerospace Industry”. To
+our knowledge, none of these reviews apply FAIR principles for their resulting artifacts, which are primarily single
+PDFs, nor do they incorporate a software-assistant methodology such as SWARM-SLR. In contrast, our systematic
+literature review provides digital artifacts, including knowledge graphs and software, that allow researchers to access,
+reuse, and extend our findings.
+Preliminary Work To complement the related work, it is worth mentioning that this Systematic Literature Review
+(SLR)succeeds preliminarywork. WithintheGermanClusterofExcellence“SustainableandEnergy-Efficient Aviation
+(SE²A)” the project “B4.2 - Consistent Multilevel Model Coupling and Knowledge Representation in Multidisciplinary
+Analysis and Design”‖ conducted a preliminary literature review. The aim was to answer questions such as “How do
+aerospace engineers formalize and exchange domain knowledge?”, with a strong focus on knowledge representations in
+multidisciplinary design with high-fidelity or multi-fidelity modeling. This review was conducted throughout 2023 and
+informed the early stages of the B4.2 project while simultaneously laying the groundwork for the SWARM-SLR [11].
+Equippedwiththisenhancedworkflow,abetterunderstandingofthedomainspecificliterature,asetof1,102documents,
+and early results, the preliminary literature review was concluded in late 2023 to make way for a fresh, systematically
+structured start in early 2024. This article represents this succeeding Systematic Literature Review.
+III. Background
+This work discusses aerospace KBE with a focus on knowledge engineering data and knowledge representation.
+To introduce these topics briefly, we provide context on Knowledge-Based Aerospace Engineering and Knowledge
+Engineering to finally provide a clearer grasp on Semantic Web in Aerospace Engineering.
+A. Knowledge-Based Aerospace Engineering
+Knowledge-based engineering leverages expert knowledge, rules, and computational tools to enhance engineering
+processes and improve their outcomes. In the aerospace industry, the development and management of complex systems
+require structured methodologies and robust data frameworks to ensure efficiency, traceability, and compliance. Central
+to these methodologies is the concept of a process, which defines the sequence of activities required to design, develop,
+and maintain such systems.
+‖https://www.tu-braunschweig.de/se2a/research/projects/area-b/b42-consistent-multilevel-model-coupling-and-
+knowledge-representation-in-multidisciplinary-analysis-and-design
+6
+
+--- PAGE 7 ---
+1. The Digital Thread
+Product Lifecycle Management (PLM) is a structured approach for managing the entire lifecycle of a product
+from its initial concept through design, production, operation, and ultimately its retirement phase [33]. It emphasizes
+the integration of data, processes, and stakeholders across all lifecycle stages to improve efficiency and informed
+decision-making. A key enabler of this connectivity is the digital thread. The digital thread represents a continuous
+flow of data and information across a system’s lifecycle [34]. It thereby serves as a digital representation of the system,
+thus enhancing aspects such as traceability, risk management, and decision-making support. These improvements are
+enabled through the comprehensive overview that the digital thread offers from the first design stage to the system’s
+eventual retirement and all stages there in between. Together, a digital thread and knowledge-based engineering enable
+data-driven decision-making capabilities that facilitate information exchange, efficiency, and potential for innovation.
+This also complements the procedural model known as the “engineering V-model” by strengthening its emphasis on
+continuous verification and validation throughout a system’s lifecycle and providing a digital representation of it.
+2. The V-Model
+The V-model, or engineering V-model, is a widely accepted systems engineering framework used to guide the
+developmentofcomplexsystems,forexamplewithinaerospaceapplications[ 35,36]. TheV-modelemphasizesrigorous
+validation and verification processes throughout the product’s lifecycle. It is named for its characteristic “V” shape,
+where the left-hand side represents system definition and design phases, and the right-hand side represents integration
+and testing phases, ultimately ending in system deployment and maintenance. Figure 3 shows an illustration of the
+V-model structure with its corresponding phases.
+The emphasis on structured validation and verification processes from the V-model aligns well with the principles
+of knowledge-based engineering. However, the increasing complexity and scale of aerospace systems require data
+management-, integration-, and analysis tools that go beyond traditional frameworks, and this is where Semantic Web
+technologies come into the picture.
+B. Knowledge Engineering
+With the exponential growth of data, the need for computational tools to manage, interpret, and utilize such
+information has become a topic of increasing importance. In engineering domains, especially aerospace, the complexity
+of systems and processes necessitates structured methodologies that enable efficient data handling and informed
+decision-making capabilities. The FAIR [10] principles emphasize the capacity of computational systems toFind,
+Access,Interoperate,and Reusedatawithminimalhumanintervention. AnotherinitiativeisLinkedData ∗∗,whichaims
+to interlink data in the Web so it becomes possible to find them with semantic queries. To do that, Uniform Resource
+∗∗https://www.w3.org/DesignIssues/LinkedData.html
+7
+
+--- PAGE 8 ---
+Fig. 3 An illustration of the engineering V-model and its corresponding phases. Adapted from [36].
+Identifiers (URIs) are used to uniquely identify resources in the Web. An example of the Linked Data implementation
+are DBpedia [37] – a project aiming to extract structured content from the information created in the Wikipedia project,
+andWikidata[ 38]–acollaborativelyeditedmultilingualknowledgegraphhostedbytheWikimediaFoundation. Finally,
+Google’sKnowledge Graph†† became a common term for graph knowledge bases.
+One of the technologies supporting FAIR principles and Linked Data is the Semantic Web [39], which embeds
+machine-readable semantics into data through standards such as the Resource Description Framework (RDF) and the
+Web Ontology Language (OWL).
+RDF is a framework for expressing information about resources. Resources can be anything, including documents,
+people, physical objects, and abstract concepts. RDF is intended for situations in which information on the Web needs
+to be processed by applications, rather than being only displayed to people. It also provides a common framework
+for exchanging information between applications without loss of meaning. RDF allows us to make statements about
+resources. A statement always has the following structure:< 𝑠𝑢𝑏 𝑗 𝑒𝑐𝑡 >< 𝑝𝑟𝑒𝑑𝑖𝑐𝑎𝑡𝑒 >< 𝑜𝑏 𝑗 𝑒𝑐𝑡 > . The subject and
+the object represent the two resources being related and the predicate represents their relationship. As RDF statements
+consist of three elements, they are called triples. The ability to have the same resource in the subject position of one
+triple and in the object position of another one makes it possible to find connections between triples and build connected
+graphs. These graphs can be queried with the SPARQL Protocol And RDF Query Language (SPARQL). Figure 4 shows
+an example of triples that together form a small knowledge graph.
+††https://blog.google/products/search/introducing-knowledge-graph-things-not/
+8
+
+--- PAGE 9 ---
+Legend
+links toinstance of
+part of
+System ZSubsystem YComponent X
+description
+SystemComponent
+Class Instance value
+description
+Fig. 4 Simple knowledge graph example, derived from [40]
+OWL is a vocabulary extension of RDF that facilitates greater machine interpretability of web content. OWL can
+be used to explicitly describe semantics of data, resulting in an ontology. Ontologies defineClasses, which unify
+certain Instancesunder a common definition of shared attributes. Beside class membership relations, instances can
+be inter-connected viaObjectProperties. Additionally, instances can have connections with non-object data such as
+integers, strings or similar viaDataProperties. To increase the human-readability, additionalAnnotationPropertiescan
+further specify information that is not structurally significant, such as a label or description. Given such an ontology,
+reasoning engines can derive logical consequences from data, i.e. facts not literally present in the knowledge base, but
+entailed by the semantics. Figure 5 shows an illustration of a small ontology within the aerospace domain.
+Semantic Web technologies inherently promote findability, accessibility, interoperability, and reusability (FAIR).
+They ensure that data is machine-readable, consistently structured, and easily discoverable by researchers and engineers.
+These technologies facilitate the automation of repetitive design and analysis tasks through rule-based systems and
+AI-driven tools, streamlining workflows and fostering innovation. In addition, as the Semantic Web is inherently
+distributed,ontologiesmustallowforinformationtobegatheredfromdistributedsources. Thisispartlydonebymaking
+theopen-worldassumption. Thisassumptionessentiallymeansthatjustbecausesomethingisnotintheknowledgebase,
+it does not mean that it is false; new information can always be added. A number of different serialization formats exist
+for writing down RDF graphs and ontologies: N-Triples, Turtle, JSON for Linked Data (JSON-LD), RDF in Attributes
+(RDFa), RDF/XML, etc. For a more detailed introduction of RDF and OWL languages and their serialization we invite
+readers to read the RDF Primer‡‡and the OWL Language Overview from World Wide Web Consortium (W3C)§§.
+‡‡https://www.w3.org/TR/rdf11-primer/
+§§https://www.w3.org/TR/owl2-overview/
+9
+
+--- PAGE 10 ---
+C. Semantic Web in Aerospace Engineering
+Fig. 5 An aerospace example that illustrates some of the key aspects of an ontology.
+SemanticWebtechnologiesprovidestructuredframeworksandtoolsthatsignificantlyenhanceKBEintheaerospace
+domain by improving the organization, accessibility, and automation of knowledge:
+• DataInteroperability: RDFandOWLenablethecreationofontologiesthatstandardizehowaerospaceengineering
+knowledge is represented, thus ensuring that diverse systems can seamlessly exchange and interpret data.
+• Knowledge Representation:Ontologies define relationships between concepts in aerospace engineering, such
+as processes, tools, and data formats. This structured representation allows for detailed modeling of complex
+engineering workflows, improving the organization and retrieval of relevant knowledge.
+• Enhanced Querying and Reasoning:Using query languages like SPARQL, Semantic Web technologies allow
+engineerstoretrievespecificknowledgefromlargedatasetsefficiently. Reasoningenginescaninfernewknowledge
+from existing data, aiding decision-making and problem-solving.
+• LinkedData: Bylinkingaerospaceengineeringdatawithexternalresources(e.g.,WikidataorDBpedia),Semantic
+Web approaches provide richer context and enable cross-domain knowledge integration. This interconnected data
+can support multidisciplinary collaborations crucial in aerospace projects.
+This capability is particularly relevant in knowledge-based engineering, where domain-specific knowledge, automation,
+andoptimizationdrivethedesignandlifecyclemanagementofcomplexsystems. BothRDFandOWLhavebeenusedin
+differentworksrelatedtoaerospace. Anexampleofthisis[ 41]whereontologieswithDescriptionLogic(DL)reasoning
+capabilities have been used to represent and process design spaces for an aerospace system of systems at an early design
+stage. Other examples reach from Dadzie et al. [42] investigating the potential of using RDF and OWL for knowledge
+sharing in aerospace engineering to Rovetto[43] to reliably using these for space data KM while extending towards
+Knowledge Interchange Format (KIF) and Common Logic Interchange Format (CLIF). Our systematic literature review
+primarily focuses on such studies that apply Semantic Web technologies in knowledge-based aerospace engineering.
+10
+
+--- PAGE 11 ---
+IV. Review Methodology: A SWARM-SLR Approach
+Conducting a Systematic Literature Review (SLR) for a domain as complex and multidisciplinary as aerospace
+engineering requires a robust and efficient methodology. This review was conducted according to the Streamlined
+Workflow Automation for Machine-actionable SLRs (SWARM-SLR) [11]. This methodology is particularly well-suited
+for knowledge-based aerospace engineering, as it addresses the challenges of managing diverse sources, ensuring
+comprehensive coverage, and maintaining consistency in data extraction and synthesis. The SWARM-SLR approach is
+designed to streamline the review process through its four distinct stages: Planning, Searching and Selecting, Analyzing
+and Synthesizing, and Reporting, as depicted in Table 2. These stages incorporate iterative refinement, enabling
+researchers to adapt the methodology to the evolving objectives and findings of the review.
+Table 2 Eight tasks conducted over the four stages of this SWARM-SLR.
+Stage I Task 1: Planning a ReviewTask 2: Defining a Scope
+Stage II
+Task 3: Search
+Task 4: Select
+Task 5: Evaluate
+Stage III Task 6: AnalysisTask 7: Synthesis
+Stage IV Task 8: Reporting
+According to the SWARM-SLR, each task has certain steps(and results). This section will go over each task and
+step to understand the approach, while the achieved results are generally discussed in the consecutive section.
+A. Task 1: Planning a Review
+Initiating a literature review generally begins with an imprecise inqury:
+1) Formulate research interest(explicit informal research interest)
+As already described, the preliminary SLR significantly informed this first task and enabled a very clear outline in
+advance. The abstract interests, such as “Which services, software or algorithms that interface, utilize or visualize
+knowledge bases do aerospace engineers use/suggest?”, were already very close to the final research questions.
+B. Task 2: Defining a Scope
+As the final task of Stage I, this task concludes the definition of what this particular systematic literature aims to
+achieve:
+1) Check for related research questions(narrowed informal research interest)
+2) Refine scientific interest(specific research question)
+3) Formulate Search Query(preliminary weighted keywords and queries)
+11
+
+--- PAGE 12 ---
+4) Refine with related literature(weighted keywords and refined queries)
+5) Reevaluate with domain experts(validated weighted keywords and queries)
+Related research questions were continuously checked for during the preliminary work. With that information, the
+scientific interest was eventually refined to three final research questions:
+• RQ1: By which means, such asknowledge representationsandschemas, do aerospace engineersexternalize, such
+as formalizeand visualize, knowledge?
+• RQ2: By which means, such asknowledge basesandservices, do aerospace engineersutilize, such asorganize
+and interface with, explicit knowledge?
+• RQ3: By which means, such astools and methods, do aerospace engineersexchange, such astransfer and
+distribute, explicit knowledge?
+These three research questions provide structured access to the knowledge-based engineering means and activities,
+selected as representatives of a larger relevant set that remains relevant as additional keywords. Each of these questions
+was accompanied by an extensive list of weighted keywords and a search query. For example, research question one was
+associated with the keywords depicted in Listing 1 and the search query shown in Listing 2.
+Listing 1 SWARM-SLR readable representation of RQ1: By which means, such as knowledge representations
+and schemas, do aerospace engineers externalize, such as formalize and visualize, knowledge?
+### aerospace engineering
+aerospace engineer :: 10
+aerospace engineering :: 10
+airspace engineer :: 10
+airspace engineering :: 10
+airplane engineer :: 10
+airplane engineering :: 10
+aironautic engineer :: 10
+aironautic engineering :: 10
+aircraft engineer :: 10
+aircraft engineering :: 10
+spacecraft engineer :: 10
+spacecraft engineering :: 10
+avionics engineer :: 10
+avionics engineering :: 10
+aviation engineer :: 10
+aviation engineering :: 10
+### knowledge representation
+knowledge representation :: 10
+Knowledge graph :: 10
+Ontology :: 10
+information representation :: 8
+Taxonomy :: 8
+Semantic Web:: 8
+knowledge engineering :: 7
+schema :: 7
+expert system :: 6
+knowledge :: 5
+data representation :: 4
+semantic :: 4
+information :: 3
+repository :: 3
+documentation :: 3
+graphic :: 3
+index :: 3
+formal :: 2
+standard :: 2
+format :: 2
+structure :: 2
+graph :: 2
+plot :: 2
+mapping :: 2
+wiki :: 2
+technique :: 2
+classification :: 2
+categorization :: 2
+data :: 1
+map:: 1
+computer −aided design :: 1
+CAD:: 1
+computer −aided design :: 1
+virtual reality :: 1
+VR:: 1
+simulation :: 1
+platform :: 1
+report :: 1
+### externalize
+externalize :: 10
+12
+
+--- PAGE 13 ---
+represent :: 10
+formalize :: 8
+visualize :: 8
+store :: 4
+structured :: 4
+articulate :: 3
+express :: 3
+manifest :: 3
+embody :: 2
+model :: 2
+document :: 1
+codify :: 1
+transfer :: 2
+explicit knowledge :: 8
+### Formats
+RDF:: 4
+OWL:: 4
+XML:: 4
+CPACS:: 4
+SysML:: 4
+UML:: 4
+JSON−LD:: 3
+JSON:: 2
+YAML:: 2
+GraphML :: 1
+XSD:: 4
+Listing 2 RQ1 Query with 929 Google Scholar results
+" aerospace engineering " OR " aviation engineering " "Knowledge Representation " OR schema OR
+"Knowledge graph" externalize OR represent OR formalize OR visualize RDF OR OWL OR XML
+Each research question was associated with one such search query, based on its weighted keyword list. The keyword
+lists, without the### aerospace engineering block which are equal among all research questions, are displayed in
+the appendix in Listing 3 and Listing 5, alongside their respective queries in Listing 4 and Listing 6.
+Concluding this step, the weighted keywords and queries were evaluated by domain experts and deemed effective.
+The search queries remained unchanged, but the keyword list and weights were continuously refined throughout the
+literature review to improve the recommendation further.
+C. Task 3: Search
+Searching is a two-part, straight-forward task:
+1) Find resources(preliminary document set)
+2) Remove duplicates and find missing documents(curated document set)
+Following the SWARM-SLR workflow, we used the three designed search queries on Google Scholar with the Zotero
+Plugin, resulting in 916, 509 and 30 results, providing gradually less results as Google Scholar limited the access
+over Zotero. Exporting the list from Google Scholar directly somewhat compensated this limitation, but the provided
+overviews were not qualitatively or even quantitatively identical to the list available through the frontend, resulting in
+892, 732 and 210 entries, respectively. Combined with the 1102 entries from the preliminary work, this formed our
+document set of 4073. After removing duplicates and finding available PDFs, 1029 documents remained for further
+processing.
+13
+
+--- PAGE 14 ---
+D. Task 4: Select
+The selection task aims to identify relevant literature among the search results, requiring several steps to get there:
+1) Extract structured data from documents(metadata; content; bag of words; contribution statements)
+2) Calculate relational measurements within the document set(document representation; similarity of documents
+within the document set)
+3) Identify documents relevant for the research questions(relevance of documents for research question)
+The SWARM-SLR algorithm processed the documents and scored them according to the weighted keywords from Task
+2: Defining a Scope. While each RQ had its keyword set weighting in the aerospace aspect, it was made apparent that
+documentsthatsufficientlyscoredinotherkeywordscouldbeclassifiedasrelevantwithoutbeingrelatedtotheaerospace
+domain. Toaddressthis, theaerospaceaspectitselfbecameanartificialfourth“researchquestion”consistingofonlythe
+### aerospace engineering block as shown in Listing 1. This score was used as a visual and algorithmic indicator
+to discourage investing time in non-aerospace literature. Since this task is where Systematic Review Automation (SRA)
+is currently at its strongest, little further intervention was required to progress to the next task.
+E. Task 5: Evaluate
+Evaluation is the intermediate task between select and analysis, ensuring no categorically excludable artifact
+progresses to analysis.
+1) Remove out-of-scope document subset(in-scope document set)
+2) Evaluate relevancy measurement(selection approval)
+3) Classify document subsets(literature subsets)
+Figure 6 depicts the Obsidian based visual interface used inTask 5: Evaluate.
+A 5-score system was established, manually scoring each artifact already graded by the algorithm with a score from
+5 (highly recommend) to 1 (reject), with an additional category 0 for categorically excluded artifacts such as duplicates,
+lists of abbreviations, university course structures, etc. The evaluation surfaced the many different perspectives and
+domains that can mention aerospace terminology. We assigned different weights to each domain to facilitate the
+classification of in-scope and out-of-scope documents:
+• 5 strong match: e.g. Aircraft design
+• 4 weak match: e.g. aerospace software development, aviation regulation and safety, aeronautics
+• 3 borderline: e.g. aircraft health, lifecycle management, mission planning, pilot training, naval, air traffic
+management, air logistics
+• 2 weak mismatch: e.g. e-commerce
+• 1 strong mismatch: e.g. military, air force, warfare, command and control
+14
+
+--- PAGE 15 ---
+Fig. 6 Obsidian ¶¶ interface forTask 5: Evaluate
+F. Task 6: Analysis
+The analysis is a time-intensive manual process with a single step:
+1) Annotate resources(contribution representation)
+The qualitative analysis of the included and borderline papers was conducted by the first two authors of this work.
+Starting from the highest rated documents, each reviewer annotated with an individual focus on certain research
+questions. One reviewer focussed on how explicit knowledge is utilized and exchanged (RQ1 and RQ3), while the other
+reviewer paid particular attention on how explicit knowledge is formalized (RQ1). Since both reviewers read the same
+papers, both could verify and complement each other’s findings. This synergetic effect became particularly prevalent
+during Task 7: Synthesis.
+G. Task 7: Synthesis
+Given annotated resources, the knowledge can now be synthesized into a systematic overview:
+1) Compare contributions (comparison)
+2) Craft arguments based on findings(document claims)
+3) Critique the literature(thesis claims)
+After an initial pooling of the analysis results, we inquired with the help of Expert Interviews to facilitate a research-
+question-anddomain-tailoredKnowledgeGraphCreationprocess. WealsoutilizedExpertSurveystofurtherstrengthen
+¶¶https://obsidian.md/
+15
+
+--- PAGE 16 ---
+this data acquisition and interconnection. Finally, we conducted extensive knowledge graph curation towards, among
+others, semantic disambiguation, decomposition, and ontology mapping.
+1. Expert Interviews
+To streamline the annotation, a data model was designed to structure further synthesis. The first entries were sorted
+into a framework composed of categories such as processes, agents as well as data items, models, and formats.
+Conclusively, a simple sentence covers all relevant classes:
+Which Aerospace EngineeringProcessis completed by whichSoftwareusing whichData in whichFormatand
+Schema?
+All instances and their relations relevant to answering our research questions can be sorted into one of these
+classes. For example, RQ1“By which means, such as knowledge representations and schemas, do aerospace engineers
+externalize, such as formalize and visualize, knowledge?”asks which data items and data models are used for the
+respective processes.
+Below we provide examples for each class:
+• Process: problems, tasks or activities.
+• Software: tools, applications or agents.
+• Data item: image, document, or three-dimensional (3D) model.
+• Data schema: Common Parametric Aircraft Configuration Schema (CPACS), OWL, or Python.
+• Data format: Extensible Markup Language (XML), JavaScript Object Notation (JSON), or Comma-separated
+values (CSV).
+These interviews grounded the theoretical synthesis in the domain.
+2. Expert Surveys
+Just as Cook et al. [44] complemented their well-known literature review with a climate expert survey, we reached
+out to aerospace engineers. The initial idea was to mimic the Expert Interviews, present Figure 8, and (a subset of)
+the 500+ instances to complete and validate the findings. Surveys were distributed to provide a secondary source of
+information for validating the findings. With the help of the consulted engineers from said interviews, this scope was
+reduced, lowering the response threshold as far as possible:I am working on<Task>using <Software>and <Data
+Format>. Data items and models could then be derived from the used software and formats.
+The initial survey was extended and distributed again with an additional entry for the position of tasks, tools, and file
+formats along the engineering V-model phases to gain insight into where knowledge-based practices typically occur in
+aerospace applications. Additionally, the survey served as an initial indication of how the classification of processes in
+the generated ontology could be supported by survey responses for future iterations of this study.
+16
+
+--- PAGE 17 ---
+3. Knowledge Graph Creation
+To properly synthesize a knowledge graph, many additional processing steps are required: First, many instances
+might be different representations of the same process, e.g. “implementation” and “realization” Others are very specific,
+e.g. “collection and sharing of design information through a single source of truth (ssot)”, which is constructed from
+collectionofinformationofdesignbysinglesourceoftruth ,includingthesamecompositionforsharingsuchinformation.
+Forcomparison,theWikidataentry“datacuration(Q15088675)”is“subclassof(P279)”“contentcuration(Q3007618)”
+“of (P642)” “data (Q42848)”. Curating the available data requires several knowledge engineering activities, such as
+merging duplicates, untangling composite instances, entity linking and human validation.
+Statistical Analysis Co-occurrence and proximity of instances within our document set could be identified through
+statistical data analysis and used for identifying relationships between items of different classes, such as what software
+is used for what process, or what data formats are processed by what software. The software we developed extends
+SWARM-SLR to calculate these statistics and is available on GitHub∗∗∗.
+H. Task 8: Reporting
+The final task of the literature review is to report on it:
+1) Write the literature review(review article)
+Naturally, the article itself is the final, central artifact of a literature review. But throughout a SWARM-SLR, several
+intermediate artifacts are created. Making these available to future research is also part of reporting. To further describe
+these artifacts, their content and the knowledge within, this description of the methodology is followed by an overview
+of the general Results.
+V. Results
+This section illustrates the multitude of results of this SWARM-systematic literature review. Figure 7 presents an
+overview of how these particular results converge into this article while being independently accessible. These artifacts
+include:
+• a Zotero library††† of all 4,073 retrieved and processed references, alongside the literature used for this article, i.e.
+related surveys,
+• a Zenodo dataset containing
+– our ontology with 782 individuals and relevant mappings to 154 contributions.
+– a selection of intermediate data, such as occurrences and association rules.
+• several ORKG representations of the contributions, including
+∗∗∗https://github.com/borgnetzwerk/tools/tree/main/scripts/SLR
+†††https://www.zotero.org/groups/5420201/se2a-b42-aerospace-knowledge-swarm-slr/library
+17
+
+--- PAGE 18 ---
+Legend
+ORKG ReviewORKG Comparison
+Duplicates or 
+without available 
+PDF (N=3044)
+Literature with 
+available PDF
+(N=1029)
+included
+(N=164)
+5: 83
+4: 44
+3: 37
+Ontology
+Quantitavie
+analysis
+Occurrences,
+Rules
+Literature corpus
+(N=4073)
+ORKG Contributions
+(N=164)
+Journal Article
+Survey
+links todata flow
+part ofprocess flow
+Qualitative
+analysis
+excluded 
+(N=81)
+2: 48
+1: 16
+0: 17
+Fig.7 ArtifactoverviewfromaZoterolibrarytoanontology,linkedtoWikidataandrepresentedintheORKG.
+– 944 ORKG papers‡‡‡,
+– anORKGcomparison §§§ ofthe164includedpapersandtheircoveredresources,namelyprocesses,software
+as well as data items, schema and formats,
+– a review¶¶¶ compositing these ORKG artifacts alongside more details regarding search queries, keywords,
+etc.
+Several subsections and dedicated finding sections will structure these results:
+• subsection V.A Qualitative Analysis gives insight into several most relevant of the 164 analyzed articles.
+• subsection V.B Synthesis presents the ontology derived from this analysis, including its further detailing through
+expert surveys and interviews.
+• subsection V.C Statistical Analysis discusses what is achieved with this ontology, ranging from a lightweight
+quantitative analysis over the entire retrieved literature to an ORKG comparison and review.
+• section VI Process Findings, section VII Software Findings and section VIII Data Findings detail class-specific
+findings for the three major categories.
+A. Qualitative Analysis
+After the documents were computationally scored in Task 4, the highest scored articles were manually evaluated as
+described in Task 5. In total, we classified the 245 documents as shown in Table 3:
+‡‡‡https://sandbox.orkg.org/observatory/KnowledgeBased_Aerospace_Engineering?contentType=Paper(Note to the reviewer:
+for the reviewing phase, we keep them on the sandbox or incubating servers, for camera-ready they will be published on production)
+§§§https://incubating.orkg.org/comparison/R819284
+¶¶¶https://incubating.orkg.org/review/R819286
+18
+
+--- PAGE 19 ---
+Table 3 Scores from the manual review of the 245 highest-rated documents
+5 strong include 4 weak include 3 borderline 2 weak exclude 1 strong exclude 0 categorical exclude
+83 44 37 48 16 17
+As described earlier, reviewers annotated the 164 included and borderline papers concerning their contributions to
+the three research questions. A selection of particularly noteworthy literature includes the following:
+Sanya et al. is likely one of the prime authors to highlight in this SLR, discussing semantic knowledge management
+challengesinaerospace[ 45]andthepotentialofusingontologiesthere[ 46]adecadeago. Asetofnoteworthysentences
+warrant citation:
+“Itwasestablishedthatimprovingthestructureandrepresentationofknowledgewouldbenefitandincrease
+the competency of design engineering activities. [...] The authors suggest that something more clear and
+conciseisneededbeforehand,namelythatknowledgeisstructuredandorganisedinanappropriatemanner
+with appropriate vocabulary. The authors argue that this structure is needed in order to bring forth the
+next generation of knowledge base building, and ontological engineering is a prerequisite for this vision.”
+–Sanya et al. [45]
+They specifically mention that “engineers often spend large amounts of time searching for a solution to problems that
+may have been solved.”, partically because “engineers are sometimes reluctant to share documents” or “do not want to
+be burdened with the task of knowledge classification or annotating the semantic contents of a document”. The authors
+recommend “acquiring a dedicated knowledge/ontological engineer that will be responsible for such an activity”. For
+details, reading the entire paper and ideally some consecutive work like [46] is highly recommended.
+The dissertation by Xie[47] provides a good introductory work as to what KBE, particularly knowledge itself,
+may mean in the context of aerospace. The work also contains a review of systems classified by knowledge capture
+automation, data mining techniques deployed, origin and applications. Exactly such overviews were already required
+back then and are now facilitated through interoperable technologies, such as the ORKG, as also employed in this work
+later. Using this technology, their identified knowledge is reused and enhanced for future dynamic extension. They
+describe a gap for exactly that as their final key finding, “to apply semantic representation to capture aerospace context
+in an integrated and open manner.”
+Gonzalez [48] provides an overview on complex multidisciplinary system composition for aerospace vehicle
+conceptual design, where particularly the list of 126Aircraft Synthesis Systems(based on [49–51]) is of interest to this
+work. It is apparent that semantic ambiguity even occurs within collections, within the same departments, listing the
+abbreviation to both mean “Multi-Disciplinary Integrated Design Analysis & Sizing” for DaimlerChrysler Military,
+as well as “Multi-Disciplinary Integration of Deutsche Airbus Specialists” for DaimlerChrysler Aerospace Airbus.
+19
+
+--- PAGE 20 ---
+Exampleslikethesehighlightthecomplexity(tool-assisted)entityrecognitionhastofacewhendigestingsuchknowledge
+sources,wherearguablynotevenhumanscoulddifferentiateoneMIDASmentionfromtheother, giventhatbothexisted
+as separate instances in the first place.
+Haney[52]speaks of “aerospace data-engineering”, continuing the aformentiond issue of polysemes and synonyms.
+Likely, the tasks of an aerospace data engineer are virtually identical to a aerospace knowledge engineer. Formalizing
+these “said to be the same as” relationships is equally important for maintaining interoperability in systems that do
+not use perfactly aligned vocabularies, as is also the case in the scope covered here. Haney is also a strong source
+for making the flow of knowledge and the benefit of capture and reuse tangible, spanning several illustrations of how
+accessible, actively used digital libraries enrich the engineering process.
+Aigneretal. [53]discussKnowledge-andgraph-basedAgileDesignwith System(KADMOS),Common workflow
+schema (CMDOWS) and remote component environment (RCE) in the context of graph-based formulation and
+visualization of MDO systems. As the nested abbreviations already suggest, these highly intertwined systems are very
+complex and already benefitting from a KBE approach. It is a very good example of knowledge-based, interoperability-
+focussed system design, widely used throughout the AGILE project it was part of. Many related works of the project,
+such as [54] of the AGILE 4.0 followup project, further build on these interoperable frameworks.
+Van Gent et al.[55] discusses similar themes, tools and models, with focus on CPACS as a central data model. It is
+positioned as a central data model to reduce the complexity ofO( 𝑁 𝑁), every system𝑋𝑖 developing its own adapter
+for every other system𝑋 𝑗≠𝑖 and back, to 2 adapters converting data from𝑋→ CPACSand CPACS→ 𝑋),O( 2𝑁).
+Recommendations of such universal aerospace interchange formats go back to 2004 [56], potentially beyond.
+ProckoandOchoa [30],asteasedbytherelatedworksection,isactuallyaliteraturereviewofknowledgemanagement
+and knowledge collaboration systems in the aerospace and defense industries. They build upon everything mentioned up
+until now and propose an OWL based knowledge management system for the aerospace domain. Their work follows
+a very similar research question, but using a less systematic literature review approach on a smaller subset. They
+do, however, go much more into detail regarding the specific needs of the aerospace domain. They, too, identify a
+quote-worthy sentiment:
+“In addition to these challenges, the aerospace and defense industries are perhaps the most governed of all
+sectors, being regulated by a plethora of agencies, both national and regional [22]. KM is, put simply,
+about providing knowledge to people quickly; yet the tight regulations of these industries may hamper
+effective knowledge dissemination.”
+–Procko and Ochoa [30] (and their source “[22]”, Harvey and Holdsworth [57])
+They follow this up with by discussing knowledge protection:
+20
+
+--- PAGE 21 ---
+“As aerospace and defense sector project work is often performed in a collaborative effort between firms,
+there is concern that a firm’s specialized knowledge may be appropriated by the cooperating firm during
+collaboration,inamoveofopportunisticadvancing. “... firmsexperienceafundamentalparadox: togain
+the greatest benefits they must exchange information and knowledge with external parties yet, at the same
+time, they must protect themselves against knowledge appropriation. This d

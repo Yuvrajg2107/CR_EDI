@@ -1,0 +1,439 @@
+--- PAGE 1 ---
+Electric Vehicles Charging Control based on
+Future Internet Generic Enablers
+Andrea Lanna, Francesco Liberati, Letterio Zuccaro, Alessandro Di Giorgio
+Department of Computer, Control and Management Engineering “Antonio Ruberti”
+“Sapienza” University of Rome
+Via Ariosto, 25 - 00185 Rome, Italy
+email:{lanna,liberati,zuccaro,digiorgio}@diag.uniroma1.it
+Abstract—In this paper a rationale for the deployment of
+Future Internet based applications in the ﬁeld of Electric Vehicles
+(EVs) smart charging is presented. The focus is on the Connected
+Device Interface (CDI) Generic Enabler (GE) and the Network
+Information and Controller (NetIC) GE, which are recognized to
+have a potential impact on the charging control problem and the
+conﬁguration of communications networks within reconﬁgurable
+clusters of charging points. The CDI GE can be used for capturing
+the driver feedback in terms of Quality of Experience (QoE) in
+those situations where the charging power is abruptly limited as
+a consequence of short term grid needs, like the shedding action
+asked by the Transmission System Operator to the Distribution
+System Operator aimed at clearing networks contingencies due
+to the loss of a transmission line or large wind power ﬂuctuations.
+The NetIC GE can be used when a master Electric Vehicle Supply
+Equipment (EVSE) hosts the Load Area Controller, responsible
+for managing simultaneous charging sessions within a given Load
+Area (LA); the reconﬁguration of distribution grid topology
+results in shift of EVSEs among LAs, then reallocation of slave
+EVSEs is needed. Involved actors, equipment, communications
+and processes are identiﬁed through the standardized framework
+provided by the Smart Grid Architecture Model (SGAM).
+I. I NTRODUCTION
+In the last years, a relevant improvement of Information
+and Communication Technology (ICT) has taken place, pro-
+ducing smarter, smaller and faster devices which progressively
+require more and more connectivity. As a result, Internet based
+services are entering a new phase of mass deployment which is
+expected to raise a huge number of new opportunities but also
+new challenges in terms of scalability, capacity, throughput,
+mobility and trust. The European Union is addressing these
+challenges through a multidisciplinary approach leaded by
+strong European industrial stakeholders, supported by aca-
+demics and innovative SMEs, in order to develop the devices,
+interfaces, networks and services required to support the future
+networked society and economy. The Future Internet will con-
+tribute to close the gap between technology and applications
+and between the EU innovation and competitiveness [1]. The
+European Future Internet ambitions include [2]:
+• providing the European citizens and industry with
+better and smarter services and applications that keep,
+extend in time, or enhance their quality of life and
+business;
+• fostering the creation of a new extended economy
+environment over the net, accessible by stakeholders in
+all member states, which guarantees service provision,
+service delivery, traceability, information quality;
+• leveraging the enlargement of service offering over the
+net, allowing a wider range of better quality-enabled
+services to all economy stakeholders.
+In the last European Framework Programme (EU-FP7),
+FI-W ARE1 and its follow-on FI-CORE 2 were the main ﬁ-
+nanced projects in communication work-programme that repre-
+sent the reference projects for Future Internet and its pioneer
+implementations [3]. From these, others applicative projects
+have been launched in order to apply the conceptual solu-
+tions reached within FI-W ARE/FI-CORE in speciﬁc scenarios
+(Health, Transport, Energy, . . . ). FI-W ARE/FI-CORE proposed
+a cognitive architecture ([4] and [5]) in order to provide a
+truly open, public and royalty-free architecture, reduce obsta-
+cles and foster innovation and entrepreneurship. FI-W ARE/FI-
+CORE are based upon elements called Generic Enablers (GEs)
+which offer reusable and commonly shared functions serving a
+multiplicity of different sectors. In addition to GEs, in the FI-
+W ARE/FI-CORE catalogue Domain Speciﬁc Enablers (DSEs)
+are also present which are enablers common to multiple
+applications but all of them speciﬁc to a very limited set of
+Usage Areas (UAs). One of the key aspects of Future Internet
+is given by the introduction of Quality of Experience (QoE)
+concept, namely “ the overall acceptability of an application
+or service, as perceived subjectively by the end-user ” [6]. This
+fact implied a strong changing, from a model based on tangible
+objectives to a system leaded by personal perceptions. Another
+interesting point of view about the QoE is given in [7], where
+it is deﬁned as the perception that the user has about the
+performance of the service when he uses an application and
+about how this application is usable.
+In this paper, a discussion about the role that the Future
+Internet can assume in the ﬁeld of Electric Vehicles (EVs)
+smart charging is provided, focusing on the two GEs rec-
+ognized to have a potential impact on the charging control
+problem and the conﬁguration of communications networks
+within reconﬁgurable clusters of charging points, namely the
+Connected Device Interface (CDI) and Network Information
+and Controller (NetIC). In Section 2, the GEs are described and
+their possible role in the considered smart charging scenario is
+provided. In Section 3 the impact on grid equipment and op-
+eration is clariﬁed making use of the standardized Smart Grid
+Architecture Model (SGAM). In Section 4 the conclusions are
+drawn.
+1FI-W ARE: Future Internet Core Platform, EU FP7 project n. 28524
+2FI-CORE: Future Internet Core, EU FP7 project n. 632893
+arXiv:1503.01267v1  [cs.NI]  4 Mar 2015
+
+--- PAGE 2 ---
+II. G ENERIC ENABLERS AND PROPOSED EXPLOITATION
+IN THE EV SCENARIO
+A. Connected Device Interface Generic Enabler - CDI GE
+The CDI GE provides the means to detect and to optimally
+exploit capabilities, resources and aspects about the status of
+connected devices [8], through the implementation of inter-
+faces and Application Programming Interfaces (APIs) towards
+device features. In detail, the CDI GE provides three main
+interfaces:
+• The On Device subsystem exposes a common set
+of APIs to exploit native devices capabilities. Such
+capabilities include device sensors (camera, mic,
+geo-location, device orientation), device information
+(CPU, disk space), personal data services (Contact,
+Calendar, Gallery), messaging (SMS, MMS, email).
+This subsystem contains also models and primitives
+for the assessment of the QoE level of the user.
+• The Remote Management subsystem presents an ex-
+ternally accessible interface which supports external
+services for device management and conﬁguration.
+• The Mobility Manager connects to the Service Capa-
+bility Connectivity & Control (S3C) Generic Enabler,
+a system in charge of conﬁguring network policies,
+routing rules to fulﬁl QoS requirements.
+The CDI GE implementation is available to users and develop-
+ers in the FI-W ARE/FI-CORE Catalogue, under the item “A-
+CDI”. The CDI API are integrated in the Webinos platform
+and developed in JavaScript, ready to be used in HTML5
+applications.
+The following CDI On Device functionalities can be ex-
+ploited:
+• Detection of user position ( Device Sen-
+sors/Geolocation API ). When the user sends
+a Charging Request to the control system, the
+information about his position could help in choosing
+the more suitable EVSE (i.e. the nearest one) to
+satisfy the request.
+• Sending notiﬁcation to the user ( Messaging API ).
+When a load shedding event occurs, it may be helpful
+to notify the user about possible changes/reschedules
+concerning his charging session.
+• Retrieving user feedback ( QoE API ). After a load
+shedding event, the degree of satisfaction/acceptance
+about changes/reschedules can be used to inﬂuence
+the Load Area Controller (LAC) process of charging
+control.
+By exploiting the above-mentioned CDI GE functionalities, the
+LAC algorithm for scheduling the charging (see for example
+[9], [10], [11] and [12]), at the core of the EVSE DSE
+functionalities, can be upgraded with the direct inclusion of the
+feedback from the EV users (gathered via the CDI). Based on
+this feedback, a load shedding algorithm preserving the quality
+of the charging service provided to the users can be designed
+to enable the Distribution System Operator (DSO) to provide
+Fig. 1. Extended Load shedding process
+Fig. 2. LAC working logic
+the Transmission System Operator (TSO) with enhanced load
+shedding services.
+The implementation of load shedding plans accepted by the
+DSO can be executed on public charging stations managed by
+the Electric Mobility Management (EMM) system. In princi-
+ple, EMM system, as a system operating charging stations,
+is owned by a dedicated Electric Vehicle Supply Equipment
+(EVSE) Operator. In Italy, upon request of national Authority
+of Electricity and Gas, a speciﬁc business model is tested, by
+which the charging stations are owned and managed by the
+DSO. This means that, once load shedding plans are traded
+with TSO, the DSO can implement it using the functionalities
+and algorithms described and possibly embedded in the EVSE
+Operator system, running a load optimization program spread
+over the chosen Points Of Delivery (POD). Such a load
+optimization program, which also fulﬁll other use cases beyond
+load shedding ([12] and [13]), could be in principle running
+as a separate entity.
+This implies that the DSO could be able to generate
+value modulating e-mobility load at Low V oltage and Medium
+V oltage level. The value is generated by aggregating power
+ﬂexibility from customers and trading it against the needs
+of TSO at High V oltage level. Such a conversion could be
+managed by the DSO over a wide area (possibly nationwide),
+without producing impacts at LV and MV level, but generating
+
+--- PAGE 3 ---
+a positive or negative peak in power request capable of meeting
+balancing needs of TSO [14]. As such trading should be
+ﬂexible and fast enough to be competitive against switching
+on and off of conventional power plants, it should be designed
+to be run within a matter of seconds. This means that the
+customer interaction, with his allowance for the proposed
+reduction of degree of freedom, happens at a second step:
+the DSO implements load shedding plan, i.e. either delaying
+some charging processes or lowering their power output;
+subsequently, the customers are prompted with a notiﬁcation
+based on CDI generic enabler that harvest customers satisfac-
+tion for the charge management plan, and EMM implements
+corrective actions through a dedicated EVSE DSE algorithm
+considering the feedbacks of users providing an answer. The
+phases characterizing the proposed load shedding process and
+the related LAC working logic are reported in Fig. 1 and Fig.
+2.
+B. Network Information and Controller Generic Enabler -
+NetIC GE
+The NetIC GE deﬁnes a common and uniﬁed interface
+that allows utilizing network resources as a service. NetIC
+not only abstracts the physical network resources, such as
+nodes, boards, ports and links that connect them, into URI,
+but it also provides an abstraction of operations that can be
+used to control and manipulate them in a RESTful fashion.
+It exposes network status information and it enables a certain
+level of programmability within the network, e.g., concerning
+ﬂow processing, routing, addressing, and resource management
+at ﬂow and circuit level. In this way, different parties such
+as network providers, network operator and virtual network
+providers can simultaneously utilize the network infrastructure.
+One of the advantages of Network as a Service paradigm is
+the possibility for different network operators to implement tai-
+lored network mechanisms even relying on the same common
+network infrastructure (own addressing schemes, protocols,
+dynamic tunnels, etc.) [15].
+Potential users of NetIC interfaces include network ser-
+vice providers or other components of FI-W ARE/FI-CORE,
+such as cloud hosting. Network operators, but also virtual
+network operators and service providers may access (within the
+constraints deﬁned by contracts with the operators) the open
+networks to both set control policies and optimally exploit
+the network capabilities, and also to retrieve information and
+statistics about network utilization. For example, a typical use
+case scenario might be a smart application where the DSO
+which manages its own smart grid, needs a dedicated virtual
+network. The advantages of NetIC GE is that the network
+management and conﬁguration effort is minimal, this GE im-
+proves the ability to control efﬁciently, and manage resources
+in complex infrastructures and to scale up management in those
+scenarios.
+The NetIC functionalities can be exploited in order to
+provide the DSE control system with the reconﬁguration
+capabilities needed to react to grid topologies changes operated
+by the DSO through its Distribution Management/SCADA
+System [16] which, on a daily basis, performs adjustments
+in the grid topology (e.g. by acting on tie switches, see Fig.
+3) in order to maintain a convenient network conﬁguration. In
+that case, a set of PODs is shifted from the control of a LAC
+Fig. 3. Network reconﬁguration scenario.
+to another one and the DSE has to maintain (thanks to the
+NetIC functionalities) proper connectivity among the Macro
+Load Area Aggregators (MLAAs), as deﬁned in [13], the
+LACs and all the charging stations under control. The NetIC
+GE enables the communication network programmability: so,
+network-aware applications built on top of the NetIC API can
+handle the following issues:
+• Grid reconﬁguration: due to fault events or load bal-
+ancing problems the DSO might need to re-locate the
+PODs from a LA to another (i.e. [17] and [18] show
+some of the electrical and the communication prob-
+lems arising from a fault). The connection between
+the related LACs and the PODs is guaranteed in a
+seamless way by the NetIC GE.
+• Network resources optimization: the DSO might use
+low bandwidth/throughput network to connect the
+Electric Meter to the servers for electronic billing.
+The management of limited and valuable resources
+can be efﬁciently optimized in order to guarantee a
+certain level of QoS in the virtual network paths.
+The NetIC GE provides scalable network management
+APIs which enable resource virtualization and isola-
+tion.
+• Network policy: ﬁrewall rules or load balancing rout-
+ing algorithms can be deployed with the ease of
+writing a single program with no need to deploy it
+in all the nodes [19]. In fact, in the open networking
+paradigm all the control plane functionalities (the
+intelligence) resides in the Network Controller, whilst
+the network nodes just forward packets.
+C. Mapping onto the SGAM
+Making reference to the SGAM3, Fig. 4 shows the mapping
+of the two GEs onto the SGAM. These GEs work on the
+Component, Communication and Functional interoperability
+layers and, within each layer, on the zones from Process to
+Operation and the domains from Customer to Distribution.
+Fig. 4 shows also how the NetIC and CDI functionalities are
+3SGAM (Smart Grid Architecture Model) is deﬁned by CEN-CENELEC-
+ETSI SG-CG and available at http://www.cencenelec.eu
+
+--- PAGE 4 ---
+Fig. 4. Component (left), Communication (center) and Functional (right) SGAM layers.
+distributed on the two different interoperability layers but in
+the same zones-domains area.
+III. C ONCLUSIONS
+In this paper the possible role of Future Internet function-
+alities in the ﬁeld of EVs smart charging has been discussed,
+highlighting the opportunity for signiﬁcant advancements when
+joining competencies and innovations from both research do-
+mains. A ﬁrst improvement can be identiﬁed in the integration
+of the GEs as follows [20]:
+• The application of the device functionalities provided
+by the CDI GE is itself an added value in the smart en-
+ergy context. In particular, its integration may facilitate
+the interaction with the user/driver, which could take
+a more active role. In addition, the DSO may beneﬁt
+of that, in the perspective of improving the offered
+services and enhancing the customer experience.
+• The NetIC integration in a Smart Grid scenario is
+a signiﬁcant step towards the Future Internet Core
+Platform integration. The need for tailored network
+policies on routing, security, load balancing, reconﬁg-
+uration, fault tolerance, etc. in the DSO network, is
+fulﬁlled by the utilization of the NetIC GE. Moreover
+the policy rules are maintainable and efﬁcient, since
+they are deployed on a single entity, the application
+built on top of the NetIC API [21].
+As far as concerns charging control capabilities, a control
+strategy based on those two GEs go beyond the state of the
+art particularly by providing the DSO with the possibility
+to control electromobility load proﬁles, taking into account
+both network constraints/requirements and the feedbacks from
+the EV users, in order to achieve efﬁcient operation of the
+grid while improving the perceived quality of the charging
+services. As a matter of fact future works will be dedicated to
+the mathematical extension of the charging control framework
+presented in [22], [23] and [24], by integrating user feedbacks
+for enabling the load shedding use case and the local match-
+ing of charging load with the power generated by partially
+controllable wind turbines [25].
+ACKNOWLEDGMENT
+This work is partially funded by the FI-CORE (grant
+agreement no. 632893) and MOBINCITY (grant agreement
+no. 314328) projects, funded by the European Commission
+under the 7th Framework Programme.
+The authors would like to thank Prof. F. Delli Priscoli, Prof.
+R. Cusani, Prof. S. Battilotti and Dr. A. Pietrabissa for the
+provisioning of relevant data and the helpful suggestions.
+REFERENCES
+[1] G. Sallai, “Chapters of Future Internet research,” in Cognitive Infocom-
+munications (CogInfoCom), 2013 IEEE 4th International Conference
+on, pp. 161–166, Dec 2013. DOI: 10.1109/CogInfoCom.2013.6719233
+[2] The European Future Internet Initiative, “White paper on the
+Future Internet PPP deﬁnition,” 2010. [Online]. Available: www.
+future-internet.eu
+[3] H. Kim and S. Lee, “FiRST Cloud Aggregate Manager develop-
+ment over FiRST: Future Internet testbed,” in Information Networking
+(ICOIN), 2012 International Conference on , pp. 539–544, Feb 2012.
+DOI: 10.1109/ICOIN.2012.6164436
+[4] M. Castrucci, F. Delli Priscoli, A. Pietrabissa, and V . Suraci, “A
+cognitive Future Internet architecture,” in The Future Internet , ser.
+Lecture Notes in Computer Science. Springer Berlin Heidelberg, 2011,
+vol. 6656, pp. 91–102. DOI: 10.1007/978-3-642-20898-0 7
+[5] R. Cusani, F. Delli Priscoli, G. Ferrari, and M. Torregiani, “A novel
+MAC and scheduling strategy to guarantee QoS for-the new-generation
+WIND-FLEX wireless LAN,” Wireless Communications, IEEE , vol. 9,
+no. 3, pp. 46–56, June 2002. DOI: 10.1109/MWC.2002.1016711
+[6] F. Delli Priscoli, V . Suraci, A. Pietrabissa, and M. Iannone, “Modelling
+Quality of Experience in Future Internet networks,” in Future Network
+Mobile Summit (FutureNetw), 2012 , pp. 1–9, July 2012. ISBN 978-1-
+4673-0320-0
+[7] C. Bruni, F. Delli Priscoli, G. Koch, A. Palo, and A. Pietra-
+bissa, “Quality of Experience provision in the Future Internet,”
+Systems Journal, IEEE , vol. PP, no. 99, pp. 1–11, 2014. DOI:
+10.1109/JSYST.2014.2344658
+[8] M. Falvo, L. Martirano, D. Sbordone, and E. Bocci, “Technologies for
+smart grids: A brief review,” in Environment and Electrical Engineering
+(EEEIC), 2013 12th International Conference on , pp. 369–375, May
+2013. DOI: 10.1109/EEEIC.2013.6549544
+[9] A. Di Giorgio, F. Liberati, and S. Canale, “Optimal electric vehicles to
+grid power control for active demand services in distribution grids,” in
+Control Automation (MED), 2012 20th Mediterranean Conference on ,
+pp. 1309–1315, July 2012. DOI: 10.1109/MED.2012.6265820
+
+--- PAGE 5 ---
+[10] A. Di Giorgio, F. Liberati, and S. Canale, “IEC 61851 compliant electric
+vehicle charging control in smartgrids,” in Control Automation (MED),
+2013 21st Mediterranean Conference on , pp. 1329–1335, June 2013.
+DOI: 10.1109/MED.2013.6608892
+[11] A. Di Giorgio, F. Liberati, and A. Pietrabissa, “On-board stochastic
+control of electric vehicle recharging,” in Decision and Control (CDC),
+2013 IEEE 52nd Annual Conference on , pp. 5710–5715, Dec 2013.
+DOI: 10.1109/CDC.2013.6760789
+[12] A. Di Giorgio, F. Liberati, and S. Canale, “Electric vehicles charg-
+ing control in a smart grid: A model predictive control approach,”
+Control Engineering Practice , vol. 22, pp. 147 – 162, 2014. DOI:
+10.1016/j.conengprac.2013.10.005
+[13] F. Liberati, A. Mercurio, L. Zuccaro, A. Tortorelli, and A. Di Giorgio,
+“Electric vehicles charging load reproﬁling,” in Control Automation
+(MED), 2014 22st Mediterranean Conference on , June 2014.
+[14] J. Medina, N. Muller, and I. Roytelman, “Demand response and
+distribution grid operations: Opportunities and challenges,” Smart Grid,
+IEEE Transactions on , vol. 1, no. 2, pp. 193–198, Sept 2010. DOI:
+10.1109/TSG.2010.2050156
+[15] M. R. Nascimento, C. E. Rothenberg, M. R. Salvador, C. N. A.
+Corrˆea, S. C. de Lucena, and M. F. Magalh ˜aes, “Virtual routers as a
+service: The routeﬂow approach leveraging software-deﬁned networks,”
+in Proceedings of the 6th International Conference on Future Internet
+Technologies, ser. CFI ’11, pp. 34–37. New York, NY , USA: ACM,
+2011. DOI: 10.1145/2002396.2002405
+[16] A. Mercurio, A. Di Giorgio, and P. Cioci, “Open-source implementation
+of monitoring and controlling services for EMS/SCADA systems by
+means of web services - IEC 61850 and IEC 61970 standards,” Power
+Delivery, IEEE Transactions on , vol. 24, no. 3, pp. 1148–1153, July
+2009. DOI: 10.1109/TPWRD.2008.2008461
+[17] S. Canale, A. Di Giorgio, A. Lanna, A. Mercurio, M. Panﬁli, and
+A. Pietrabissa, “Optimal planning and routing in medium voltage pow-
+erline communications networks,” Smart Grid, IEEE Transactions on ,
+vol. 4, no. 2, pp. 711–719, June 2013. DOI: 10.1109/TSG.2012.2212469
+[18] S. Canale, F. Delli Priscoli, A. Di Giorgio, A. Lanna, A. Mercurio,
+M. Panﬁli, and A. Pietrabissa, “Resilient planning of powerline commu-
+nications networks over medium voltage distribution grids,” in Control
+Automation (MED), 2012 20th Mediterranean Conference on , pp. 710–
+715, July 2012. DOI: 10.1109/MED.2012.6265721
+[19] G. Oddi and A. Pietrabissa, “A distributed multi-path algorithm for wire-
+less ad-hoc networks based on wardrop routing,” in Control Automation
+(MED), 2013 21st Mediterranean Conference on , pp. 930–935, June
+2013. DOI: 10.1109/MED.2013.6608833
+[20] M. Castrucci, M. Cecchi, F. Delli Priscoli, L. Fogliati, P. Garino, and
+V . Suraci, “Key concepts for the Future Internet architecture,” inFuture
+Network & Mobile Summit (FutureNetw), 2011 , pp. 1–10. IEEE, 2011.
+[21] A. Palo, L. Zuccaro, A. Simeoni, V . Suraci, L. Musto, and P. Garino,
+“A common open interface to programmatically control and supervise
+open networks in the future internet,” in Future Network and Mobile
+Summit (FutureNetworkSummit), 2013 , pp. 1–9, July 2013.
+[22] M. C. Falvo, R. Lamedica, R. Bartoni, and G. Maranzano, “Energy
+management in metro-transit systems: An innovative proposal toward
+an integrated and sustainable urban mobility system including plug-in
+electric vehicles,” Electric Power Systems Research, vol. 81, no. 12, pp.
+2127 – 2138, 2011. DOI: 10.1016/j.epsr.2011.08.004
+[23] M. C. Falvo, G. Graditi, and P. Siano, “Electric vehicles integration in
+demand response programs,” in Power Electronics, Electrical Drives,
+Automation and Motion (SPEEDAM), 2014 International Symposium
+on, pp. 548–553, June 2014. DOI: 10.1109/SPEEDAM.2014.6872126
+[24] D. Sbordone, I. Bertini, B. D. Pietra, M. Falvo, A. Genovese, and
+L. Martirano, “EV fast charging stations and energy storage technolo-
+gies: A real implementation in the smart micro grid paradigm,” Electric
+Power Systems Research , 2014. DOI: 10.1016/j.epsr.2014.07.033
+[25] A. Di Giorgio, L. Pimpinella, and A. Mercurio, “A feedback lin-
+earization based wind turbine control system for ancillary services and
+standard steady state operation,” in Control Automation (MED), 2010
+18th Mediterranean Conference on , pp. 1585–1590, June 2010. DOI:
+10.1109/MED.2010.5547821

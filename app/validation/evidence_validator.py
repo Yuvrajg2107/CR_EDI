@@ -44,18 +44,30 @@ class EvidenceValidationEngine:
 
     CONTROLLED_PREDICATES = {p.value for p in ControlledPredicate}
 
+    PLACEHOLDER_STRINGS = {
+        "n/a", "na", "none", "unknown", "not specified", "not specified in the text",
+        "not mentioned", "tbd", "placeholder", "null", ""
+    }
+
     @staticmethod
     def _normalize_ws(text: str) -> str:
         return " ".join((text or "").lower().split())
 
+    def is_meaningful_passage(self, passage: str) -> bool:
+        """Ensure extracted evidence is a meaningful verbatim passage, not a placeholder."""
+        p_norm = self._normalize_ws(passage)
+        if not p_norm or p_norm in self.PLACEHOLDER_STRINGS:
+            return False
+        if len(p_norm) < 20 or len(p_norm.split()) < 4:
+            return False
+        return True
+
     def passage_matches_source(self, passage: str, source_text: str) -> bool:
         """Check whether quoted passage matches source text (exact or whitespace-normalized)."""
-        if not passage or not source_text:
+        if not self.is_meaningful_passage(passage) or not source_text:
             return False
         p_norm = self._normalize_ws(passage)
         s_norm = self._normalize_ws(source_text)
-        if len(p_norm) < 6:
-            return False
         return p_norm in s_norm
 
     def validate_entity(self, entity: ExtractedEntitySchema, source_text: str) -> EvidenceValidationReport:
@@ -149,28 +161,35 @@ class EvidenceValidationEngine:
         report.confidence_score = max(0.05, round(report.confidence_score, 3))
         return report
 
-    def validate_mathematical_model(self, model: ExtractedMathematicalModelSchema) -> EvidenceValidationReport:
+    def validate_mathematical_model(self, model: ExtractedMathematicalModelSchema, source_text: str = "") -> EvidenceValidationReport:
         report = EvidenceValidationReport()
+        eq = (model.equation or "").strip()
+        eq_lower = eq.lower()
 
-        if not model.equation or "=" not in model.equation:
+        if not eq or eq_lower in self.PLACEHOLDER_STRINGS or "not specified" in eq_lower or "=" not in eq:
             report.status = VerificationStatus.NEEDS_REVIEW
-            report.issues.append(f"Mathematical model '{model.model_name}' has incomplete equation (no equality).")
-            report.confidence_score -= 0.3
+            report.issues.append(f"Mathematical model '{model.model_name}' has incomplete or placeholder equation.")
+            report.confidence_score -= 0.4
         else:
-            # Check balanced parentheses/braces
-            if model.equation.count("(") != model.equation.count(")") or model.equation.count("{") != model.equation.count("}"):
+            # Check balanced parentheses/braces and truncated LaTeX
+            if eq.count("(") != eq.count(")") or eq.count("{") != eq.count("}") or eq.endswith("\\bet") or eq.endswith("of"):
                 report.status = VerificationStatus.NEEDS_REVIEW
-                report.issues.append(f"Mathematical model '{model.model_name}' has unbalanced brackets/braces.")
-                report.confidence_score -= 0.2
+                report.issues.append(f"Mathematical model '{model.model_name}' has unbalanced or truncated equation syntax.")
+                report.confidence_score -= 0.3
 
         if not model.variables:
-            report.warnings.append(f"Model '{model.model_name}' has no variable definitions.")
-            report.confidence_score -= 0.1
-
-        if not model.evidence_passage:
             report.status = VerificationStatus.NEEDS_REVIEW
-            report.issues.append("Mathematical model missing evidence passage.")
+            report.issues.append(f"Model '{model.model_name}' has no variable definitions.")
+            report.confidence_score -= 0.2
+
+        if not self.is_meaningful_passage(model.evidence_passage or ""):
+            report.status = VerificationStatus.NEEDS_REVIEW
+            report.issues.append("Mathematical model missing meaningful verbatim evidence passage.")
             report.confidence_score -= 0.25
+        elif source_text and not self.passage_matches_source(model.evidence_passage, source_text):
+            report.status = VerificationStatus.NEEDS_REVIEW
+            report.warnings.append("Mathematical model evidence passage not matched verbatim in source text.")
+            report.confidence_score -= 0.15
 
         report.confidence_score = max(0.05, round(report.confidence_score, 3))
         return report

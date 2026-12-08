@@ -11,6 +11,9 @@ def _force_offline_ai_in_tests(monkeypatch):
     monkeypatch.setattr(config.settings, "FREE_TIER_CONFIRMED", False)
     monkeypatch.setattr(config.settings, "GEMINI_CHAT_FREE_TIER_CONFIRMED", False)
     monkeypatch.setattr(config.settings, "GEMINI_FORGER_FREE_TIER_CONFIRMED", False)
+    monkeypatch.setattr(config.settings, "OLLAMA_ENABLED", False)
+    monkeypatch.setattr(config.settings, "CONVERSATIONAL_AGENT_PROVIDER", "gemini")
+    monkeypatch.setattr(config.settings, "BACKGROUND_AGENT_PROVIDER", "gemini")
     monkeypatch.setattr(config.settings, "BACKGROUND_AGENTS_ENABLED", False)
     monkeypatch.setattr(config.settings, "BACKGROUND_AUTO_START", False)
 

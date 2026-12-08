@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "fixture-forward-01",
+  "start_entity_id": "fixture.material",
+  "start_parameter_id": "fixture.conductivity",
+  "change": {
+    "kind": "absolute_value",
+    "value": 15.0,
+    "unit": "W/(m*K)"
+  },
+  "baseline": {
+    "fixture.conductivity": { "value": 10.0, "unit": "W/(m*K)" },
+    "fixture.area": { "value": 0.01, "unit": "m^2" },
+    "fixture.temperature_difference": { "value": 20.0, "unit": "K" },
+    "fixture.thickness": { "value": 0.02, "unit": "m" }
+  },
+  "context": {
+    "steady_state": true,
+    "one_dimensional": true,
+    "constant_conductivity": true,
+    "negligible_contact_resistance": true
+  },
+  "max_hops": 6,
+  "max_paths": 10
+}
+

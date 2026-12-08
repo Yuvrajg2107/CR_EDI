@@ -1,0 +1,287 @@
+--- PAGE 1 ---
+7 
+ 
+V olume: 1 | Issue: 2 | (July-September) – 2026 | www.peerreviewjournal.in/index.php/prje  | 
+ 
+Silicon Carbide and Gallium Nitride Power Devices for Electric 
+Vehicle Traction Inverters 
+Sujith Chandrakaladharan 
+Director - Projects , JLL (Jones Lang LaSalle) Chennai, India. 
+ 
+Article information     
+Received: 2nd August 2026                                                      V olume: 1     
+Received in revised form: 27th August 2026    Issue: 2 
+Accepted: 12th September 2026                                               DOI: https://doi.org/10.5281/zenodo.22952744  
+Available online: 18th September 2026 
+ 
+Abstract 
+The traction inverter converts battery power into the three -phase currents that drive an 
+electric vehicle, and its losses come straight out of driving range. Silicon IGBTs held this job 
+for two decades. Silicon carbide (SiC) MOSFETs and gallium nitride (GaN) transistors are 
+now displacing them. This article reviews why, using device physics, a transparent inverter 
+loss model and the published literature on reliability and system effec ts. The ideal unipolar 
+on-resistance at 1200 V is about 0.45 mOhm cm2 for 4H-SiC against about 147 mOhm cm2 
+for silicon, a gap of roughly 300 times. In a model of a 194 kW, 800 V inverter built on stated, 
+illustrative device parameters, semiconductor losses at 10 kHz fall from 3.07 kW with silicon 
+IGBTs to 1.37 kW with SiC MOSFETs. The gap widens at part load, where SiC losses are 
+19% to 31% of the silicon figure between 10% and 50% of rated current. It also widens with 
+switching frequency. The benefits car ry costs: faster voltage edges stress motor insulation 
+and bearings, gate -oxide threshold drift and short -circuit robustness need care, and GaN 
+remains mostly a sub-650 V lateral technology. The article closes with design guidance for 
+800 V drives. 
+ 
+Keywords: - Wide Bandgap Semiconductors, Silicon Carbide MOSFET, Gallium Nitride HEMT, Traction Inverter, 
+Electric Vehicles, Power Loss, 800 V Powertrain. 
+. 
+I. INTRODUCTION 
+Every kilowatt lost in a traction inverter has to be carried as battery mass and removed as heat. Early electric and 
+hybrid vehicles used silicon insulated -gate bipolar transistors (IGBTs) with antiparallel diodes, a mature and rugged 
+choice that served well for two decades [1], [2]. The inverter now sits under stronger pressure. Vehicle maker s want 
+higher power density, higher efficiency across the drive cycle and battery voltages that rise from about 400 V to 800 V, 
+which halves the current for a given power and allows faster charging [3], [4]. 
+Wide bandgap semiconductors answer that pressure. Silicon carbide and gallium nitride both have bandgaps near 
+3.3 eV against 1.12 eV for silicon, and critical electric fields roughly ten times higher [5], [6]. The drift layer can be thin. 
+A device made from them blocks a given voltage with a much thinner, more heavily doped layer, so unipolar transistors 
+become practical at voltages where silicon needs bipolar conduction. SiC MOSFETs at 1200 V have entered traction 
+inverters, while GaN is gaining ground in on-board chargers and DC-DC stages [7], [8], [9]. Charging is part of the same 
+picture, since the high-frequency stages in wireless and inductive EV chargers benefit from fast switches [10]. 
+This article asks how large the benefit is and where it comes from. It combines a device-level comparison with an 
+inverter loss model whose parameters are listed in full, then weighs the result against what the literature reports about 
+reliability, electromagnetic side effects and cost. 
+II. MATERIAL AND DEVICE BACKGROUND 
+
+
+--- PAGE 2 ---
+8 
+ 
+V olume: 1 | Issue: 2 | (July-September) – 2026 | www.peerreviewjournal.in/index.php/prje  | 
+Baliga showed in 1982 that the conduction loss of an ideal unipolar power device scales with the product of 
+permittivity, mobility and the cube of the critical field, a quantity now called the Baliga figure of merit [11]. He later 
+proposed a separate figur e for high -frequency operation, in which switching loss also enters [12]. Table 1 gives 
+representative room -temperature values. Published numbers differ between sources, sometimes by tens of percent, 
+because they depend on doping, crystal orientation and measurement method [5], [6]. 
+Table 1. Representative Material Properties used in this Article [5], [6], [13] 
+Property Si 4H-SiC GaN 
+Bandgap (eV) 1.12 3.26 3.39 
+Relative permittivity 11.7 9.7 9.0 
+Electron mobility (cm2/V s) 1400 950 1250 (bulk) 
+Critical field (MV/cm) 0.3 2.5 3.3 
+Thermal conductivity (W/cm K) 1.5 4.9 1.3 
+Baliga figure of merit, relative to Si 1 326 914 
+For a unipolar drift region the ideal specific on-resistance is 
+𝑅𝑜𝑛,𝑠𝑝 = 
+4 𝐵𝑉²
+𝜀 𝜇𝑛 𝐸𝑐3                                                                                              (1) 
+where BV is the breakdown voltage, ε the permittivity, μn the electron mobility and Ec the critical field [11], [5]. 
+Fig. 1. plots (1) with the values in Tabl e 1. At 1200 V the silicon limit is about 147 mOhm cm2. SiC comes in at 0.45 
+mOhm cm2 and GaN at 0.16 mOhm cm2. Real devices sit above these limits because channel, substrate and contact 
+resistances add to the drift term, and in SiC MOSFETs the channel mob ility at the oxide interface is a large part of the 
+total [6], [7]. 
+Fig. 1: Ideal specific on-resistance of a unipolar drift region against breakdown voltage, from (1) 
+with the material values in Table 1. 
+ 
+Heat matters too. In a vehicle, thermal conductivity counts as much as resistance, and SiC conducts heat about 
+three times better than silicon, which lowers junction temperature for a given loss and eases the cooling design [14]. GaN 
+is poorer here. Commercial GaN power transistors are mostly lateral high-electron-mobility transistors (HEMTs) grown 
+on silicon or other foreign substrates. Chowdhury and Mishra explain why the lateral structure limits voltage scaling and 
+why vertical GaN is being developed [15]. The 2018 GaN roadmap places most commercial parts at or below 650 V [13], 
+which suits 400 V systems and chargers better than 800 V traction. 
+III. INVERTER LOSS MODEL 
+A two -level, three-phase inverter with sinusoidal pulse -width modulation was modelled a t an 800 V DC link, 
+modulation index 0.9, power factor 0.9 and a peak phase current of 400 A. Output is 194 kW. For the IGBT case, 
+conduction losses in each transistor and diode follow the closed -form expressions of Casanellas, which use a threshold 
+voltage and a slope resistance for each device [16]. For the SiC case the MOSFET conducts in both directions under 
+synchronous rectification. Its duty-weighted RMS current then equals half the peak current, and the conduction loss per 
+switch is: 
+ 
+𝑃𝑐𝑜𝑛𝑑  = 
+𝑅𝐷𝑆(𝑜𝑛)   𝐼𝑝𝑘2
+4                                                                                    (2) 
+Switching losses for both technologies were scaled linearly from datasheet -style energies at a reference point of 
+600 V and 400 A: 
+
+
+--- PAGE 3 ---
+9 
+ 
+V olume: 1 | Issue: 2 | (July-September) – 2026 | www.peerreviewjournal.in/index.php/prje  | 
+𝑃𝑆𝑊  =
+𝑓𝑠𝑤
+𝜋   (𝐸𝑜𝑛 +𝐸𝑜𝑓𝑓 + 𝐸𝑟𝑟)  (
+𝐼𝑝𝑘
+𝐼𝑟𝑒𝑓
+) (
+𝑉𝑑𝑐
+𝑉𝑟𝑒𝑓
+)                                                      (3) 
+Table 2 lists every parameter. These are illustrative values chosen to be of the order found in 1200 V automotive 
+modules at elevated junction temperature. They do not describe any particular product, and a designer should replace 
+them with measured data for a real module. Temperature dependence, dead time and gate-drive losses are left out. 
+Table 2. Illustrative Device Parameters for the Loss Model (Per Switch Position, Hot) 
+Parameter Si IGBT with diode SiC MOSFET 
+On-state model Vce0 = 0.9 V, rce = 2.0 mOhm Rds(on) = 4.0 mOhm 
+Diode / reverse conduction Vf0 = 1.0 V, rd = 1.5 mOhm Synchronous (channel) 
+Eon + Eoff at 600 V, 400 A 60 mJ 15 mJ 
+Reverse-recovery energy Err 15 mJ 1 mJ 
+Loss equations [16], (3) (2), (3) 
+IV. RESULTS 
+Fig. 2: Semiconductor loss of the 194 kW inverter at rated current, split into conduction and 
+switching, for three switching frequencies. Totals in kW above each bar. 
+ 
+At 10 kHz and full load the silicon inverter loses 3.07 kW, of which 1.91 kW is switching loss. The SiC  inverter 
+loses 1.37 kW, and only 0.41 kW of that comes from switching (Fig. 2). Conduction losses are closer, 1.16 kW against 
+0.96 kW, because at full current the resistive MOSFET and the IGBT with its knee voltage end up in the same range. 
+Doubling the frequency to 20 kHz raises the silicon total to 4.98 kW; the SiC figure rises only to 1.78 kW. At 40 kHz the 
+silicon inverter would dissipate 8.8 kW, which no practical vehicle cooling loop would accept. 
+Fig. 3: Semiconductor efficiency against load current at 10 kHz for the two device technologies (modulation index held 
+at 0.9). 
+ 
+
+
+--- PAGE 4 ---
+10 
+ 
+V olume: 1 | Issue: 2 | (July-September) – 2026 | www.peerreviewjournal.in/index.php/prje  | 
+Fig. 3. shows where the difference counts most. A vehicle spends much of its time at a small fraction of rated 
+torque. There the IGBT still pays its fixed knee voltage while the MOSFET loss falls with the square of current. At 10% 
+load the SiC losses are 19% of the silicon value; at 50% load they are 31%; at full load 45%. The model therefore agrees 
+in direction with the drive -cycle studies of Zhang et al., who found that Si C devices raise HEV and PHEV inverter 
+efficiency and shrink the cooling requirement [17]. With a fixed modulation index the curve understates part-load effects 
+slightly, because in a real drive both speed and torque change along the cycle. 
+V. SYSTEM-LEVEL CONSEQUENCES AND CHALLENGES 
+A. Faster Edges and the Motor 
+A SiC MOSFET can switch in tens of nanoseconds, and the resulting dv/dt at the inverter terminals is several times 
+that of an IGBT. The motor sees the consequences. Von Jouanne et al. showed long ago that fast edges travelling down a 
+motor cable reflect at the terminals and can nearly double the voltage across the first turns of the winding [18]. Morya et 
+al. reviewed the effects of wide bandgap devices on AC drives and listed insulation stress, bear ing currents and 
+electromagnetic interference as the main costs of faster switching [19]. Parasitic inductance in the commutation loop adds 
+ringing, and Zhang et al. measured that this ringing itself contributes a measurable share of switching loss in fast devices 
+[20]. Layout and packaging therefore decide how much of the device advantage survives into the inverter [8]. 
+Multilevel topologies are one way to keep the device benefit while softening the edges. Each level cuts the step. 
+Splitting the DC link into three or more levels reduces the voltage change at every transition, and converters of this kind 
+are already standard in high -power industrial drives [21]. At traction power levels the extra switches and control 
+complexity must be weighed against filters or slower gate drive. 
+Fig. 4: Electric-vehicle traction chain, with the main engineering issue that wide bandgap switching raises at each stage. 
+ 
+ 
+B. Reliability 
+SiC MOSFETs brought reliability questions that silicon IGBTs had long since answered. Lelis et al. traced 
+threshold-voltage drift under gate bias to charge trapping near the SiC/SiO2 interface and argued that standard silicon 
+qualification tests can understat e it [22]. Short-circuit robustness is another concern. Wang et al. measured short -circuit 
+withstand times for commercial SiC MOSFETs and found them shorter than those typical of IGBTs and dependent on 
+temperature, which puts heavier demands on desaturatio n protection [23]. Lifetime prediction for power modules relies 
+on accelerated tests analysed with Weibull -type distributions; recent work on bivariate exponentiated Weibull models 
+under progressive censoring offers tools for components whose failures are correlated [24]. 
+C. The 800 V Transition 
+At 800 V the IGBT loses more ground, because its switching energy grows with voltage while SiC devices rated 
+at 1200 V still switch quickly. Aghabali et al. reviewed 800 V powertrains and identified faster charging,  thinner cables 
+and lower conduction loss as the main gains, with component cost and availability among the hurdles [3]. The inverter 
+cooling loop is often shared with the battery thermal system, so lower semiconductor loss also relaxes battery thermal 
+management [25]. Reimers et al. reviewed the state of traction inverters and point to wide bandgap devices and tighter 
+integration as the directions in which designs are moving [4]. 
+VI. DESIGN GUIDANCE 
+The largest efficiency gain from SiC appears at part load , so drive-cycle energy, not peak efficiency, is the right 
+basis for comparing inverter designs [17]. Frequency is a separate decision. A higher switching frequency shrinks filters 
+and improves current quality, yet it is only worth using if the motor and cable can tolerate the resulting dv/dt or if filtering 
+
+
+--- PAGE 5 ---
+11 
+ 
+V olume: 1 | Issue: 2 | (July-September) – 2026 | www.peerreviewjournal.in/index.php/prje  | 
+is added [19], [18]. The commutation loop needs low inductance from the first layout, since ringing losses and overshoot 
+erode the device advantage [20]. GaN is attractive for on-board chargers and auxiliary converters below 650 V today [13], 
+[8]. For 800 V traction, SiC is the practical choice at present. 
+VII. CONCLUSION 
+Wide bandgap devices cut inverter losses for two reasons. Their material permits unipolar conduction at high 
+voltage, and it permits fast switching with little energy lost per transition. The ideal unipolar limit for 4H -SiC at 1200 V 
+is about 300 times lower than for silicon, and GaN goes lower still, though mostly in lateral parts rated at 650 V or less. 
+In an illustrative 194 kW, 800 V inverter, SiC MOSFETs reduced semiconductor losses at 10 kHz from 3.07 kW to 1.37 
+kW. Below half load the SiC losses were under a third of the silicon value. The remaining work is less about the devices 
+themselves than about the system around them: motor insulation, gate-oxide qualification, short -circuit protection and 
+low-inductance packaging. Cost still matters as well. Measured drive -cycle data on Indian vehicle platforms would be a 
+useful next step. 
+REFERENCES  
+[1] C. C. Chan, “The state of the art of electric, hybrid, and fuel cell vehicles,” Proc. IEEE, vol. 95, no. 4, pp. 704 –718, 
+2007, doi: 10.1109/JPROC.2007.892489. 
+[2] A. Emadi, Y. J. Lee, and K. Rajashekara, “Power electronics and motor drives in electric, hybrid electric, and plug-in 
+hybrid electric vehicles,” IEEE Trans. Ind. Electron. , vol. 55, no. 6, pp. 2237 –2245, 2008, doi: 
+10.1109/TIE.2008.922768. 
+[3] I. Aghabali, J. Bauman, P. J. Kollmeyer, Y. Wang, B. Bilgin, and A. Emadi, “800 -V electric vehicle powertrains: 
+Review and analysis of benefits, challenges, and future trends,” IEEE Trans. Transp. Electrific., vol. 7, no. 3, pp. 927–
+948, 2021, doi: 10.1109/TTE.2020.3044938. 
+[4] J. Reimers, L. Dorn-Gomba, C. Mak, and A. Emadi, “Automotive traction inverters: Current status and future trends,” 
+IEEE Trans. Veh. Technol., vol. 68, no. 4, pp. 3337–3350, 2019, doi: 10.1109/TVT.2019.2897899. 
+[5] J. Millán, P. Godignon, X. Perpiñà, A. Pérez-Tomás, and J. Rebollo, “A survey of wide bandgap power semiconductor 
+devices,” IEEE Trans. Power Electron., vol. 29, no. 5, pp. 2155–2163, 2014, doi: 10.1109/TPEL.2013.2268900. 
+[6] T. Kimoto, “Material science and device physics in SiC technology for high -voltage power devices,”  Jpn. J. Appl. 
+Phys., vol. 54, no. 4, Art. no. 040103, 2015, doi: 10.7567/JJAP.54.040103. 
+[7] X. She, A. Q. Huang, O. Lucia, and B. Ozpineci, “Review of silicon carbide power devices and their applications,” 
+IEEE Trans. Ind. Electron., vol. 64, no. 10, pp. 8193–8205, 2017, doi: 10.1109/TIE.2017.2652401. 
+[8] E. A. Jones, F. F. Wang, and D. Costinett, “Review of commercial GaN power devices and GaN -based converter 
+design challenges,” IEEE J. Emerg. Sel. Topics Power Electron. , vol. 4, no . 3, pp. 707 –719, 2016, doi: 
+10.1109/JESTPE.2016.2582685. 
+[9] B. Sarlioglu, C. T. Morris, D. Han, and S. Li, “Driving toward accessibility: A review of technological improvements 
+for electric machines, power electronics, and batteries for electric and hybr id vehicles,” IEEE Ind. Appl. Mag. , vol. 
+23, no. 1, pp. 14–25, 2017, doi: 10.1109/MIAS.2016.2600739. 
+[10] S. D. Bhopale, “Design of high -efficiency inductive charging systems for EVs,” Int. J. Tech. Res. Studies (IJTRS) , 
+vol. 1, no. 1, p. 44, Dec. 2025, doi: 10.63090/ijtrs/3139.1788.0005. 
+[11] B. J. Baliga, “Semiconductors for high-voltage, vertical channel field-effect transistors,” J. Appl. Phys., vol. 53, no. 
+3, pp. 1759–1764, 1982, doi: 10.1063/1.331646. 
+[12] B. J. Baliga, “Power semiconductor device figure of merit for high-frequency applications,” IEEE Electron Device 
+Lett., vol. 10, no. 10, pp. 455–457, 1989, doi: 10.1109/55.43098. 
+[13] H. Amano, Y. Baines, E. Beam, et al., “The 2018 GaN power electronics roadmap,” J. Phys. D: Appl. Phys., vol. 51, 
+no. 16, Art. no. 163001, 2018, doi: 10.1088/1361-6463/aaaf9d. 
+[14] F. Wang and Z. Zhang, “Overview of silicon carbide technology: Device, converter, system, and application,” CPSS 
+Trans. Power Electron. Appl., vol. 1, no. 1, pp. 13–32, 2016, doi: 10.24295/CPSSTPEA.2016.00003. 
+[15] S. Chowdhury and U. K. Mishra, “Lateral and vertical transistors using the AlGaN/GaN heterostructure,” IEEE 
+Trans. Electron Devices, vol. 60, no. 10, pp. 3060–3066, 2013, doi: 10.1109/TED.2013.2277893. 
+[16] F. Casanellas, “Losses in PWM inverters using IGBTs,” IEE Proc.—Electr. Power Appl., vol. 141, no. 5, pp. 235 –
+239, 1994, doi: 10.1049/ip-epa:19941349. 
+[17] H. Zhang, L. M. Tolbert, and B. Ozpineci, “Impact of SiC devices on hybrid electric and plug -in hybrid electric 
+vehicles,” in Proc. 2008 IEEE Industry Applications Society Annual Meeting , pp. 1 –5, 2008, doi: 
+10.1109/08IAS.2008.366. 
+[18] A. von Jouanne, D. A. Rendusara, P. N. Enjeti, and J. W. Gray, “Filtering techniques to minimize the effect of long 
+motor leads on P WM inverter-fed AC motor drive systems,” IEEE Trans. Ind. Appl. , vol. 32, no. 4, pp. 919 –926, 
+1996, doi: 10.1109/28.511650. 
+[19] A. K. Morya, M. C. Gardner, B. Anvari, et al., “Wide bandgap devices in AC electric drives: Opportunities and 
+challenges,” IEEE Trans. Transp. Electrific., vol. 5, no. 1, pp. 3–20, 2019, doi: 10.1109/TTE.2019.2892807. 
+[20] Z. Zhang, B. Guo, and F. Wang, “Evaluation of switching loss contributed by parasitic ringing for fast switching 
+wide band -gap devices,” IEEE Trans. Power Elect ron., vol. 34, no. 9, pp. 9082 –9094, 2019, doi: 
+10.1109/TPEL.2018.2883454. 
+
+--- PAGE 6 ---
+12 
+ 
+V olume: 1 | Issue: 2 | (July-September) – 2026 | www.peerreviewjournal.in/index.php/prje  | 
+[21] R. P. A., “Multi-level inverters for high-power industrial drives,” Int. J. Tech. Res. Studies (IJTRS), vol. 2, no. 1, p. 
+23, Mar. 2026, doi: 10.63090/ijtrs/3139.1788.0010. 
+[22] A. J. Lelis, R. Green, D. B. Habersat, and M. El, “Basic mechanisms of threshold-voltage instability and implications 
+for reliability testing of SiC MOSFETs,” IEEE Trans. Electron Devices , vol. 62, no. 2, pp. 316 –323, 2015, doi: 
+10.1109/TED.2014.2356172. 
+[23] Z. Wang, X. Shi, L. M. Tolbert, et al., “Temperature-dependent short-circuit capability of silicon carbide power 
+MOSFETs,” IEEE Trans. Power Electron., vol. 31, no. 2, pp. 1555–1566, 2016, doi: 10.1109/TPEL.2015.2416358. 
+[24] S. K. V. G. and A. A. An tony, “Estimation of the FGM bivariate exponentiated Weibull distribution under 
+progressive Type -II censoring,” Int. J. Tech. Res. Studies (IJTRS) , vol. 2, no. 3, p. 7, Sep. 2026, doi: 
+10.63090/ijtrs/3139.1788.0018. 
+[25] P. Anilkumar, “Thermal management o f lithium-ion battery packs in electric vehicles,” Int. J. Tech. Res. Studies 
+(IJTRS), vol. 2, no. 2, p. 59, Jun. 2026, doi: 10.63090/ijtrs/3139.1788.0016. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

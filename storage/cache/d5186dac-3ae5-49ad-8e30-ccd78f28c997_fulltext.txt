@@ -1,0 +1,516 @@
+--- PAGE 1 ---
+High Thermal Conductivity of Gallium Nitride (GaN) Crystals
+Grown by HVPE Process
+Hiroyuki Shibata 1, Yoshio Waseda 1;2, Hiromichi Ohta 3, Kazumasa Kiyomi 4, Kenji Shimoyama 5,
+Kenji Fujito 4, Hirobumi Nagaoka 4, Yuji Kagamitani 1, Rayko Simura 1;* and Tsuguo Fukuda 1
+1Institute of Multidisciplinary Research for Advanced Materials (IMRAM), Tohoku University, Sendai 980-8577, Japan
+2Centre for Advanced Nitride Technology, Institute of Multidisciplinary Research for Advanced Materials (IMRAM),
+Tohoku University, Sendai 980-8577, Japan
+3Faculty of Engineering, Ibaragi University, Nakanarusawamachi, Hitachi 316-8511, Japan
+4Optoelectronics Laboratory, Mitsubishi Chemical Corporation, Ushiku 300-1295, Japan
+5Optoelectronics Department, Mitsubishi Chemical Corporation, Tokyo 108-0014, Japan
+A relatively large sample of gallium nitride (GaN) was grown as a single crystal using the hydride vapor phase epitaxy (HVPE) process.
+The thermal diﬀusivity of the single crystal has been measured using a vertical-type laser ﬂash method. The thermal expansion was measured
+using a dilatometer in order to estimate the thermal diﬀusivity with suﬃcient reliability. The eﬀect of sample thickness and temperature on
+thermal diﬀusivity was evaluated. The speciﬁc heat capacity of GaN was also measured by using a diﬀerential scanning calorimeter. The
+thermal properties of single-crystal GaN have been compared with the measured thermal properties of single-crystal silicon carbide (SiC). The
+thermal conductivity of single-crystal GaN at room temperature is found to be 253 /C6 8:8% W/mK, which is approximately 60% of the value
+obtained for SiC. The excellent thermal property that is obtained in this study clearly indicates that GaN crystals are one of the promising
+materials for use in high-power-switching devices. [doi:10.2320/matertrans.MRP2007109]
+(Received May 9, 2007; Accepted July 23, 2007; Published September 5, 2007)
+Keywords: gallium nitride, thermal diﬀusivity, thermal conductivity, thermal expansion, laser ﬂash method
+1. Introduction
+Silicon carbide (SiC) is utilized for many applications
+because of its high thermal conductivity. A thermal con-
+ductivity of over 360 W/mK at room temperature 1) has been
+reported for SiC. This intrinsic thermal property of SiC
+allows us to fabricate devices such as thyristors for high
+power switching. Gallium nitride (GaN) has also received
+attention for many years due to its unique electrical proper-
+ties. Since it has a large and tunable band gap of 3.4 eV at
+room temperature, GaN ﬁnds application in injection lasers
+and light-emitting diodes in the visible and ultraviolet
+regions. GaN is also used in high-electron-mobility transis-
+tors, quantum wells, photodetectors, and display devices. 1)
+On the other hand, the thermal properties of GaN are very
+important to make the devices work properly. In particular,
+the thermal conductivity of GaN is an essential property for
+estimating the suitability of devices. To the best of the
+authors knowledge, Sichel and Pankove 2) were the ﬁrst to
+report (1977) that the measured thermal conductivity of bulk
+GaN of 400 mm thickness at room temperature is 130 W/mK.
+This is not far from the upper limit of 170 W/mK for a
+perfect GaN crystal, as predicted by Slack. 3) In 1998, Witek4)
+had theoretically estimated the value of the thermal con-
+ductivity of GaN as 410 W/mK, which is considerably higher
+than that predicted by Slack. The experimental thermal
+conductivity values of GaN obtained at room temperature,
+using a scanning thermal microscope, are scattered in the
+range of 50 to 210 W/mK. 5,6) This is attributed to the eﬀects
+of impurities and dislocations on the thermal properties. Luo
+et al.7) reported the thermal conductivity value of 155 W/mK
+using a third-harmonic electrical technique. Slack et al. 8)
+studied the eﬀect of oxygen on thermal conductivity and
+obtained an approximate value of 200 W/mK at 300 K for a
+ﬂat plate-shaped sample, which was 200 mm thick and 3 mm
+wide. In 2003, Jezowski et al. 9) also obtained the value of
+226 W/mK for a bulk-shaped sample with a thickness of
+100 mm and lateral dimensions of a few millimeters at 300 K.
+It is understood that the defects in GaN as well as impurities
+in it should be minimized in order to use the material in
+thyristors for manufacturing high-power-switching devices
+and high-brightness light-emitting diodes. It may also be
+suggested that a large bulk-shaped sample is strongly
+required for measuring the thermal properties of GaN in
+order to reduce the experimental uncertainties in the
+measurements. However, it was previously not an easy task
+to produce large bulk-shaped samples. In this regard, a bulk-
+shaped sample of single-crystal GaN with a relatively large
+size can now be prepared using the hydride vapor phase
+epitaxy (HVPE) process. This prompts us to measure the
+thermal properties of GaN again for checking the possibility
+of the application of GaN in high-power-switching devices.
+The purpose of this study is to report the experimental
+results of thermal diﬀusivity of single-crystal GaN using a
+laser ﬂash method 10–13) in the temperature range of 298 to
+849 K. The thermal diﬀusivity of single-crystal SiC was also
+measured for the purpose of comparison. The speciﬁc heat
+capacity of GaN was also measured using a diﬀerential
+scanning calorimeter,14) and its thermal expansion coeﬃcient
+was measured by a thermal dilatometer in order to estimate
+the value of the thermal conductivity with suﬃcient
+accuracy.
+2. Experimental
+2.1 Thermal diﬀusivity measurement
+The single-crystal GaN sample was grown on a sapphire
+*Present address: Institute for Materials Research, Tohoku University,
+Sendai 980-8577
+Materials Transactions, Vol. 48, No. 10 (2007) pp. 2782 to 2786
+#2007 The Japan Institute of Metals RAPID PUBLICATION
+
+--- PAGE 2 ---
+substrate in a conventional vertical-type HVPE reactor at the
+Optoelectronics Laboratory, Mitsubishi Chemical Corpora-
+tion. The growth rate of GaN was approximately 120 mm/h,
+and the temperature at a reactor wall was maintained between
+1248 and 1293 K. A free-standing GaN sample was sponta-
+neously separated from the sapphire substrate. The high
+crystalline quality of the free-standing GaN crystal was
+supported by X-ray diﬀraction(XRD)analysis. The measured
+full width at half maximum (FWHM) of X-ray !-rocking
+curves were 62.0 and 98.8 arcsec for the (002) and (102)
+reﬂections, respectively. The impurity concentration was
+investigated using secondary-ion mass spectroscopy (SIMS).
+The GaN crystal was unintentionally, nominally undoped
+with a silicon impurity of concentration 2:1 /C2 1017 cm/C03.
+The concentration of the other impurities (H, Li, Be, B, C, O,
+F, Na, Mg, Al, Cl, K, Fe, Cu, Zn, As, Br, I, and At) was below
+the detection limit. The dislocation density was determined
+from the dark spot density, which was obtained by the
+cathode luminescence method. The typical value of the dark
+spot density was approximately 5 /C2 106 cm/C02. The sample
+used in the present study was octagonal in shape with a
+thickness of 1 mm along the c axis. The radius of the
+inscribed circle of the octagonal-shaped sample was 5 mm.
+This sample was used for measuring the thermal diﬀusivity in
+the temperature range of 298 to 849 K.
+The thermal diﬀusivity measurement of single-crystal
+GaN was performed using a vertical-type laser ﬂash
+method.10–14) The single-crystal GaN is transparent for an
+Nd:glass laser; hence, a thin gold layer of approximately
+100 nm thickness was sputtered on both the sides of the GaN
+sample. One layer acts as an absorber for the pulsed laser
+beam and the other acts as an emitter of infrared rays. Carbon
+powder was also sprayed on both the surfaces of the sample
+in order to increase the absorbance of the heating laser pulse
+and the emissivity of infrared rays for detecting the change in
+temperature of the sample after the laser irradiation. Such
+metal coating with carbon was found to work well for
+measuring the thermal diﬀusivity of the transparent sam-
+ples.10,11)
+Figure 1 shows a schematic diagram of the sample
+arrangement used for measuring the thermal diﬀusivity in
+this study. The front surface of the sample was irradiated with
+a pulse of Nd:glass laser as the heat source (output 7 J) with a
+beam diameter of approximately 10 mm. The beam diameter
+was large enough to homogeneously heat the octagonal-
+shaped sample surface. Therefore, the heat ﬂow along the c
+axis of the sample is one-dimensional. To prevent a fracture
+in the thin metal ﬁlm coating, an optical ﬁlter was inserted in
+the path of the laser beam to reduce the intensity of the laser
+beam. An InSb infrared detector was employed to measure
+the temperature response from the rear surface of the sample.
+The measurements were carried out under vacuum to
+minimize the heat leakage from the sample to its surround-
+ings. The thermal diﬀusivity ( /C11) of the sample can be readily
+obtained using the following equation: 15)
+/C11 ¼ 0:1388 d2
+t1=2
+ð1Þ
+where d is the sample thickness and t1=2 is the time required
+for the rear surface of the sample to reach half the value of the
+maximum temperature rise.
+2.2 Thermal expansion measurement
+In order to examine the eﬀect of the sample thickness and
+temperature on thermal diﬀusivity, the thermal expansion
+coeﬃcient of GaN was measured using a conventional
+thermal dilatometer at the Institute of Multidisciplinary
+Research for Advanced Materials, Tohoku University. This
+dilatometer allows measuring the size variation within 1 mm.
+A rectangular sample of single-crystal GaN was prepared and
+used for the thermal expansion measurement. The temper-
+ature during the experiments was varied between 298 to
+473 K.
+2.3 Speciﬁc heat capacity measurement
+The speciﬁc heat capacity was measured using a conven-
+tional diﬀerential scanning calorimeter (DSC) at the Institute
+of Multidisciplinary Research for Advanced Materials,
+Tohoku University. The measurement was made under an
+atmosphere of high purity nitrogen with a ﬂow rate of 50 ml/
+min. The speciﬁc heat capacity of sapphire was used as a
+reference. The DSC curve was analyzed by the enthalpy
+method. The experimental details and the data processing of
+DSC measurements have been reported elsewhere 14) and are
+not repeated here.
+3. Results and Discussion
+Figure 2 shows the typical temperature response curve for
+single-crystal GaN obtained in this study. The temperature
+increases rapidly and reaches a maximum value within 7 ms.
+The time required to reach half the value of the maximum
+Pulse laser
+InSb infrared detector
+Sample holder
+Sample Thin gold layer
+Thin carbon layer
+Fig. 1 Schematic diagram of the sample ar-
+rangement in a vertical-type laser ﬂash appa-
+ratus.
+0
+Temperature response (a.u.)
+Time, t/ µs
+GaN at room temperature
+2000015000100005000
+Fig. 2 Measured temperature response of GaN
+with 1 mm thickness along the c axis at room
+temperature.
+GaN c axis
+0
+50
+100
+150
+200
+Thermal diffusivity, α / 10
+-6
+ m
+2
+s
+-1
+CopperSapphire6H-SiC
+Fig. 3 Comparison of thermal diﬀusivity val-
+ues of GaN and 6H-SiC, which are obtained in
+this study, with those of sapphire and copper.
+High Thermal Conductivity of Gallium Nitride (GaN) Crystals Grown by HVPE Process 2783
+
+--- PAGE 3 ---
+temperature rise, t 1=2, is estimated to be 1.64 ms, which is
+very short and is approximately twice the laser pulse width.
+This phenomenon is known as the pulse width eﬀect and is a
+typical characteristic of laser ﬂash measurements of high
+thermal diﬀusivity samples. 16) In such a case, equation (1)
+gives an overestimation of the thermal diﬀusivity value. For
+this reason, we also carried out thermal diﬀusivity measure-
+ments of pure copper (thermal conductivity = 398 W/mK)
+with diﬀerent thicknesses in the range of 0.889 to 3.179 mm.
+The pulse width eﬀect was found to be insigniﬁcant in the
+measurement of copper disks with a thickness larger than
+2.44 mm. On the basis of these results, a correction factor
+could be determined for thin samples with a thickness of less
+than 1 mm. Hence, the pulse width eﬀect for the measure-
+ments of GaN was corrected with reference to copper.
+The thermal diﬀusivity values of GaN and SiC at room
+temperature are shown in Fig. 3 together with those of
+sapphire and pure copper, which are known as high thermal
+conductivity materials. 17) The thermal diﬀusivity of GaN
+obtained in this study is 98:6 /C2 10/C06 m2/s at room temper-
+ature, whereas the thermal diﬀusivity of 6H-SiC is
+198 /C2 10/C06 m2/s at room temperature.
+The thermal diﬀusivity measurements were also made
+above the room temperature up to 849 K. The thermal
+expansion coeﬃcient of 3:53 /C2 10/C06 K/C01 was obtained for
+GaN along the c axis. This clearly indicates that the change in
+the thickness of GaN due to thermal expansion is negligible
+and thus no correction due to the sample thickness is needed
+for estimating the thermal diﬀusivity using equation (1) at
+elevated temperatures. The thermal diﬀusivity of GaN is
+plotted in Fig. 4 as a function of temperature. The measure-
+ments are repeated ﬁve times at the measured temperature.
+From this ﬁgure, one can clearly see a good reproducibility in
+the results. The thermal diﬀusivity of GaN is found to
+decrease with increasing temperature and it may be repre-
+sented with an uncertainty of /C61:8%13) by the following
+equation:
+/C11 ¼ 939T /C0 201 /C2 10/C05 m2/s ð2Þ
+The measured DSC signal of GaN is shown in Fig. 5 along
+with two other curves of the reference material sapphire and
+an empty cell. It may be noted that the value of the speciﬁc
+heat capacity of the sample, Cps, can be estimated using the
+following equation:
+Cps ¼ Cpr Wr SsWsSr ð3Þ
+where Ws is the weight of the sample and Ss is the area
+between the DSC curves of GaN and the empty cell. The
+subscript r denotes the reference material, which is sapphire
+in this case. Sr is the area between the DSC curves of the
+reference material and the empty cell. The data obtained for
+the speciﬁc heat capacity of GaN are shown in Fig. 6 as open
+circles. Recently, Jacob et al. 18) have obtained an empirical
+equation to calculate the heat capacity of GaN above room
+temperature. This equation is valid in the temperature range
+of 350 to 1075 K and is represented as
+Cp ¼ 74:424 /C0 0:00106T þ 46720=T2
+/C0 685:9=T0:5 J/molK ð4Þ
+Equation (4) has also been plotted in Fig. 6 as a solid line for
+the purpose of comparison. The measured values in this study
+are well represented by eq. (4). Therefore, in order to obtain
+the value of the thermal conductivity of GaN, equation (4)
+was used to estimate the value of the speciﬁc heat capacity
+for temperatures ranging from room temperature to 849 K.
+The thermal conductivity /C21 can be estimated using thermal
+diﬀusivity ( /C11) and speciﬁc heat capacity ( CP) data with the
+help of the following equation (5):
+/C21 ¼ /C11/C26Cp ð5Þ
+where /C26 is the density of the material. As the value of the
+thermal expansion coeﬃcient of GaN is very small
+(3:53 /C2 10/C06 K/C01), a constant density (6.15 g/cm 3)1) has
+been used to estimate the thermal conductivity by using
+equation (5). The calculated thermal conductivities of GaN,
+for comparison, are shown in Fig. 7 as a function of the
+temperature along with the results of SiC. The thermal
+conductivity of GaN decreases almost exponentially with
+increase in temperature. This is obvious because the density
+and speciﬁc heat are almost constant; however, thermal
+diﬀusivity changes exponentially with temperature (Fig. 4),
+as mentioned before. The thermal conductivity of GaN is
+found to rapidly decrease with increasing temperature. The
+data obtained by Sichel and Pankov 2) also suggests the
+decreasing trend in thermal conductivity with increasing
+temperature above room temperature. Slack et al. 8) and
+Jezowski et al. 9) have presented a negative temperature
+coeﬃcient of thermal conductivity above approximately 20
+and 45 K, respectively, since the contribution of the Umklapp
+300
+0
+20
+40
+60
+80
+100
+120
+ GaN c axis
+Thermal diffusivity, α / 10
+-6
+m
+2
+s
+-1
+Temperature, T/K 
+900800700600500400
+Fig. 4 Thermal diﬀusivity values of GaN
+along the c axis as a function of temperature.
+The ﬁtted line is expressed by /C11 ¼
+93:85
+T/C0201 /C2 10/C06 m2 s/C01.
+5000
+-2
+0
+2
+4
+6
+8
+10
+ GaN       65.58 mg
+ Sapphire 92.39 mg
+ Empty cell
+DSC signal (a.u.)
+Elapsed time, t /s 
+6000
+Fig. 5 DSC signals of GaN (65.58 mg), sap-
+phire (92.39 mg), and empty platinum cell in
+the temperature range of 548 to 598 K.
+300
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+ Present work
+ Jacob et al.
+Specific heat capacity, Cp/ Jg-1K-1 
+Temperature, T/K 
+800700600500400
+Fig. 6 Speciﬁc heat capacity values (open
+circle) of GaN using DSC. The solid line is
+obtained from the data of Jacob et al.18)
+2784 H. Shibata et al.
+
+--- PAGE 4 ---
+processes may dominate in this temperature range. The value
+of thermal conductivity obtained in the present study has
+been compared with the reported values of the free-standing
+bulk-shaped samples. The obtained thermal conductivity of
+253 W/mK in this study at room temperature is higher than
+those previously reported. The major impurity in the present
+sample is silicon ( 2:1 /C2 1017 cm/C03), and the dislocation
+density is approximately 5 /C2 106 cm/C02. However, the sample
+used by Sichel and Pankove, 2) which has a thermal
+conductivity value of approximately 130 W/mK, had many
+impurities as pointed out by Slack et al. 8) The thermal
+conductivity value of 200 W/mK was obtained by Slack et
+al.8) for a GaN sample with impurities of oxygen ( 2:1 /C2
+1016 cm/C03) and silicon ( 0:37 /C2 1016 cm/C03). Jezowski et al. 9)
+reported the impurities and Ga vacancy (O: 1 /C2 1020 cm/C03,
+Si: 1 /C2 1017 cm/C03,H : 7 /C2 1017 cm/C03,C : 1 /C2 1019 cm/C03, Mg:
+1 /C2 1018 cm/C03, Ga vacancy: 1 /C2 1018 cm/C03) in their sample
+and reported a thermal conductivity of approximately
+226 W/mK. Florescu et al.5) reported a carrier concentration
+of 6:9 /C2 1016 cm/C03 in the sample and a thermal conductivity
+of approximately 195 W/mK. The data on the impurities,
+dislocation density, and Ga vacancy in all the reported
+samples, which show high thermal conductivity, are not
+suﬃcient to make a quantitative comparison among the
+measured values of thermal conductivity. However, it may be
+concluded that the high thermal conductivity value of GaN,
+which has been obtained in this study, is attributed to the low
+concentration of impurities and low dislocation density. It
+should be noted, as shown in Fig. 7, that the temperature
+variation of SiC reported by Nilsson et al. 19) is close to the
+GaN case.
+4. Summary
+The thermal diﬀusivity of single-crystal GaN grown by the
+HVPE process was measured not only at room temperature
+but also at high temperatures of up to 849 K using the
+vertical-type laser ﬂash method. The results were summa-
+rized as a function of the temperature. The measurement of
+the thermal expansion of GaN along the c axis clearly
+indicates that no correction due to the sample thickness is
+needed for estimating the thermal diﬀusivity value; this is
+because the thermal expansion coeﬃcient of GaN is very low
+(3:53 /C2 10/C06 K/C01).
+The speciﬁc heat capacity of GaN was also measured using
+a diﬀerential scanning calorimeter in order to obtain the
+values of the thermal conductivity of GaN as a function of
+temperature. The thermal properties of single-crystal GaN at
+room temperature, which are obtained in this study, are
+summarized in Table 1 together with those of SiC for
+comparison. The thermal conductivity value of 253 W/mK
+for GaN along the c axis is the highest reported value among
+the previously reported ones for single-crystal GaN; this
+corresponds to approximately 60% of the value reported for
+SiC. Although thermal properties of single-crystal GaN are
+known to be very sensitive to defects, the present results at
+least suggest that the thermal conductivity value of single-
+crystal GaN could be signiﬁcantly improved when a perfect
+crystal is produced, which is the case in the current study. It is
+also worth mentioning that GaN is undoubtedly one of the
+candidates for next generation high-power-switching devices
+due to its high thermal conductivity.
+Acknowledgement
+This project was supported by Japan Science and Tech-
+nology Agency and the MEXT program ‘ ‘Development of
+Growth Method of Semiconductor Crystals for Next Gen-
+eration Solid State Lighting.’ ’ The authors are grateful to Mr.
+Yasuhiro HOSHINO and Mr. Ryo OKADA, undergraduates
+of the faculty of engineering, IBARAGI University, for their
+help in the thermal diﬀusivity measurements. The authors
+appreciate the permission granted for the use of the data of
+speciﬁc heat capacity of GaN provided by Professor K. T.
+Jacob (Indian Institute of Science).
+REFERENCES
+1) M. E. Levinshtein, S. L. Rumyantsev and M. S. Shur: Properties of
+advanced semiconductor materials: GaN, AlN, InN, BN, SiC, SiGe ,
+(John Wily & Sons, U.K., 2001) 1–23, 93–137.
+2) E. K. Sichel and J. I. Pankove: J. Phys. Chem. Solids 38 (1977) 330.
+3) G. A. Slack: J. Phys. Chem. Solids 34 (1973) 321–335.
+4) A. Witek: Diamond and Related Materials 7 (1998) 962–964.
+5) D. I. Florescu, V. M. Asnin, F. H. Pollak, R. J. Molnar and C. E. C.
+Wood: J. Appl. Phys. 88 (2000) 3295–3300.
+6) D. I. Florescu, V. M. Asnin, F. H. Pollak, A. M. Jones, J. C. Ramer, M.
+J. Schuraman and I. Ferguson: App. Phys. Lett. 77 (2000) 1464–1466.
+7) C.-Y. Luo, H. Marchand, D. R. Clarke and S. P. DenBarrs: App. Phys.
+Lett. 75 (1999) 4151–4153.
+8) G. A. Slack, L. J. Schowalter, D. Morelli and J. A. Freitas Jr.: J. Crystal
+Growth 246 (2002) 287–298.
+9) A. Jezowski, B. A. Danilchenko, M. Bockowski, I. Grzegory, S.
+Krukowski, T. Suski and T. Paszkiewicz: Solid State Comm. 128
+200
+50
+100
+150
+200
+250
+300
+350
+400
+450
+Present work
+ GaN along c axis
+ 6H-SiC
+Literature value
+ 6H-SiC by Nilsson et al.
+ GaN by Sichel and Pankove
+Thermal conductivity, λ / Wm
+-1
+K
+-1
+Temperature, T/K 
+900800700600500400300
+Fig. 7 Thermal conductivity values of GaN as a function of temperature
+together with the values reported by Sichel and Pankove. 2) The ﬁlled
+square mark shows the thermal conductivity of SiC-6H estimated from the
+measured thermal diﬀusivity data in this study. The broken line is the data
+from Nilsson et al.19) given by /C21 ¼ 61100T/C0115 W/mK.
+Table 1 Summary of the thermal properties of GaN and 6H-SiC at room
+temperature obtained in this study.
+Sample
+Speciﬁc heat
+capacity
+(J/gK)
+Density
+(g/cm3)
+Thermal
+diﬀusivity
+(/C210/C06 m2/s)
+Thermal
+conductivity
+(W/mK)
+GaN
+(along the c
+axis)
+0.417/C3 6.15/C3/C3 98.6 253
+6H-SiC 0.69 /C3/C3 3.21/C3/C3 198 438
+/C3obtained from equation (4) and /C3/C3taken from Ref. 1).
+High Thermal Conductivity of Gallium Nitride (GaN) Crystals Grown by HVPE Process 2785
+
+--- PAGE 5 ---
+(2003) 69–73.
+10) H. Ohta, T. Tsukada, Y. Tomota, H. Shibata, G. Ogura and Y. Waseda:
+J. Ceram. Soc. Japan, Inter. Edition 99 (1991) 471–476.
+11) H. Shibata, H. Ohta, A. Suzuki and Y. Waseda: Mater. Trans. 41 (2000)
+1616–1620.
+12) T. Nishi, H. Shibata, H. Ohta, N. Nishiyama and Y. Waseda: Phys. Rev.
+B 70 (2004) 174204-1–174204-5.
+13) T. Nishi, H. Shibata, H. Ohta and Y. Waseda: Metall. Trans. A 34A
+(2003) 2801–2807.
+14) T. Nishi, H. Shibata, H. Ohta, N. Nishiyama, A. Inoue and Y. Waseda:
+J. Jpn. Inst. Met. 68 (2004) 499–502. (in Japanese).
+15) W. J. Parker, R. J. Jenkins, C. P. Butler and G. L. Abbott: J. Appl. Phys.
+32 (1961) 1679–1684.
+16) T. Azumi and Y. Takahashi: Rev. Sci. Instrum. 52 (1981) 1411–1413.
+17) Thermophysical properties handbook , ed. by Japan Society of
+Thermophysical Properties (Yokendou, Tokyo, 1990) 23–28.
+18) K. T. Jacob, S. Singh and Y. Waseda (submitted to J. Mater. Res.).
+19) O. Nilsson, H. Mehling, R. Horn, J. Fricke, R. Hofmann, S. G. Muller,
+R. Eckstein and D. Hofmann: High Temperature-High Pressures 29
+(1997) 73–79.
+2786 H. Shibata et al.

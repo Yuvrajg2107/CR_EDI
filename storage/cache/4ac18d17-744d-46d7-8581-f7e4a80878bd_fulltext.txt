@@ -1,0 +1,591 @@
+--- PAGE 1 ---
+1
+Power Minimization for Multi-cell Uplink NOMA
+with Imperfect SIC
+Ming Zeng, Wanming Hao, Octavia A. Dobre, Fellow, IEEE, Zhiguo Ding, Fellow, IEEE
+and H. Vincent Poor, Fellow, IEEE
+Abstract—In this paper, we investigate a multi-cell uplink
+non-orthogonal multiple access (NOMA) system with imperfect
+successive interference cancellation (SIC). The objective of the
+formulated optimization problem is to minimize the total power
+consumption under users’ quality-of-service constraints. The
+considered problem is ﬁrst transformed into a linear program-
+ming problem, upon which centralized and distributed optimal
+solutions are proposed. Numerical results are presented to verify
+the performance of the proposed solutions and evaluate the
+impact of imperfect SIC on the system performance.
+Index Terms—NOMA, uplink, multi-cell, power minimization,
+imperfect SIC.
+I. I NTRODUCTION
+Recently, non-orthogonal multiple access (NOMA) has re-
+ceived great attention as a promising radio access technology
+for 5G and beyond networks [1]–[3]. In NOMA, users are
+multiplexed in the power domain, and thus, the role of power
+allocation (PA) becomes more important when compared with
+orthogonal multiple access (OMA) [4]. One of the crucial
+topics on the PA studies is about spectral efﬁciency (SE), and
+existing works have shown that NOMA can achieve higher SE
+than OMA via appropriate PA [5]–[8].
+In addition to SE, power consumption is a key criterion.
+Indeed, power minimization has been considered for various
+NOMA systems [9]–[17]. More speciﬁcally, the total power
+minimization problem under quality-of-service (QoS) require-
+ments was studied for single-antenna multi-carrier NOMA
+systems in [9], [10], which involves a joint allocation of sub-
+carrier and power. The authors in [9] proved its NP-hardness,
+and proposed an efﬁcient algorithm via convex relaxation.
+The authors in [10] ﬁrst provided the optimal PA under ﬁxed
+sub-carrier assignments, and on this basis, proposed a low-
+complexity joint sub-carrier and PA algorithm. Additionally,
+a multiple-input multiple-output (MIMO) NOMA system was
+studied in [11], where the authors proposed a joint PA and
+receive beamforming scheme. The authors in [12] further
+applied vector-perturbation to MIMO-NOMA systems, and
+proposed a suboptimal joint beamforming and PA strategy.
+Note that the aforementioned works focused on single-cell
+systems. Multi-cell NOMA systems were considered in [13]
+M. Zeng is with Laval University, Canada (e-mail: mzeng@mun.ca).
+O. A. Dobre is with Memorial University, Canada (e-mail: odobre.mun.ca).
+W. Hao is with Zhengzhou University, China (e-mail:
+wmhao@hotmail.com).
+Z. Ding is with The University of Manchester, UK (e-mail:
+zhiguo.ding@manchester.ac.uk).
+H. V . Poor is with Princeton University, USA (e-mail: poor@princeton.edu).
+and [14], where closed-form power minimization solutions
+were derived. The authors in [15] further studied the power
+minimization for a multi-cell multi-carrier NOMA system. A
+centralized power control algorithm with ﬁxed user assignment
+was developed ﬁrst, upon which a greedy user clustering and
+PA scheme was proposed. In addition, power minimization has
+also been considered for cognitive radio [16] and distributed-
+antenna [17] based NOMA systems.
+Note that the above works [9]–[17] on power minimization
+focused on downlink systems. Power allocation is of more
+signiﬁcance for uplink systems, since user terminals are power
+constrained [18]–[21]. In this regard, [18] considered a power
+minimization precoding problem for a MIMO-NOMA uplink
+system, and proposed a suboptimal joint design of precoders
+and equalizers. Further, [19] aimed to minimize the total radio
+resource consumption cost, including the cost for the channel
+usage and that for all sensors’ energy consumption under
+given data delivery requirements. Additionally, [20] studied
+outage constrained resource allocation for uplink NOMA, and
+proposed a suboptimal iterative solution based on successive
+convex approximation. The result was further extended to a
+MIMO-NOMA scenario in [21]. Note that the works [18]–
+[21] mainly focus on single-cell scenarios.
+Research on power minimization for uplink NOMA systems
+is still at an incipient stage, and more effort is required in this
+direction. To this end, we consider the power minimization
+for a multi-cell uplink NOMA system in this paper. In par-
+ticular, imperfect successive interference cancellation (SIC) is
+taken into account. This further differentiates our work from
+[19], which assumes perfect SIC. The formulated sum power
+minimization problem under the users’ QoS requirements is
+ﬁrst transformed into a linear programming problem. Then,
+a closed-form solution is derived, which requires global in-
+formation at a central entity. To reduce the signalling over-
+head, a distributed algorithm is further proposed, which is
+guaranteed to converge to an optimal solution if exists. This
+again differentiates our work from [19], which only provides
+a centralized sub-optimal solution to its formulated problem.
+The presented numerical results show that: 1) NOMA with
+perfect SIC outperforms OMA for multi-cell uplink systems;
+2) the performance of NOMA deteriorates with the imperfect
+SIC coefﬁcient, and it can even become worse than OMA if
+the coefﬁcient is too large; and 3) the proposed distributed
+solution converges to the optimal solution within a few iter-
+ations, yielding substantial signalling overhead savings when
+compared with the centralized one.
+The rest of the paper is organized as follows: Section II in-
+arXiv:2007.10001v1  [cs.IT]  20 Jul 2020
+
+--- PAGE 2 ---
+2
+troduces the system model and problem formulation; Sections
+III and IV present the proposed centralized and distributed
+solutions, respectively; Section IV shows simulation results,
+whereas Section VI concludes the paper.
+II. S YSTEM MODEL AND PROBLEM FORMULATION
+A. System Model
+In this paper, we consider an uplink NOMA system with
+M cells. Denote the cell set by M ={1,··· ,M}. In cell
+m∈M , there exists a base station (BS), which serves Nm
+users using NOMA. Denote the user set in cell m byNm =
+{1,··· ,Nm}. The total number of users in the system is then
+given by N = ∑Mm=1Nm.
+For m,m′ ∈ Mand n∈ Nm, denote the channel gain
+between BS m′ and user n from BS m by hn,m,m′. Let
+pn,m be the transmit power for user n at cell m, satisfying
+pn,m≤ pmaxn,m, where pmaxn,m is the maximum transmit power.
+We consider universal frequency reuse among the cells, and
+thus, each BS receives inter-cell interference from users in
+other cells. The inter-cell interference received by BS m is
+given by
+Im =
+M∑
+m′=1,m′⁄=m
+∑
+n′∈Nm′
+pn′,m′hn′,m′,m. (1)
+Within each cell, users are served using NOMA, and SIC
+is adopted at the BS to mitigate the inner-cell interference.
+Here we consider that users with better channel gains are
+decoded ﬁrst at the BS. Note that the analysis in this paper can
+be directly applied to other decoding orders. Without loss of
+generality, we assume that users in each cell m are arranged
+in an ascending order, i.e.,
+h1,m,m≤···≤ hNm,m,m. (2)
+In practice, due to hardware limitation, channel estimation
+error, low signal quality, etc., decoding error of the interfering
+signals may occur. As a result, residual interference may
+exist after SIC, referred to as imperfect SIC. According to
+[7], [22]–[24], the residual interference from imperfect SIC
+can be modeled as a linear function of the power of the
+interfering signals, while the coefﬁcient can be attained via
+long term measurements. Then, the inner-cell interference for
+user n,n∈N m is given by [7], [22]–[24]
+ˆIn,m =
+n−1∑
+n′=1
+pn′,mhn′,m,m +β
+Nm∑
+n′=n+1
+pn′,mhn′,m,m, (3)
+whereβ∈ [0, 1] denotes the coefﬁcient of imperfect SIC, and
+a higherβ means more interference.1 On the other hand, when
+β = 1, the inter-user interference is not cancelled at all. This
+is clearly the worst case scenario, and the analysis under such
+a setup can serve as a lower bound on any practical NOMA-
+based scenario.
+1Here all the users with residual interference are assumed to use the same
+coefﬁcient β for simplicity. Note that different coefﬁcients can also be used
+for different users. Indeed, the analysis carried in the paper can be generalized
+to the case with an arbitrary choice of β values for the users.
+Combining (1) and (3), the signal-to-interference-plus-noise
+ratio (SINR) of user n,n∈N m is given by
+γn,m = pn,mhn,m,mˆIn,m +Im +σ2m, (4)
+where σ2m denotes the noise power for cell m.
+B. Problem Formulation
+We aim to minimize the overall transmit power of all users
+under their target minimum SINR constraints and maximum
+transmit power constraints. The considered problem is formu-
+lated as follows:
+min
+pn,m
+∑
+m∈M
+∑
+n∈Nm
+pn,m (5a)
+s.t. γn,m≥γminn,m,∀m∈M,n∈N m (5b)
+0≤pn,m≤pmaxn,m,∀m∈M,n∈N m, (5c)
+where (5b) and (5c) denote the minimum SINR constraints
+and maximum power constraints, respectively.
+III. C ENTRALIZED POWER CONTROL
+In (5), the only non-convex constraint is (5b). To handle it,
+we rewrite it as follows:
+pn,mhn,m,m≥ ( ˆIn,m +Im +σ2m)γminn,m,∀m∈M,n∈N m
+(6)
+which is an afﬁne constraint.
+By substituting (5b) with (6), (5) can be re-written as
+follows:
+min
+pn,m
+∑
+m∈M
+∑
+n∈Nm
+pn,m (7a)
+s.t. (6), (5c). (7b)
+It can be seen that (7) is a linear programming problem, and
+thus, can be efﬁciently solved using the simplex method or
+convex optimization methods, e.g., the interior-point method.
+Nonetheless, these numerical methods do not shed light into
+how the users interact with each other. In the following, we
+focus on ﬁnding a closed-form solution.
+First, we rewrite the transmit power for all users in a vector
+form, and deﬁne
+p = [p1,··· , pm,··· , pM ]T, (8)
+where pm = [p1,m,··· ,pn,m,··· ,pNm,m] denote the power
+values for users in cell m. Then, the SINR constraints (6) can
+be re-expressed in matrix form as follows:
+[IN×N− B] p = u, (9)
+where IN×N is the N×N identity matrix. Besides, B is an
+N×N non-negative matrix, whose (i,j )-th element is given
+by (10) at the top of next page.
+Likewise, the i-th component of u is given by
+u(i) = γn,mσ2m
+hn,m,m
+,∀i =
+m−1∑
+m′=1
+Nm′ +n,n≤Nm. (11)
+
+--- PAGE 3 ---
+3
+B(i,j ) =
+
+
+
+0, if i =j
+γn,mhk,m,m
+hn,m,m , if i = ∑m−1m′=1Nm′ +n,j = ∑m−1m′=1Nm′ +k,k<n ≤Nm
+βγn,mhk,m,m
+hn,m,m , if i = ∑m−1m′=1Nm′ +n,j = ∑m−1m′=1Nm′ +k,n<k ≤Nm
+γn,mhk,mj ,m
+hn,m,m , if i =
+m−1∑
+m′=1
+Nm′ +n,j =
+mj−1∑
+m′=1
+Nm′ +k,mj⁄=m,n≤Nm,k≤Nmj
+(10)
+B and u are referred to as the normalized interference
+matrix and noise vector, respectively. It is assumed that B is
+an irreducible matrix. Based on the Perron-Frobenius Theorem
+[25], B has a positive real eigenvalue,λB, satisfyingλB≥|λ|
+for any eigenvalueλ⁄=λB.λB is called the Perron-Frobenious
+eigenvalue of B, and is associated with strictly positive eigen-
+vectors. According to the Perron-Frobenius Theorem [25], a
+non-negative solution p to the inequality (9) exists for any
+u≥ 0, u⁄= 0, if and only if λB < 1. Moreover, the optimal
+solution p⋆ is unique, and can be obtained by
+p⋆ = [IN×N− B]−1 u. (12)
+Note that to determine the feasibility of problem (7), we
+need to consider the maximum power constraint (5c) as well.
+Under the condition that a non-negative p⋆ exists, (7) is feasi-
+ble if and only if p⋆(i)≤pmaxn,m,i = ∑m−1m′=1Nm′ +n,n≤Nm
+holds for all users.
+Remark 1: It has been shown that the sum rate maximization
+problem is NP-hard when inner-cell interference exists [26]. In
+contrast, the corresponding sum power minimization problem
+can be solvable as shown above. This difference can be
+explained by the monotonicity. For the sum rate maximization
+problem, increasing the rate of one user often yields more
+interference to other users, thus lowering their rates. As a
+result, the monotonicity is unclear, and how to balance the
+rates among users is complicated. For the considered power
+minimization problem, lowering the power of one user also
+reduces the interference to other users, thus lowering their
+power requirement. As a result, the monotonicity exists, which
+limits each user to transmit with the minimum required power.
+IV. D ISTRIBUTED POWER CONTROL
+The centralized power control requires global information
+at the BSs or a central entity, which involves a large amount
+of signalling overhead, especially for large-scale multi-cell
+networks. To reduce the signalling overhead, we propose
+a distributed iterative power control algorithm, which only
+requires local information at each BS.
+Speciﬁcally, the proposed distributed iterative power control
+algorithm works as follows: we ﬁrst set the power values for
+all users to zero, i.e., p = 0; then, we update the power
+values for the cells one by one based on (16) given below,
+while keeping the power values for other cells ﬁxed; this
+procedure is repeated until the SINR constraints for all users
+are satisﬁed under given threshold or the power constraint
+for any user is violated. Note that whenever the latter case
+occurs, the considered problem is infeasible. The pseudo-code
+is summarized in Algorithm 1.
+Now we show in detail how each cell updates the power
+values for its associated users. Without loss of generality, we
+consider cell m. The power update is conducted when the
+power values for users in other cells are ﬁxed. As a result, Im
+is ﬁxed and known.
+Similar to (9), the SINR constraints (6) for users in cell m
+can be rewritten in a matrix form as follows:
+[INm×Nm− Bm] pTm = um, (13)
+where INm×Nm is the Nm×Nm identity matrix. Besides,
+Bm is an Nm× Nm non-negative matrix, whose (i,j )-th
+component is given by
+Bm(i,j ) =
+
+
+
+0, if i =j
+γi,mhj,m,m
+hi,m,m , if i>j
+βγi,mhj,m,m
+hi,m,m , if i<j
+. (14)
+Likewise, the i-th component of u is given by
+um(i) = γi,m(Im +σ2m)hi,m,m . (15)
+Accordingly, the unique optimal solution p⋆m is given by
+p⋆mT = [INm×Nm− Bm]−1 um. (16)
+A. Convergence
+Here we only consider the case when the considered
+problem is feasible. Before showing the convergence of the
+proposed algorithm, we ﬁrst introduce the following deﬁnition:
+Deﬁnition 1: The interference function I(p) is standard if
+for all p≥ 0, the following properties hold:
+• Positivity: I(p)> 0;
+• Monotonicity: if p≥ p′, then I(p)> I(p′);
+• Scalability: for all α> 1, αI(p)> I(αp).
+Note that I(p) = ( I1(p),··· , IN (p)) is a vector-valued
+function, with Ii(p) denoting the effective interference that
+user i must overcome. Since both the inter-cell and inner-
+cell interferences considered in this paper are afﬁne, it can
+be easily veriﬁed that the corresponding interference function
+satisﬁes the three properties of standard interference function.
+Therefore, the corresponding interference function is standard,
+and according to [27, Th. 2], the proposed algorithm is
+guaranteed to converge to the optimal solution.
+B. Distributed Implementation
+The proposed algorithm is distributed since each BS m only
+requires the following two kinds of local information:
+
+--- PAGE 4 ---
+4
+Algorithm 1: Proposed Distributed Iterative Power Control
+Algorithm (DIPCA).
+1 Initialize ε⋆← 10−6; ε← 1; p(0)← 0; indicator← 0;
+l← 1;
+2 while ε≥ε⋆ do
+3 form← 1 : M do
+4 p(l)m ← [INm×Nm− Bm]−1 um;
+5 forn← 1 : Nm do
+6 if p(l)m (n)>p maxn,m or p(l)m (n)< 0 then
+7 indicator← 1;
+8 break;
+9 end if
+10 end for
+11 end for
+12 if indicator = 1 then
+13 break;
+14 end if
+15 ε←| p(l)− p(l−1)|22;
+16 l←l + 1;
+17 end while
+• the channel gains between each BS and its associated
+users;
+• the interference plus noise power at each BS.
+It is clear that such information can be acquired within cell
+m. On this basis, the power control at BS m can be performed
+locally according to (16).
+V. S IMULATION RESULTS
+In this section, simulations are conducted to verify the
+accuracy of the proposed solutions, and evaluate the effect
+of imperfect SIC on the system performance. The default
+simulation parameters are as follows: There are three cells,
+each with three users, namely M = 3 and Nm = 3. The cell
+radius is 100 m, and users are randomly uniformly distributed
+within each cell. The pathloss model is 30.6 + 36.7 log10(d),
+where d is the distance in m. The system bandwidth is 10
+MHz, while the noise power spectral density is−174 dBm/Hz.
+The maximum power constraint for each user is 30 dBm.
+Unless mentioned explicitly, results are averaged over 104
+random trials.
+To show how the imperfect SIC coefﬁcient β affects the
+performance of NOMA systems, we adopt four different β
+values, i.e., β = 0, 0.05, 0.1 and 0.15. Moreover, we also
+adopt OMA with equal degrees of freedom for users within
+the same cell as a baseline. Due to orthogonality within each
+cell, users only receive inter-cell interference. The optimal
+solution can be obtained based on (12) as well, after modifying
+matrices B and u.
+In simulation, it was found that the obtained results from
+the centralized solution, distributed solution and interior-point
+method are the same for NOMA, which shows the accu-
+racy of the proposed centralized and distributed solutions.
+Accordingly, we only use results from the centralized power
+control as a representative for NOMA in Figs. 1 and 2.
+-5 -4 -3 -2 -1 0 1 2 3 4 5
+Minimum SINR (dB)
+0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1
+Outage probability
+OMA
+NOMA: =0.15
+NOMA: =0.1
+NOMA: =0.05
+NOMA: =0
+Fig. 1: Outage probability versus minimum SINR
+requirement γminn,m for each user.
+More speciﬁcally, Fig. 1 illustrates how the outage probability
+varies with the users’ minimum SINR requirement for both
+NOMA and OMA. Note that outage occurs whenever the
+considered problem is infeasible, i.e., there exist no power
+values satisfying the constraints. It is clear that NOMA with
+perfect SIC, i.e., β = 0 achieves lower outage probability
+than OMA under any minimum SINR requirement, which
+shows the superiority of NOMA over OMA. Besides, NOMA
+with β = 0.05, 0.1, 0.15 also outperforms OMA under low
+minimum SINR requirement, but becomes inferior to OMA
+under high minimum SINR requirement. This is because
+under such conditions, the residual inter-user interference from
+imperfect SIC is severe, which leads to high outage probability.
+Figure 2 shows how the required sum power varies with
+the users’ minimum SINR requirements for both NOMA and
+OMA. For a fair comparison, only the trials that lead to feasi-
+ble solutions for all minimum SINR requirements under both
+NOMA and OMA are included. Meanwhile, only the results
+under γminn,m≤ 0 dB are considered, since the feasible trial set
+under γminn,m≥ 1 is empty according to Fig. 1. As expected,
+the required sum power increases with the minimum SINR
+requirement for both NOMA and OMA. Meanwhile, NOMA
+with perfect SIC outperforms OMA under any minimum SINR
+requirement, which again illustrates the superiority of NOMA
+over OMA. However, the required sum power grows with β
+under NOMA, due to increased residual inter-user interference
+from imperfect SIC. In particular, NOMA with β = 0 .15
+consumes more power than OMA once γminn,m ≥ −1.5 dB.
+Figure 3 plots the number of iterations required for the
+proposed distributed iterative power control algorithm to con-
+verge. Here only a single trial is considered, and the minimum
+SINR requirement is set to -2.5 dB. It can be seen that after
+the initial allocation, only ﬁve iterations are needed for the
+proposed distributed algorithm to converge, which shows its
+effectiveness. Note that an iteration here means that all cells
+update their power values sequentially.
+
+--- PAGE 5 ---
+5
+-5 -4 -3 -2 -1 0
+Minimum SINR (dB)
+0
+0.01
+0.02
+0.03
+0.04
+0.05
+0.06
+0.07
+0.08
+0.09Sum power (W)
+OMA
+NOMA: =0.15
+NOMA: =0.1
+NOMA: =0.05
+NOMA: =0
+-5 -4.8 -4.6
+1.1
+1.2
+1.3
+1.4
+1.5
+10-3
+Fig. 2: Sum power versus minimum SINR requirement γminn,m
+for each user.
+1 2 3 4 5 6
+Number of iterations
+0
+0.5
+1
+1.5
+2
+2.5
+3
+3.5Sum power (W)
+10-3
+NOMA: =0.15
+NOMA: =0.1
+NOMA: =0.05
+NOMA: =0
+Fig. 3: Number of iterations required for the distributed
+power control algorithm to converge.
+VI. C ONCLUSION
+In this paper, the sum power minimization problem has been
+investigated for a multi-cell uplink NOMA system under the
+minimum QoS constraint for each user. Universal frequency
+reuse and imperfect SIC were assumed, which lead to inter-
+cell and inner-cell interference, respectively. The formulated
+problem was ﬁrst transformed into be a linear programming
+problem, and further, centralized and distributed solutions
+were derived. Presented numerical results showed that NOMA
+with perfect SIC outperforms OMA in terms of sum power
+consumption and outage probability. However, the gain de-
+clines as the imperfect SIC coefﬁcient β increases, and even
+disappears whenβ is large enough. Additionally, the proposed
+distributed solution converges to the optimal solution within a
+few iterations, which can yield substantial signalling overhead
+savings when compared with the centralized one.
+REFERENCES
+[1] S. M. R. Islam, et al., Non-Orthogonal Multiple Access (NOMA): How
+It Meets 5G and Beyond . New Jersey, USA: Wiley 5G Ref, 2019.
+[2] X. Li, J. Li, and L. Li, “Performance analysis of impaired SWIPT
+NOMA relaying networks over imperfect weibull channels,” IEEE Syst.
+J., vol. 14, no. 1, pp. 669–672, 2020.
+[3] X. Li, et al., “Full-duplex cooperative NOMA relaying systems with I/Q
+imbalance and imperfect SIC,” IEEE Wireless Commun. Lett. , vol. 9,
+no. 1, pp. 17–20, 2020.
+[4] S. M. R. Islam, et al., “Resource allocation for downlink NOMA
+systems: Key techniques and open issues,” IEEE Wireless Commun.
+Mag., vol. 25, no. 2, pp. 40–47, Apr. 2018.
+[5] Z. Yang, et al., “A general power allocation scheme to guarantee
+quality of service in downlink and uplink NOMA systems,” IEEE Trans.
+Wireless Commun., vol. 15, no. 11, pp. 7244–7257, Nov. 2016.
+[6] M. Zeng, A. Yadav, O. A. Dobre, G. I. Tsiropoulos, and H. V . Poor,
+“On the sum rate of MIMO-NOMA and MIMO-OMA systems,” IEEE
+Wireless Commun. Lett., vol. 6, no. 4, pp. 534–537, Aug. 2017.
+[7] X. Wang, R. Chen, Y . Xu, and Q. Meng, “Low-complexity power allo-
+cation in NOMA systems with imperfect SIC for maximizing weighted
+sum-rate,” IEEE Access, vol. 7, pp. 94 238–94 253, Jul. 2019.
+[8] W. U. Khan, Z. Yu, S. Yu, G. A. S. Sidhu, and J. Liu, “Efﬁcient
+power allocation in downlink multi-cell multi-user NOMA networks,”
+IET Commun., vol. 13, no. 4, pp. 396–402, Feb. 2019.
+[9] L. Lei, D. Yuan, and P. Vrbrand, “On power minimization for non-
+orthogonal multiple access (NOMA),” IEEE Commun. Lett. , vol. 20,
+no. 12, pp. 2458–2461, Dec. 2016.
+[10] X. Li, C. Li, and Y . Jin, “Dynamic resource allocation for transmit power
+minimization in OFDM-based NOMA systems,” IEEE Commun. Lett. ,
+vol. 20, no. 12, pp. 2558–2561, Dec. 2016.
+[11] J. Cui, Z. Ding, and P. Fan, “Power minimization strategies in downlink
+MIMO-NOMA systems,” in Proc. IEEE ICC , May 2017, pp. 1–6.
+[12] L. Bai, et al., “Transmit power minimization for vector-perturbation
+based NOMA systems: A sub-optimal beamforming approach,” IEEE
+Trans. Wireless Commun., vol. 18, no. 5, pp. 2679–2692, May 2019.
+[13] Y . Fu, Y . Chen, and C. W. Sung, “Distributed power control for
+the downlink of multi-cell NOMA systems,” IEEE Trans. Wireless
+Commun., vol. 16, no. 9, pp. 6207–6220, Sep. 2017.
+[14] Z. Yang, C. Pan, W. Xu, Y . Pan, M. Chen, and M. Elkashlan, “Power
+control for multi-cell networks with non-orthogonal multiple access,”
+IEEE Trans. Wireless Commun., vol. 17, no. 2, pp. 927–942, Feb. 2018.
+[15] D. Ni, L. Hao, Q. T. Tran, and X. Qian, “Transmit power minimization
+for downlink multi-cell multi-carrier NOMA networks,” IEEE Commun.
+Lett., vol. 22, no. 12, pp. 2459–2462, Dec. 2018.
+[16] M. Zeng, G. I. Tsiropoulos, O. A. Dobre, and M. H. Ahmed, “Power
+allocation for cognitive radio networks employing non-orthogonal multi-
+ple access,” in Proc IEEE Globecom, Washington DC, USA, Dec. 2016.
+[17] J. Farah, A. Kilzi, C. A. Nour, and C. Douillard, “Power minimization
+in distributed antenna systems using non-orthogonal multiple access and
+mutual successive interference cancellation,” IEEE Trans. Veh. Technol.,
+vol. 67, no. 12, pp. 11 873–11 885, Dec. 2018.
+[18] H. Wang, R. Zhang, R. Song, and S. Leung, “A novel power mini-
+mization precoding scheme for MIMO-NOMA uplink systems,” IEEE
+Commun. Lett., vol. 22, no. 5, pp. 1106–1109, May 2018.
+[19] Y . Wu, C. Zhang, K. Ni, L. Qian, L. Huang, and W. Zhu, “Optimal
+resource allocation for uplink data collection in nonorthogonal multiple
+access networks,” Sensors, vol. 18, no. 8, pp. 25–42, Aug. 2018.
+[20] D. Tweed, M. Derakhshani, S. Parsaeefard, and T. Le-Ngoc, “Outage-
+constrained resource allocation in uplink NOMA for critical applica-
+tions,” IEEE Access, vol. 5, pp. 27 636–27 648, Nov. 2017.
+[21] D. Tweed, et al., “Dynamic resource allocation for uplink MIMO NOMA
+VWN with imperfect SIC,” in Proc. IEEE ICC , 2018, pp. 1–6.
+[22] H. Tabassum, et al., “Modeling and analysis of uplink non-orthogonal
+multiple access in large-scale cellular networks using poisson cluster
+processes,” IEEE Trans. Commun. , vol. 65, no. 8, pp. 3555–3570, Aug
+2017.
+[23] H. Sun, B. Xie, R. Q. Hu, and G. Wu, “Non-orthogonal multiple access
+with sic error propagation in downlink wireless mimo networks,” in Proc
+IEEE VTC, Sep. 2016, pp. 1–5.
+[24] X. Chen, et al., “Fully non-orthogonal communication for massive
+access,” IEEE Trans. Commun. , vol. 66, no. 4, pp. 1717–1731, Apr.
+2018.
+[25] E. Seneta, Non-Negative Matrices and Markov Chains, 2nd ed. Berlin,
+Germany: Springer-Verlag, 1981.
+[26] Z. Luo and S. Zhang, “Dynamic spectrum management: Complexity and
+duality,” IEEE J. Select. Areas Commun. , vol. 2, no. 1, pp. 57–73, Feb.
+2008.
+[27] R. D. Yates, “A framework for uplink power control in cellular radio
+systems,” IEEE J. Select. Areas Commun., vol. 13, no. 7, pp. 1341–1347,
+Sep. 1995.

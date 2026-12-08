@@ -1,105 +1,89 @@
-"""Safe Mathematical Reasoning Engine using SymPy on verified equations only."""
+"""Safe Mathematical Reasoning Engine delegating to allowlisted AST, Pint, and Applicability Solver."""
 
-import json
-import re
 from typing import Any, Dict, List, Optional
 from sqlalchemy.orm import Session
-from sympy import Symbol, SympifyError, sympify
-from app.models.database import MathematicalModelModel
-
-
-FORBIDDEN_TOKENS = ("__", "import", "eval", "exec", "open", "os.", "sys.", "lambda")
+from app.reasoning.contracts import QuantityValue
+from app.reasoning.errors import ReasoningError, ReasoningStatusCode
+from app.reasoning.model_registry import model_registry
+from app.reasoning.solver import evaluate_model_spec
 
 
 class SafeMathReasoningEngine:
     """Evaluates approved Layer 6 mathematical models safely without arbitrary code execution."""
 
-    @staticmethod
-    def _parse_rhs(equation: str) -> str:
-        eq = (equation or "").strip()
-        if "=" in eq:
-            _, rhs = eq.split("=", 1)
-            return rhs.strip()
-        return eq
-
-    @staticmethod
-    def _sanitize_latex_to_sympy(expr: str) -> str:
-        s = expr.replace("\\cdot", "*").replace("\\times", "*")
-        s = s.replace("\\nabla", "grad_")
-        s = re.sub(r"\\frac\{([^}]+)\}\{([^}]+)\}", r"((\1)/(\2))", s)
-        s = s.replace("{", "(").replace("}", ")")
-        s = s.replace("^", "**")
-        return s
-
     def evaluate_model(
         self,
         model_name: str,
-        variable_values: Dict[str, float],
+        variable_values: Dict[str, Any],
         db: Session,
     ) -> Dict[str, Any]:
-        model = (
-            db.query(MathematicalModelModel)
-            .filter(
-                MathematicalModelModel.model_name.ilike(f"%{model_name}%"),
-                MathematicalModelModel.review_status == "APPROVED",
-            )
-            .first()
-        )
-        if not model:
+        try:
+            spec = model_registry.load_from_db(db, model_name, approved_only=True)
+        except ReasoningError as exc:
+            return {
+                "success": False,
+                "error": exc.message,
+                "status": exc.code.value,
+            }
+
+        if not spec:
             return {
                 "success": False,
                 "error": f"No human-approved mathematical model matching '{model_name}' found.",
                 "status": "INSUFFICIENT_APPROVED_MODEL",
             }
 
-        variables = json.loads(model.variables_json or "{}")
-        units = json.loads(model.units_json or "{}")
-        rhs_raw = self._parse_rhs(model.equation)
-        if any(tok in rhs_raw.lower() for tok in FORBIDDEN_TOKENS):
-            return {"success": False, "error": "Equation rejected by safety filter."}
+        # Convert raw float or {"value": ..., "unit": ...} inputs into QuantityValue
+        q_inputs: Dict[str, QuantityValue] = {}
+        input_units = {inp.symbol: inp.unit for inp in spec.inputs}
+        for k, v in (variable_values or {}).items():
+            if isinstance(v, QuantityValue):
+                q_inputs[k] = v
+            elif isinstance(v, dict) and "value" in v:
+                q_inputs[k] = QuantityValue(value=float(v["value"]), unit=str(v.get("unit") or input_units.get(k, "dimensionless")))
+            else:
+                q_inputs[k] = QuantityValue(value=float(v), unit=input_units.get(k, "dimensionless"))
 
-        rhs_clean = self._sanitize_latex_to_sympy(rhs_raw)
-        sym_locals = {k: Symbol(k) for k in set(variables.keys()) | set(variable_values.keys()) | {"I", "E", "N", "S", "Q", "O"}}
-        try:
-            expr = sympify(rhs_clean, locals=sym_locals)
-        except (SympifyError, Exception) as exc:
-            return {
-                "success": False,
-                "model_name": model.model_name,
-                "equation": model.equation,
-                "error": f"Equation notation requires symbolic manual evaluation ({exc}).",
-                "assumptions": model.assumptions,
-            }
-
-        free_syms = {str(s) for s in expr.free_symbols}
-        missing = sorted(s for s in free_syms if s not in variable_values)
+        # Check missing variables before running solver to preserve existing API shape
+        missing = sorted(inp.symbol for inp in spec.inputs if inp.symbol not in q_inputs and inp.parameter_id not in q_inputs)
         if missing:
             return {
                 "success": False,
-                "model_name": model.model_name,
-                "equation": model.equation,
-                "required_variables": sorted(free_syms),
+                "status": ReasoningStatusCode.MISSING_INPUT.value,
+                "model_name": spec.model_name,
+                "equation": spec.expression,
+                "required_variables": sorted(inp.symbol for inp in spec.inputs),
                 "missing_variables": missing,
-                "units": units,
+                "units": {**{inp.symbol: inp.unit for inp in spec.inputs}, spec.output.symbol: spec.output.unit},
                 "error": f"Insufficient variable values provided. Missing: {', '.join(missing)}.",
             }
 
-        subs = {s: float(variable_values[s]) for s in free_syms}
-        try:
-            val = float(expr.evalf(subs=subs))
-        except Exception as exc:
-            return {"success": False, "error": f"Numeric evaluation failed: {exc}"}
+        trace = evaluate_model_spec(spec, q_inputs, approved_only=True)
+        if trace.status_code != ReasoningStatusCode.OK or trace.baseline_output is None:
+            return {
+                "success": False,
+                "status": trace.status_code.value,
+                "model_name": spec.model_name,
+                "equation": spec.expression,
+                "error": trace.error_detail or "Calculation failed applicability checks.",
+                "checks": [c.model_dump() for c in trace.checks],
+            }
 
         return {
             "success": True,
-            "model_name": model.model_name,
-            "equation": model.equation,
-            "inputs": subs,
-            "result": val,
-            "units": units,
-            "variables": variables,
-            "assumptions": model.assumptions,
-            "validity_range": model.validity_range,
+            "status": ReasoningStatusCode.OK.value,
+            "model_id": spec.model_id,
+            "model_name": spec.model_name,
+            "equation": spec.expression,
+            "inputs": {k: v.value for k, v in trace.normalized_inputs.items()},
+            "result": trace.baseline_output.value,
+            "output_unit": trace.baseline_output.unit,
+            "units": {**{inp.symbol: inp.unit for inp in spec.inputs}, spec.output.symbol: spec.output.unit},
+            "variables": {inp.symbol: inp.description for inp in spec.inputs},
+            "assumptions": spec.assumptions,
+            "checks": [c.model_dump() for c in trace.checks],
+            "unit_conversions": trace.unit_conversions,
+            "evidence_ids": trace.evidence_ids,
             "provenance_status": "APPROVED_MODEL_CALCULATION",
         }
 

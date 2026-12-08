@@ -1,0 +1,1103 @@
+--- PAGE 1 ---
+> REPLACE THIS LINE WITH YOUR PAPER IDENTIFICATION NUMBER (DOUBLE-CLICK HERE TO EDIT) <
+ 
+1 
+ 
+Abstract—High-power white light-emitting diodes (LEDs) have 
+attracted much attention due to their versatility in a variety of 
+applications and growing demand in markets such as general 
+lighting, automotive lamps, communications devices, and medical 
+devices. In particular, the need for high reliability and long 
+lifetime poses new challenges for the research and development, 
+production, and application of LED lighting. Accurate and 
+effective prediction of the lifetime or reliability of LED lighting 
+has emerged as one of the key issues in the solid-state lighting field. 
+Prognostics is an engineering technology that predicts the future 
+reliability or determines the remaining useful lifetime (RUL) of a 
+product by assessing the extent of deviation or degradation of a 
+product from its expected normal operating conditions. 
+Prognostics bring benefits to both LED developers and users, such 
+as optimizing system design, shortening qualification test times, 
+enabling condition-based maintenance for LED-based systems , 
+and providing information for return-on -investment (ROI) 
+analysis. This paper provides an overview of the prognostic 
+methods and models that have been applied to both LED devices 
+and LED systems, especially for use in long-term operational 
+conditions. These methods include statistical regression, static 
+Bayesian network, Kalman filtering, particle filtering, artificial 
+neural network, and physics-based methods. The general concepts 
+and main features of these methods, the advantages and 
+disadvantages of applying these methods, as well as LED 
+application case studies, are discussed. The fundamental issues of 
+prognostics and photo-electro-thermal (PET) theory for LED 
+systems are also discussed for clear understanding of the 
+reliability and lifetime concepts for LEDs. Finally, the challenges 
+Th
+e work described in this paper was partially supported by the National 
+Natural Science Foundation of China (No. 61673037), the National High 
+Technology Research and Development Program of China (863 Program) (No. 
+2015AA033304), the Natural Science Foundation of Jiangsu Province (No. 
+BK20150249) and Changzhou Sci & Tech Program (No. CJ20159053) . The 
+authors also would like to acknowledge the support from the Fundamental 
+Research Project funded by the Ministry of Industry and Information 
+Technology of PRC and the Hong Kong Polytechnic University (Grant 
+G-YBDY).
+Bo Sun and Xiaopeng Jiang are with the School of Reliability and Systems
+Engineering, Beihang University, No.37 Xueyuan RD. Haidian, Beijing, 
+China. 
+Bo Sun and Kam-Chuen Yung are with the Department of Industrial and 
+Systems Engineering, The Hong Kong Polytechnic University, Hung Hom, 
+Hong Kong. 
+Jiajie Fan is with the College of Mechanical and Electrical Engineering, 
+Hohai University, Changzhou, China , Changzhou Institute of Technology 
+Research for Solid State Lighting, Changzhou, China and Beijing Research 
+Center, Delft University of Technology, the Netherlands. (Corresponding 
+author with email: jay.fan@connect.polyu.hk) 
+Michael G. Pecht is with the Center for Advanced Life Cycle Engineering, 
+University of Maryland, College Park, MD, USA 
+and opportunities in developing effective prognostic techniques 
+are addressed. 
+Index Terms —Light-emitting diodes, prognostics, reliability, 
+lumen degradation, color shift, physics of failure, data-driven. 
+I. INT
+RODUCTION
+S a new type of solid-state lighting (SSL) source, 
+light-emitting diodes (LEDs) have been applied in many
+fields, including general illumination, automotive lighting, 
+automobile devices, display backlighting, communication 
+devices/networks, and medical applications [1]-[6]. For 
+example, a large number of LED lighting designs were adopted 
+in the development of the latest generation of airplanes, such as 
+the Boeing 787-8 Dreamliner and Airbus A380-800, including 
+the instrument panel lights, interior cabin lights (attractive 
+mood-lighting), exterior beacon lights, and navigation lights [7]. 
+Another example, LED headlamps have been used for both 
+high and low beam in some high-end cars, such as the Lexus 
+LS600h, Audi V10 R8, Cadillac Escalade, and Toyota Prius [4]. 
+In recent years, interest in the application of high-power LED 
+lighting systems (which consume at least 1 W of power) has 
+been increasing. Compared with traditional light sources, they 
+have many advantages, such as high efficiency, low power 
+consumption, high reliability, long lifetime, and environmental 
+friendliness. 
+In recent years, researchers have carried out a number of 
+studies on new materials, advanced manufacturing technology, 
+improved packaging technology, thermal management, and 
+reliability of LEDs and associated products [1][4]. Especially 
+for high-power LEDs, with the characteristics of high-power 
+operating conditions (over 1 W at least), high junction 
+temperatures, and long operational life, the reliability issues 
+have been of great concern. At present, the major worldwide 
+LED manufacturers claim that the lifetime of LEDs is 50,000 –
+100,000 hours. In general, the rated lumen maintenance 
+lifetime ( Lp) is the most appropriate characteristic used to 
+qualify the performance, lifetime, and reliability of LED 
+lighting [8]. The Alliance for Solid-State Illumination Systems 
+and Technologies (ASSIST) recommends two kinds of lumen 
+lifetimes under specific conditions. One is the L50 lifetime for 
+decorative lighting, which is based on the time for 50% light 
+output degradation, and the other is the L70 lifetime for general 
+lighting, which is based on the time for 70% light output 
+degradation [9][10]. L70 or L50 indicates the time at which the 
+lumen output declines by 30% or 50% from the initial value (or 
+time to 70% lumen maintenance). LED reliability and lifetime 
+are related to many factors, including the operating temperature, 
+A Review of Prognostic Techniques for 
+High-Power White LEDs 
+Bo Sun, Member, IEEE, Xiaopeng Jiang, Kam-Chuen Yung, Member, IEEE, Jiajie Fan, Member, IEEE, 
+and Michael G. Pecht, Fellow, IEEE 
+A 
+The following publication Sun, B., Jiang, X., Yung, K.-C., Fan, J., & Pecht, M. G. (2017). A Review of Prognostic Techniques for High-Power White LEDs. 
+IEEE Transactions on Power Electronics, 32(8), 6338–6362 is available at https://doi.org/10.1109/TPEL.2016.2618422.
+This is the Pre-Published Version.
+© 2016 IEEE. Personal use of this material is permitted. Permission from IEEE must be obtained for all other uses, in any current or future media, 
+including reprinting/republishing this material for advertising or promotional purposes, creating new collective works, for resale or redistribution to  
+servers or lists, or reuse of any copyrighted component of this work in other works.
+
+--- PAGE 2 ---
+> REPLACE THIS LINE WITH YOUR PAPER IDENTIFICATION NUMBER (DOUBLE -CLICK HERE TO EDIT) < 
+ 
+2 
+driving forward current, packaging, materials, and 
+manufacturing processes [1][4]. 
+A wide range of literature has been published, under lining 
+the reliability and failure behavior of LEDs. For example, 
+Meneghini et al. [11] investigated the degradation mechanisms 
+that limit the reliability of high -power LEDs for lighting 
+applications. Chang et al . [1] presented a comprehensive 
+review on LE D reliability issues, focused on the failure 
+mechanisms of LEDs. Several other reviews related to the 
+reliability and failure mechanisms of LED have also been 
+published [12]-[19]. The reliability information with respect to 
+lifetime or remaining useful lifetime (RUL) of LEDs is of great 
+significance to the manufacturers, as well as to the potential 
+users and end -product manufacturers. For example, this 
+information is used to maintain LED lighting systems (such as 
+roadway lighting) after deployment. At prese nt, however, the 
+reliability and lifetime information provided by the LED 
+manufacturers is neither sufficient nor accurate enough to be 
+used for LED -based systems, especially for safety -critical 
+systems such as aerospace, medical, energy, and nuclear.   
+Prognostics refer s to the process of predicting the future 
+reliability or determining the RUL of a product by assessing the 
+extent of deviation or degradation of a product from its 
+expected normal operating conditions [20]. As one of the most 
+efficient engin eering methodologies for prediction of 
+lifetime/reliability, prognostic techniques have been 
+successfully applied to various engineering systems and 
+products over the last 10 years. The potential benefits, 
+challenges, and opportunities associated with syst em 
+prognostics have been discussed in the literature [21]. Several 
+reviews related to prognostics for different systems/products 
+have been published [22] -[29]. Heng et al. [22] and Kan et al. 
+[29] summarized the prognostic techniques that can be applied 
+to rotating machinery and associated systems. Sikorska et al . 
+[23] discussed business issues that need to be considered when 
+selecting an appropriate modelling approach for industrial 
+applications. An et al. [24][27] reviewed prognostic methods in 
+terms of their attributes, pros, and cons by using simple 
+examples and provided practical options for prognostics.  
+Baraldi et al . [25] proposed a strategy for selecting the 
+prognostic methods using d ifferent available information. Yin 
+et al . [26] surveyed data -driven methods used for process 
+monitoring and fault diagnosis. Oh et al. [28] summarized past 
+developments and recent advances in the area of prognostics for 
+insulated gate bipolar transistor ( IGBT) modules. However, 
+there are no reviews that cover the increasing number of 
+publications on LED prognostics.  
+Prognostics benefits both LED developers and users by 
+improving the accuracy of reliability prediction and useful 
+lifetime assessment, optimizing LED system design, shortening 
+qualification test times, enabling condition -based maintenance 
+for LED -based systems, and providing information for ROI 
+analysis. To further promote and expand the application of 
+LEDs, proper prognostic methods must be de veloped. This 
+paper reviews the latest information regarding the prognostics 
+of high-power white LEDs, with consideration of the efficiency 
+and accuracy of each prognostic approach, and is intended to be 
+helpful for improving the performance of prognostic methods 
+for LEDs.  
+This paper is organized as follows: Section 2 discusses the 
+fundamental issues for the prognostics of LED devices 
+(packages) and drivers, including failure modes, mechanisms, 
+indicators, PET relationships, and lifetime characterization. 
+Section 3 presents various data -driven and physics -based 
+methods and discusses prognostics on the LED system level. 
+Section 4 analyzes challenges and opportunities in order to 
+promote appropriate and effective methods. Section 5 presents 
+concluding remarks. 
+II. FUNDAMENTAL ISSUES OF PROGNOSTICS FOR LEDS  
+The fundamental issues of prognostics and 
+photo-electro-thermal (PET) theory for LED systems are 
+discussed for clear understanding of the reliability and lifetime 
+concepts for LEDs. These issues include failure modes and 
+mechanisms analysis of both LED devices (packages) and LED 
+drivers, the PET theory for LED systems, and the lifetime 
+characterization of LEDs. 
+A. Failure Modes, Mechanisms, and Indicators of LED 
+Devices (Packages) 
+Generally, SSL begins with semiconductor -based LED 
+technology and its packaging. There are six levels/processes in 
+the whole SSL industrial chain, including LED chips, LED 
+packages, multi -LED assembl ies, LED modules, luminaires, 
+and large SSL systems [2][3]. The multiple LED assembly is 
+the basic assembly unit for the LED module and l uminaire. 
+While a high -power white LED has more comprehensive 
+system reliability problems, this paper covers mainly white 
+LED devices and LED systems. Nowadays, the 
+phosphor-converted (pc) white LED has become one of the 
+most widely used white light source s. There are several 
+different and similar structures of the LED packaging between 
+different LED manufacturers, such as Nichia (Japan), Cree 
+(USA), Philips Lumileds (Netherlands), and Osram (Germany). 
+For the convenience of further study, four typical stru ctures of 
+LEDs from the major vendors [30] -[34] are shown in Fig. 1. 
+Typically, an LED package mounted on a printed circuit board 
+(PCB) is composed of housing (such as polyphthalamide or 
+liquid crystal polymer), plastic/silicone lens, resin encapsulant 
+(such as epoxy or silicon), die/chip (such as InGaN/GaN), 
+phosphor (s uch as cerium-doped yttrium aluminum garnet, 
+YAG: Ce ), bond wire, leadframe (anode and cathode), die 
+attach (such as Ag paste and epoxy paste), and metal heat -sink 
+slug.  
+ 
+Plastic 
+Lens Phosphor Layer
+LED Die
+Silicone 
+Encapsulate
+Substrate
+Heatsink Slug
+Golden 
+Wire
+Anode
+Package 
+House
+ 
+(a) Philips LUXEON K2 
+ 
+
+--- PAGE 3 ---
+> REPLACE THIS LINE WITH YOUR PAPER IDENTIFICATION NUMBER (DOUBLE -CLICK HERE TO EDIT) < 
+ 
+3 
+Silicone 
+Lens
+Bond 
+Layer
+Metal Interconnect 
+LayerThermal Pad
+Cathode
+Transient Voltage 
+Suppressor (TVS)
+Silicone 
+Encapsulate
+(Phosphor)
+Ceramic
+ Substrate
+LED 
+Chip
+ 
+(b) Philips LUXEON Rebel 
+ 
+Plastic Lens
+Phosphor 
+Layer
+LED Die Cathode
+Gold-plated 
+leadframe (also 
+serves as heat-sink)
+Bond Wire
+Anode
+Package 
+House
+ESD 
+Diode
+ 
+(c) Osram LUW 
+ 
+Silicone 
+Lens Phosphor Layer
+LED 
+Chip
+Silicone 
+Encapsulate
+Substrate Anode
+Wire 
+Bond
+Cathode
+ 
+(d) Cree XLamp 
+Fig. 1. Some LED packages with different packaging types. 
+ 
+As shown in Fig. 1(a), this type of LED package utilizes 
+standard FR4 PCB and surface mount technology (SMT) with a 
+4-lead gull -wing package outline. Fig. 1(b) shows that the 
+leadless package outline with the thermal pad is electrically 
+isolated from the anode and cathode contact pads. Similarly to 
+Fig. 1(a), the LED package shown in Fig. 1(c) also utilizes 
+SMT technology with 4 -lead, and its gold -plated leadframe 
+serves as a heat -sink. Fig. 1(d) shows another type of leadless 
+package outline with the anode  and cathode around the 
+substrate. 
+The LED die is a compound semiconductor (with p -n 
+junction), and its manufacturing process is similar to that of a 
+microelectronics device. However, due to their unique 
+functional requirements, electrical and optical prop erties, 
+materials, and interfaces, LEDs have different failure modes 
+and mechanisms. Various failure sites, causes, effects, modes, 
+and mechanisms related to LEDs have been summarized by 
+Chang et al. [1]. LED failures are classified by three levels: the 
+semiconductors (die/chip), the interconnects, and the package 
+[1][3]. The failures related to semiconductors include 
+generation and movement of defects and dislocations, dopant 
+diffusion, electrostatic discharge, and electromigration, which 
+lead to lumen degradation, increase in reverse leakage current, 
+and parasitic series resistance. The failures related to 
+interconnects include bond wire fracture, wire ball bond fatigue, 
+and electrical contact metallurgical interdiffusion, which result 
+in lumen degradation  and electrical open/short circuits. The 
+failures related to the package include encapsulant 
+carbonization, encapsulant yellowing, encapsulant 
+delamination, lens cracking, phosphor thermal quenching, and 
+solder joint fatigue, which result in lumen degradat ion, color 
+change, forward voltage increase, and severe encapsulant 
+discoloration.  
+Commonly, the high -power LED devices as 
+microelectronics are created as wire-bond or flip-chip packages. 
+For wire-bond and flip -chip interconnection technologies, the 
+optical limitation of LEDs requires unique methods of 
+transferring both heat and electrical signals through the bottom 
+side of the package only, while leaving the top optical side 
+exposed [35]. As discussed above, thermomechanical fatigue is 
+a major issue of wire-bond and flip-chip packaged LEDs where 
+the LED chip is mounted to the circuit board by a solder joint 
+[2][3]. Recently, some of the new innovations for LED 
+packaging are being adapted from advanced silicon and 
+electronic packaging concepts such as chip -on-board (COB) 
+[36], wafer -level packaging [37], and system-in-package 
+concepts [2]-[4]. These efforts for changing the packaging of 
+LEDs have been suggested to improve thermal performance 
+and reliability. For example, in the case of the COB package, 
+the critical factor for long-term reliability is degradation of the 
+LED itself and not that of the board -level interconnects [4]. In 
+future, the LED package will be designed to be capable of 
+successfully providing general lighting with sufficient thermal 
+management and reliability at a relatively low packaging and 
+assembly cost.  
+This section focuses on the performance indicators (PIs), 
+also called feature parameters, that are derived from the 
+analysis results and information on the failure sites, modes, and 
+mechanisms at the semiconductor, interconnect, and the 
+package levels. These PIs can then be used to establish the 
+foundations of prognostics, such as monitoring/measuring 
+parameters, failure criteria, and prognostic method selection 
+(see details in Section 3 ). From the relationship between the 
+failure causes and associated mechanisms, the PIs can be 
+preliminarily determined (recommended representative 
+parameters) as illustrated in Table I (FMEA stands for failure 
+modes and effects analysis). 
+ 
+ 
+ 
+
+--- PAGE 4 ---
+> REPLACE THIS LINE WITH YOUR PAPER IDENTIFICATION NUMBER (DOUBLE -CLICK HERE TO EDIT) < 
+ 
+4 
+TABLE I. FMEA-based information towards prognostics of LEDs (*DD stands for data-driven methods, PB stands for 
+physics-based methods). 
+Failure 
+Sites 
+Failure 
+Modes 
+Failure 
+Mechanisms Performance Indicators (PIs) 
+Available 
+Prognostic 
+Methods 
+Die 
+Lumen degradation Generation and movement of defect and 
+dislocation; die cracking; dopant 
+diffusion 
+Lumen maintenance (luminous flux) 
+Light output power (spectral power 
+distribution) 
+Geometries, material, environmental and 
+operational conditions 
+DD*/PB* 
+Increase in reverse 
+leakage current 
+Generation and movement of defect and 
+dislocation 
+Reverse leakage current DD 
+Increase in parasitic 
+series resistance 
+Generation and movement of defect and 
+dislocation; dopant diffusion 
+Parasitic series resistance DD 
+Increase in forward 
+current 
+Dopant diffusion Forward current 
+Forward voltage DD 
+No light/short 
+circuit 
+Electromigration Geometries, material, environmental, and 
+operational conditions PB 
+Interconnect 
+No light/open 
+circuit 
+Electrical overstress induced bond wire 
+fracture; wire ball bond fatigue; 
+electrostatic discharge 
+Geometries, material, environmental, and 
+operational conditions PB 
+Lumen degradation Electrical contact metallurgical 
+interdiffusion 
+Lumen maintenance (luminous flux) 
+Light output power (spectral power 
+distribution) 
+DD 
+Increase in parasitic 
+series resistance 
+Electrical contact metallurgical 
+interdiffusion 
+Parasitic series resistance DD 
+Short circuit Electrical contact metallurgical 
+interdiffusion 
+Parasitic series resistance DD 
+Package 
+Lumen degradation Encapsulant carbonization; encapsulant 
+delamination; encapsulant yellowing; 
+lens cracking; phosphor thermal 
+quenching; solder joint fatigue 
+Lumen maintenance (luminous flux) 
+Light output power (spectral power 
+distribution) 
+Color coordinates (x, y) 
+(chromaticity coordinates (u′, v′)) 
+Geometries, material, environmental, and 
+operational conditions 
+DD/PB 
+Color 
+change/discolora- 
+tion of the 
+encapsulant 
+Encapsulant yellowing Color coordinates (x, y) 
+(chromaticity coordinates (u′, v′)) 
+Color rendering index 
+Spectral radiant flux distribution 
+DD 
+Broadening of 
+spectrum 
+(color change) 
+Phosphor thermal quenching Color coordinates (x, y) 
+(chromaticity coordinates (u′, v′)) 
+Color rendering index 
+Spectral radiant flux distribution 
+DD 
+Forward voltage 
+increase 
+Solder joint fatigue Forward current/forward voltage 
+Geometries, material, environmental, and 
+operational conditions 
+PB/DD 
+ 
+ 
+B. Failure Modes and Mechanisms of LED Drivers 
+LED drivers are integral to SSL systems; they provide 
+constant current, stabilize the voltage, and adjust the brightness 
+of the LED. However, because the LED driver is a kind of 
+power electronic subsystem, it presents unique reliability 
+problems for both power electronics and lighting sources 
+[38][39]. The LED driver is found to be a weak point in an LED 
+system, as reported by the U.S. Department of Energy [40]. It 
+contributes up to 52% of the total system failure [18]. Hence, 
+the reliability of LED drivers that match the life span of LED 
+devices is one of the key barriers to further applications of 
+LEDs. 
+Many different LED driving solutions address a number of 
+lighting design challenges, and many will still be developed at 
+an increasing speed. From different aspects, the LED drivers 
+can be classified into: constant current and constant/stable 
+voltage (driv e mode), passive and switched mode (circuit 
+topology), or linear mode and switch mode (function element). 
+The circuit topologies for LED drivers can be categorized into 
+passive LED drivers and switched-mode LED drivers based on 
+whether a high -frequency swi tching operation is performed 
+[41]. Passive drivers do not control the output current tightly 
+and provide a DC current with AC current ripple. They are 
+composed of only passive components (such as resistor and 
+capacitor), magnetic components (such as induc tor and 
+transformer), and diodes, and are operated at line or double-line 
+frequency. They are thus reliable and applicable for outdoor 
+applications and are cost -effective for some low -power 
+applications. Switched -mode LED drivers operate at high 
+frequency and can realize precise output current regulation. 
+They are usually less reliable than passive LED drivers and are 
+sensitive to extreme weather conditions such as wide variations 
+in temperature and lighting. However, the properties of 
+high-frequency operation, active control, and easily integrated 
+novel functions make switched-mode drivers very attractive for 
+a wide range of indoor applications. The reliability of LED 
+systems depends on the type of switched converter used, their 
+efforts on electronic device s, o peration temperature, and 
+heat-sink. Various driver architectures are applied for different 
+
+--- PAGE 5 ---
+> REPLACE THIS LINE WITH YOUR PAPER IDENTIFICATION NUMBER (DOUBLE -CLICK HERE TO EDIT) < 
+ 
+5 
+applications, such as buck, boost, flyback, and 
+transformer-isolated converters. Among these types of 
+converters, the flyback converter topology was chosen to 
+provide galvanic isolation between the input AC voltage of 
+120 V rms at 60 Hz and the output voltages. Flyback converters 
+are well understood and have been widely used in traditional 
+lighting applications [3].  
+From a functional point of view, an LED driver  can be 
+divided into two types: switch ed-mode driver and linear-mode 
+driver [45]. The linear-mode driver uses an error amplifier to 
+control the output current linearly, while the switch-mode 
+driver controls the output current by using a voltage-controlled 
+switch with a feedback circuit. In the switch-mode driver’s 
+configuration, the electrolytic capacitors (E -cap) serve as the 
+energy storage part and play a more significant role in device 
+failure [46]. Whereas  in the linear-mode driver, the output 
+current of the driver is maintained by adjusting the gate voltage 
+of the output transistor through the feedback circuit. Thus, 
+switching noise is absent in this type of driver, and an output 
+electrolytic capacitor is not necessary [45]. Research on 
+components and s ubsystems of LED drivers is attracting 
+increasing attention since the U.S. DoE released its Multi-Year 
+Planning Program for Solid State Lighting [6]. Recently, some 
+emerging switched-mode drivers have been proposed that do 
+not use the electrolytic capacito r. According to the power 
+processing stages, these circuit topologies are classified as 
+single stage, two stages, and three stages [41]. Research on 
+eliminating the use of E-cap in lighting products has increased. 
+For example, Chang et al . [42] presented A C driver and 
+protection circuits of LEDs. An AC power source can be 
+applied to drive an LED without a further conversion stage, and 
+circuits provide failure indication and protection. Chen et al . 
+[43] studied an AC -DC LED driver without E -cap. Compared 
+with other methods to eliminate E -cap, this driver has the 
+advantages of unity input power factor and constant output 
+current for LEDs. Lin et al. [44] proposed a novel pulse current 
+driving technique for LED drivers. Compared with a constant 
+current driver, this new driver supply’s maximum peak current 
+is 200 mA and operating frequency is between 500 kHz and 1 
+MHz. The structure is simple without output capacitance 
+compensation for stability and with low power consumption. It 
+is implemented in integrated circ uits with relatively longer 
+lifetimes.  
+Most of these studies focus on the reliability of external 
+components (e.g., the electrolytic capacitor) and the internal 
+circuitry of the driver IC. Lan et al . [38] presented a pseudo 
+black-box testing method to study the reliability of the IC used 
+in LED drivers. Sun et al . [39] proposed isolated component 
+accelerated lifetime testing to investigate the effects of 
+high-temperature degradation of electrolytic capacitors on the 
+entire driver. Lan et al. [45][47] studi ed the degradation of a 
+linear mode high -power LED driver and found that the hot 
+carrier injection (HCI) was the main degradation mechanism. 
+Lin et al. [48] established a thermal simulation model based on 
+a tapped -inductor quasi -resonant buck LED driver to  analyze 
+the effect of temperature on performance and reliability.  
+For analyzing the complex failure modes and mechanisms of 
+LED drivers, Popovic et al . [49] introduced an approach to 
+break down a power electronic converter to its construction 
+parts according to the functions they perform. In different types 
+of LED drivers, the functional elements (function level) are 
+associated with different failure modes and mechanisms, as 
+illustrated in Table II (column 2). In addition to the 
+fundamental functions desc ribed above, other functional 
+elements (package level) are necessary to provide the integrity 
+of the driver to maintain the functionality, including 
+interconnection, insulation, mechanical support, protection, 
+and heat dissipation. Numerous studies on the failure 
+mechanisms and reliability of these package elements have 
+been reported in the literature [50][51]. 
+ 
+ 
+TABLE II. FMEA of LED drivers towards prognostics. 
+Driver 
+Types Functional Elements Failure Modes Failure Mechanisms 
+Linear 
+mode 
+Amplifier 
+Open circuit Overcurrent damage; bond wire crack; electrostatic discharge 
+Short circuit Dielectric breakdown; hot carrier effects; electromigration (EM) 
+Electric leakage Corrosion in metallization 
+Parameter drift PN junction defects 
+Output transistor Dielectric breakdown Hot carrier injection (HCI) Electric parameter drift Electromigration; dopant diffusion 
+Resistor 
+Resistance drift exceeds the allowable range Corrosion in metallization; silver migration 
+Open circuit Lead fracture; solder leads fatigue 
+Contact damage Impurity contamination 
+Transformer 
+Reduction/loss of eﬃciency DC magnetization or displacement of the core steel 
+Short circuit Winding transient overvoltage; hot spot; movement of transformer 
+Insulation breakdown Aging; overload; corrosion; careless handling 
+Coil short circuit Insulation breakdown 
+Coil open circuit Overvoltage damage 
+Switch 
+mode 
+Electrolytic capacitor 
+Capacitance decrease and equivalent series 
+resistance (ESR) increase 
+Electrolyte evaporation; aging in the  dielectric 
+material; degradation of oxide film; degradation loss 
+of capacitance of anode/cathode foil 
+Open circuit Lead fracture; fatigue in solder leads 
+Short circuit Insulating materials breakdown 
+Metal oxide semiconductor Contact damage Contact spring break; impurity contamination 
+
+--- PAGE 6 ---
+> REPLACE THIS LINE WITH YOUR PAPER IDENTIFICATION NUMBER (DOUBLE -CLICK HERE TO EDIT) < 
+ 
+6 
+Driver 
+Types Functional Elements Failure Modes Failure Mechanisms 
+field effect transistor 
+(MOSFET) Breakdown Overcurrent damage 
+Inductor Electromagnetic transmission degradation Wire corrosion; silver migration ; dielectric breakdown 
+Diode 
+Forward current decrease Dielectric breakdown; die cracking 
+Reverse leakage current increase Die attach fatigue; dopant diffusion 
+Short circuit EM in metallization 
+Sampling/feedback resistor 
+Resistance drift exceeds the allowable range Corrosion in metallization; silver migration 
+Open circuit Lead fracture; solder leads fatigue 
+Contact damage Impurity contamination 
+ 
+ 
+C. Photo-Electro-Thermal Theory for LED Systems 
+The LED product is a new kind of microelectronic device 
+with complex multiple failure modes. The multi -dimensional 
+performance requirements must be met, which include 
+photometric parameters such as luminous flux and luminous 
+efficacy; electrical parameters  such as electric power; driven 
+current and voltage; thermal parameters such as junction 
+temperature; and thermal resistance of the heat -sink and 
+junction to the case. Life characteristics and reliability issues 
+are involved in the coupling of multiple physical fields, and the 
+photometric, electrical, color, and thermal characteristics of 
+LEDs are highly dependent on one another. Especially for 
+high-power LED applications, increasing the electric power of 
+LEDs can lead to an increase of the LED junction temperature, 
+which will greatly affect the performance of the LED, including 
+reduced output luminous flux and shortened lifetime [4]. For 
+example, Christensen et al . [52] concluded that the LED 
+lifetime decreases exponentially with the increase of the 
+junction temperature. Meanwhile, Narendran et al. [53] found 
+that the junction temperature increase from 40 ° C to 50 ° C will 
+shorten the LED lifetime from 42,000 hours to 18,000 hours. 
+Uddin et al . [54] found that the mechanism of the increased 
+non-radiative recombination centers is related to the generation 
+of defects in the active region due to the high current flow 
+through the quantum well structure and the increase o f LED 
+chip temperature. Trevisanello et al . [55] reported that the 
+luminous efficacy (lm/W) degradation with junction 
+temperature can be up to 1% per ° C after accelerated aging tests. 
+Loo et al . [56] and Fu et al . [57] reported that research into 
+theoretical modeling and parameter extraction is essential for 
+understanding the interactions of heat, color, light, and power 
+in LED systems under different driver methods, including 
+direct current (DC), pulse width modulation (PWM), and 
+bilevel drives. However, these studies focused only on the LED 
+device and not the LED system, which includes the thermal 
+design of the heat-sink and the electric power control. Hui et al. 
+[58]-[60] presented a general and extended PET theory for LED 
+systems as shown in Fig. 2. 
+ 
+LifeTime
+Characteristics
+Thermal Parameters
+Electrical Parameters Photometric Parameters
+ Ambient temperature
+ Junction temperature
+ Heatsink temperature
+ Thermal resistance of 
+heatsink
+ Thermal resistance of 
+junction to case
+？
+？？
+ Total luminous flux
+ Luminous efficacy
+ Rated efficacy at rated 
+temperature (25℃)
+ Electric power
+ Current
+ Voltage
+Simplified steady-state thermal equivalent 
+circuit with N LEDs
+LED system 
+with N LEDs
+-ke is the relative rate of reduction of 
+efficacy with increasing temperature.
+-kh represents the portion of the LED 
+power that turns into heat.
+  
+Fig. 2. Schematic diagram illustrating PET theory.
+
+--- PAGE 7 ---
+> REPLACE THIS LINE WITH YOUR PAPER IDENTIFICATION NUMBER (DOUBLE -CLICK HERE TO EDIT) < 
+ 
+7 
+Fig. 2 shows that photometric parameters such as luminous 
+flux and luminous efficacy; electrical parameters such as 
+electric p ower, current, and voltage of an LED; and thermal 
+parameters such as junction and heat -sink temperature and 
+thermal resistance are closely linked. Through the relationship 
+of each two types of parameters, a universal equation can be 
+established that integrates the PET features of the LED system. 
+On the basis of general PET theory, Tao et al. [61] developed a 
+dynamic PET theory for LED systems by incorporating the 
+time domain into the generalized equations. Hence, the fact that 
+the luminous flux of an LED system will decrease with the time 
+from the initial state to the steady state due to the rising 
+temperature of the heat -sink and the LED devices can be 
+quantitatively explained. Further, Almeida et al. [62] presented 
+a static and dynamic PET model by conside ring the impact of 
+low-frequency current ripple on LED performance.  
+The PET theory has been verified as useful in the optimal 
+design and thermal management of both LED devices (e.g., 
+optimal operating point of electric power, reduced junction 
+thermal resi stance) and LED systems (e.g., optimal thermal 
+design of the heat-sink).  For example, the peak wavelength of 
+GaN-based white LED shifts in opposite directions under the 
+influence of the drive current, and the junction temperature 
+changes on the correlated  color temperature (CCT) of white 
+LEDs [56]. The optimal thermal management approach can be 
+adopted for improving the color stability in all pc -white 
+LED-based lighting systems under DC, PWM, and bilevel 
+drives. 
+Generally, the IRC of the LED and the LED driver is affected 
+by PET of LED, such as increased resistance with increased 
+temperature, decreased current and electric power, and 
+decreased luminous flux. However, these problems have not 
+been fully considered in the existing PET theory. Besides, for 
+compact systems with multiple LED devices closely placed 
+together, the improper geometrical arrangement of the devices 
+on the heat -sink and its uneven heat distribution can degrade 
+both the devices’ and system’s performance. The thermal, 
+optical, and electrical properties of the LED can be affected by 
+LED’s geometrical placements on the heat -sink [63]. The PET 
+theory can be used to help understand the impact of LED array 
+density, LED power density, and active versus passive cooling 
+methods on device operation. Further, this PET theory can also 
+provide a way of predicting the luminous flux output accurately 
+for a given LED system design. Therefore, the PET theory is 
+expected to be extended to the PET -lifetime theory in future 
+studies. Thus, the prognostics can be  implemented more easily 
+by considering physical explanations. 
+D. Lifetime Characterization of LEDs and Drivers 
+In the process of the literature search, many similar 
+words/concepts appear to describe the life/reliability 
+characteristics of LEDs, including use ful life/lifetime, 
+operation lifetime, RUL, residual life, lumen maintenance life, 
+long-term lumen maintenance (life), long -term performance, 
+lumen lifetime, L70 life, luminaire lifetime, and luminous flux 
+lifetime. Accordingly, the terms prediction, estim ation, 
+assessment, projection, and prognostics are used for 
+characterization. Since a number of concepts are mentioned 
+throughout the manuscript, the scope and intention of each 
+concept must be discussed. Among these concepts, the rated 
+lifetime, the usefu l/operation lifetime, and reliability 
+characteristic parameters are essential for characterization of 
+LEDs. Other characterizations can be classified in terms of 
+these essential parameters.  
+The reliability of electronic products is usually characterized 
+by MTTF (mean time to failure)/MTBF (mean time between 
+failure)/failure rate, whereas rated lifetime is commonly used 
+for LEDs. For electronic devices and equipment, the military or 
+industrial standard, such as MIL -HDBK-217F Note2 [64], 
+IEEE-STD-1413 [65], IEC-62380 [66], RiAC-HDBK-217Plus 
+[67], and Telcordia SR -332 [68], are usually used for failure 
+rate and MTBF prediction. However, these standards have a lot 
+of limitations when they are applied to new electronic products. 
+For example, most of the above-mentioned h andbooks on 
+reliability prediction are less able to keep pace with new 
+technologies, account for complex usage profiles, address soft 
+and intermittent faults, and so on. Until now, there has been no 
+standard method to predict the reliability of LEDs due to their 
+longer lifetime, high reliability, and different mechanisms 
+compared to traditional light sources. There are often large gaps 
+between the warranted life of an LED product and its real 
+application life.  
+The rated lifetime specified by a manufacturer is a statistical 
+estimate of the expected operational time that a product can 
+perform its intended functions under specific/typical 
+operational and environmental conditions. Typically, a single 
+number is given as an estimate of more complex fai lure 
+distributions, such as L70/L50 life of LEDs. In other words, the 
+average lifetime of LEDs is specified by the manufacturer. 
+Unavoidable uncertainty exists in the LEDs’ design, materials, 
+component selection, manufacturing process, and operation 
+environment, among other factors. Reliability is a different 
+statistical measure of product performance that describes the 
+ability of a product to perform its intended functions under 
+specific operational and environmental conditions for a specific 
+period of tim e. Reliability metrics (such as MTBF) are useful 
+for approximating the average maintenance interval of 
+repairable systems. However, MTBF only describes an average 
+failure rate, and the accuracy of such estimation is reduced for 
+products that do not have a constant failure rate during their 
+useful life. Narendran et al . [69] -[71] initiated discussion 
+within the lighting community regarding standardized 
+measurement procedures and definitions for useful life in LED 
+technology. From this point of view, prognostic techniques can 
+be used to improve the ability to estimate the in situ/actual 
+lifetime and reliability characteristics of LEDs.  
+Some methodologies for classical/traditional estimation of 
+reliability/life compounds using life testing methods or 
+accelerated life testing (ALT) methods (with life data) are 
+beyond the scope of this paper. These classical reliability 
+approaches basically use historical time-to-failure (life) data to 
+estimate the population characteristics (such as MTTF and 
+probability of relia ble operation). Elsayed [72], Nelson [73], 
+and Turner [74] summarized the general procedures and 
+models of reliability tests and accelerated testing. For LEDs, 
+the ALT -based research has been conducted from different 
+aspects. For example, Yanagisawa et al . [75] performed 
+reliability tests under accelerated current conditions and 
+estimated mean half-life of white LEDs. Trevisanello et al. [55] 
+and Vazquez et al . [76] reported the ALT submitted to two 
+
+--- PAGE 8 ---
+> REPLACE THIS LINE WITH YOUR PAPER IDENTIFICATION NUMBER (DOUBLE -CLICK HERE TO EDIT) < 
+ 
+8 
+types of stress conditions: high temperature and high driv e 
+current. In addition to different stress types, ALT has also been 
+carried out from the perspective of interconnect [77][78] and 
+package [79] failure. Lifetime predictions based on ALT have 
+also been conducted on white organic LED (OLED) and LED 
+lamps [80]-[82].  
+In practical terms, however, because it is difficult to obtain 
+the lifetime data of LEDs due to their characteristics of high 
+reliability and long lifetime, accelerated degradation testing 
+(ADT) and RUL estimation methods have been utilized. This 
+section discusses these concepts and points out the differences 
+between them, as illustrated in Fig. 3. The different 
+perspectives in this figure illustrate the relationships among the 
+terms/concepts: lifetime, reliability, and RUL. For the 
+convenience of further study, the general process of failure 
+diagnostics and prognostics related to LEDs is also illustrated. 
+The implementation of a prognostic process generally 
+includes several key steps and models/methods, such as data 
+acquisition/monitoring, data processing, diagnostics, 
+prognostics, and decision reasoning [20][21]. In every step, 
+several models and methods are used to handle 
+data/information and obtain reliability characterization in 
+different forms. For instance, at the current prognosis time 
+(tpresent) as shown in Fig. 3, the LED’s failure indicator (such as 
+lumen flux/maintenance, chromaticity coordinates, forward 
+voltage, spectral power distribution, Euclidean/Mahalanobis 
+distance) should be compared with the failure threshold (such 
+as 30% redu ction in the light  output, decrease of 20% or 
+4.7 mW for optical power [157], and 0.007 color shift on the 
+CIE 1976 chromaticity diagram [105] -[107]); this comparison 
+is the process of anomaly detection or failure diagnostics. As 
+shown in the central part of Fig. 3, the indicator degradation 
+path from the starting point of operation or testing to the present 
+can be modeled with linear, nonlinear, and other mathematical 
+models (such as regression models, Kalman filters, and particle 
+filters). Further, consid ering the uncertainty and statistical 
+properties of these model parameters, reliability -related 
+characteristics can be derived (normal, lognormal, and Weibull 
+models are usually used for distribution fitting) by using a 
+generalized stress -strength (compari ng indicator with failure 
+criterion) interference model, as shown in the upper -right part 
+of Fig. 3. As mentioned above, for long -lifetime components 
+like LEDs, accelerated (degradation) test conditions are often 
+used to replace the normal operating condit ions to shorten the 
+test and analysis time. The Arrhenius model is generally used to 
+calculate an acceleration factor (AF). Then, the lifetime under 
+operational conditions can be predicted by using the AF 
+multiplied by the lifetime of the accelerated condi tions, as 
+shown in the upper-left part of Fig. 3. Further, the future status 
+of the reliability can be extrapolated and the RUL of LEDs can 
+be determined by using various prognostic methods and models 
+(details are given in Section III). In summary, the 
+understanding of the above fundamental issues is essential to 
+develop an effective prognostic method that can provide better 
+lifetime prediction for LEDs and drivers. 
+ 
+Time(hours)
+Leading indicator
+/State estimator
+Failure criterion
+ (e.g., chromaticity shift/lumen 
+depreciation)
+Failed
+(e.g., L70, L50)
+Prognostic distance
+ (RUL)
+Extrapolation
+/Prognostic/Project
+Monitoring/Training
+ data
+Testing duration
+Under normal 
+operating conditions
+Under accelerated 
+conditions
+Derivation 
+(Accelerated Factor )
+Time-to-failure
+Prognostic
+life PDF
+(Reliability 
+characteristic )
+Derivation 
+Anomaly detection
+/Failure diagnosis
+Indicator
+/Estimator
+ PDF
+ 
+Fig. 3. Schematic diagram illustrating lifetime and reliability concepts.  
+ 
+
+--- PAGE 9 ---
+> REPLACE THIS LINE WITH YOUR PAPER IDENTIFICATION NUMBER (DOUBLE -CLICK HERE TO EDIT) < 
+ 
+9 
+III. DISCUSSION OF PROGNOSTIC METHODS FOR LEDS 
+This section provides an overview of the available 
+prognostic methods and models that have been applied to both 
+LED devices and LED systems. These methods include 
+statistical regression, static Bayesian network, Kalman filtering, 
+particle filtering, artificial neural network, and physics -based 
+methods. The general concepts and main features of these 
+methods, the pros and cons of applying these methods, as well 
+as LED application case studies, are discussed. 
+A. Overview of Available Prognostic Methods 
+Prognostic methods can be grouped into data-driven methods, 
+physics-based methods, and hybrid/fusion methods 
+[20][21][24]-[29]. Data -driven (DD) metho ds use prior 
+experience, information, and observed/monitoring data as 
+training data to identify the current system reliability state, 
+further forecast the trends, and predict the future system 
+reliability state without using any particular physical model 
+[21][24][25]. DD methods are mainly based on artificial 
+intelligence (AI) or statistics originating from machine learning 
+(ML) or pattern recognition techniques. For physics -based 
+methods, information about system failure mechanisms and 
+models and operation al and environmental conditions in the 
+system life cycle are used to assess the RUL and reliability of a 
+system [21][24][25]. A physical model that represents the 
+system failure behavior is available for physics-based methods. 
+Then, the measured/monitoring  data is combined with the 
+physical model to identify model parameters and predict the 
+future failure behavior of a system. Fusion/hybrid methods 
+combine the above -mentioned methods to improve the 
+prediction performance [20]. 
+Various prognostic methods have been widely adopted for 
+products/systems with different characteristics and failure 
+modes. Selecting an accurate and effective method is the key to 
+the successful application of prognostic techniques. 
+Researchers have also carried out lots of studies and tried to 
+apply various optional methods for the prognostics of 
+high-power LEDs, as summarized in Fig. 4. A comprehensive 
+summary of these methods or models and literature cited is 
+presented in the Appendix, Table A1, which lists the input data, 
+failure criterion, and output data of these methods applied to 
+LEDs. 
+ 
+ 
+Others*
+* Represents these methods or 
+models have not been maturely 
+applied to prognostics of LEDs .
+Special PoF 
+Models*
+Particle 
+Filter
+Physics-based
+Hybrid
+/Fusion*
+Data-driven
+Arrhenius
+Inverse Power Law
+Eyring
+……
+Solder interconnection 
+fatigue damage
+Chip level luminous 
+degradation
+Statistical
+Regression
+Bayesian
+Network
+Support 
+Vector 
+Machine
+(SVM)*
+Hidden
+Markov*
+Artificial 
+Neural 
+Network
+(ANN)*
+DSVM
+MSMV
+HMM
+HSMM
+FFNN
+BPNN
+RNN
+Expert systems
+……
+Kalman 
+Filter
+Fuzzy 
+Logic*
+General PoF 
+Models
+……
+Pattern 
+recognition
+Logistic regression
+Gaussian process
+Wiener process
+Gamma Process
+Linear regression
+Nonlinear regression
+UKF
+EKF
+AKF*
+Empirical 
+Models
+Represents electrical or 
+optical characteristics 
+ 
+Fig. 4. Available prognostic methods/models for LEDs and categorization. 
+ 
+ 
+
+--- PAGE 10 ---
+> REPLACE THIS LINE WITH YOUR PAPER IDENTIFICATION NUMBER (DOUBLE -CLICK HERE TO EDIT) < 
+ 
+10 
+B. Data-Driven Methods 
+At present, five types of data -driven methods have been 
+applied to LED prognostics. All of these methods are discussed 
+in detail in the following sections. 
+1) Statistical Regression  
+A simple and direct idea for prognostics is based on trend 
+analysis/extrapolation (or model -fitting/curve-fitting) of 
+characteristic parameters correlated with lifetime. The 
+characteristic parameter may be a single variable or a set of 
+variables. Multiple variables can sometimes be further 
+aggregated into a single variable that is plotted as a fun ction of 
+time. Different types of statistical regression models are then 
+implemented to evaluate the RUL of a component or system 
+[84]-[87]. There are many application cases for the prognostics 
+of LEDs in the refereed literature.  
+Due to their simplicity, statistical regression methods are 
+usually used for lifetime estimation in engineering practice. 
+These methods project the health/degradation of systems by 
+key performance indicators (PIs) that are then monitored and 
+trended. The RUL is eventually predicted by comparing the PIs 
+against a predetermined threshold. As a typical example, the 
+IES-TM-21 standard [8] recommends a statistical regression 
+method to predict the long-term lumen maintenance of an LED 
+light source. Approved by the Illuminating Engineering Society 
+of North America (IESNA), IES-TM-21 is the most commonly 
+used standard in the LED industry. The collected lumen 
+maintenance data is based on 6,000 hours (or more) of testing 
+following the IES -LM-80 standard [10]. The IES -TM-28 
+standard [88] was r ecently promulgated by IESNA to project 
+the long -term luminous flux maintenance under different 
+operational temperature conditions. Similarly, the required data 
+can be obtained using approved methods according to relevant 
+measurement standards [89] -[93]. T he exponential regression 
+model and least -squares regression (LSR) approach are 
+employed in IES -TM-21 and IES -TM-28. However, in 
+practical applications, both IES -TM-21 and IES -TM-28 will 
+generate large errors caused by different types of uncertainties, 
+such as discontinuous measurement, operating environment, 
+and future load. The above -mentioned standards have been 
+carried out without consideration of the statistical 
+characteristics and do not provide detailed reliability 
+information [101][117][126]. In fact, the reliability information 
+with respect to lifetime or RUL of LEDs is of great significance 
+to manufacturers, as well as to potential users. Therefore, 
+accurate lifetime prediction for such highly reliable electronic 
+products is still a key issue in popularizing this novel device in 
+the LED lighting market. 
+Along the line of IES-TM-21, many variants and extensions 
+have been developed, including linear regression [80][94]-[101] 
+and nonlinear regression [83][94][102][103], where the 
+least-squares method ( LSM) and maximum likelihood 
+estimation (MLE) are two popular methods used for fitting 
+function and estimating function parameters. For example, a 
+data-driven approach for the RUL prediction of LED packaging 
+based on two kinds of distance measure 
+techniques—Mahalanobis distance (MD) and Euclidean 
+distance (ED) —was developed by Sutharssan et al . [95][96]. 
+MD and ED were used to measure the 

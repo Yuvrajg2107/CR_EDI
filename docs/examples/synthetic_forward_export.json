@@ -1,0 +1,307 @@
+{
+  "schema_version": "1.0",
+  "request_id": "5a164966-716e-4bf2-b8c3-cc254df9d58e",
+  "scenario_id": "fixture-forward-01",
+  "graph_snapshot_id": "snap-77b45373c0963e20",
+  "direction": "forward",
+  "status": "completed",
+  "epistemic_status": "supported_conditional",
+  "approved_only": true,
+  "fixture_only": true,
+  "ranking_unit": "path",
+  "ranking_policy_version": "provisional-deterministic-v1",
+  "paths": [
+    {
+      "rank": 1,
+      "path_id": "fwd-path-01",
+      "epistemic_status": "supported_conditional",
+      "entity_ids": [
+        "fixture.material",
+        "fixture.component"
+      ],
+      "entity_names": [
+        "Synthetic Conductive Material",
+        "Synthetic Heat Spreader"
+      ],
+      "relationship_ids": [
+        "fixture.edge.conduction"
+      ],
+      "unresolved_step_count": 0,
+      "steps": [
+        {
+          "relationship_id": "fixture.edge.conduction",
+          "from_entity_id": "fixture.material",
+          "from_entity_name": "Synthetic Conductive Material",
+          "to_entity_id": "fixture.component",
+          "to_entity_name": "Synthetic Heat Spreader",
+          "predicate": "influences",
+          "semantic_category": "causal_influence",
+          "direction": "OUTGOING",
+          "mechanism": "1D steady conduction links conductivity k to heat flow Q.",
+          "parameter_id": "fixture.heat_flow",
+          "effect_sign": "positive",
+          "model_id": "demo.conduction.v1",
+          "model_version": "1.0",
+          "calculation": {
+            "model_id": "demo.conduction.v1",
+            "model_version": "1.0",
+            "equation": "Q = k * A * delta_T / L",
+            "status_code": "OK",
+            "original_inputs": {
+              "fixture.conductivity": {
+                "value": 10.0,
+                "unit": "W/(m*K)"
+              },
+              "fixture.area": {
+                "value": 0.01,
+                "unit": "m^2"
+              },
+              "fixture.temperature_difference": {
+                "value": 20.0,
+                "unit": "K"
+              },
+              "fixture.thickness": {
+                "value": 0.02,
+                "unit": "m"
+              }
+            },
+            "normalized_inputs": {
+              "k": {
+                "value": 10.0,
+                "unit": "W/(m*K)"
+              },
+              "A": {
+                "value": 0.01,
+                "unit": "m^2"
+              },
+              "delta_T": {
+                "value": 20.0,
+                "unit": "K"
+              },
+              "L": {
+                "value": 0.02,
+                "unit": "m"
+              }
+            },
+            "unit_conversions": [
+              "k: 10.0 W/(m*K) -> 10 W/(m*K)",
+              "A: 0.01 m^2 -> 0.01 m^2",
+              "delta_T: 20.0 K (delta) -> 20 K (delta)",
+              "L: 0.02 m -> 0.02 m",
+              "k: 15.0 W/(m*K) -> 15 W/(m*K)",
+              "A: 0.01 m^2 -> 0.01 m^2",
+              "delta_T: 20.0 K (delta) -> 20 K (delta)",
+              "L: 0.02 m -> 0.02 m"
+            ],
+            "baseline_output": {
+              "value": 100.0,
+              "unit": "W"
+            },
+            "changed_output": {
+              "value": 150.0,
+              "unit": "W"
+            },
+            "absolute_delta": {
+              "value": 50.0,
+              "unit": "W"
+            },
+            "relative_change": 0.5,
+            "relative_change_status": "defined",
+            "sensitivity": {
+              "parameter_id": "fixture.conductivity",
+              "symbol": "k",
+              "output_parameter_id": "fixture.heat_flow",
+              "dy_dx": 10.0,
+              "unit": "(W)/(W/(m*K))",
+              "elasticity": 1.0,
+              "elasticity_status": "defined",
+              "operating_point": {
+                "k": {
+                  "value": 10.0,
+                  "unit": "W/(m*K)"
+                },
+                "A": {
+                  "value": 0.01,
+                  "unit": "m^2"
+                },
+                "delta_T": {
+                  "value": 20.0,
+                  "unit": "K"
+                },
+                "L": {
+                  "value": 0.02,
+                  "unit": "m"
+                }
+              },
+              "method": "symbolic_with_central_fd_verification",
+              "perturbation": 9.999999999999999e-06,
+              "finite_diff_verified": 10.000000000331966,
+              "applicability_note": "Local derivative valid only at reported operating point within model bounds."
+            },
+            "assumptions": [
+              "steady state",
+              "one-dimensional conduction",
+              "constant conductivity",
+              "negligible contact resistance"
+            ],
+            "checks": [
+              {
+                "name": "approval_policy",
+                "status": "passed",
+                "code": "OK",
+                "detail": "Model approved."
+              },
+              {
+                "name": "scientific_evidence",
+                "status": "passed",
+                "code": "OK",
+                "detail": "Evidence trace checked."
+              },
+              {
+                "name": "assumptions_and_context",
+                "status": "passed",
+                "code": "OK",
+                "detail": "All required assumptions confirmed."
+              },
+              {
+                "name": "inputs_units_and_bounds",
+                "status": "passed",
+                "code": "OK",
+                "detail": "Inputs finite, units compatible, domain & validity bounds satisfied."
+              },
+              {
+                "name": "dimensional_consistency",
+                "status": "passed",
+                "code": "OK",
+                "detail": "LHS and RHS dimensions match."
+              },
+              {
+                "name": "approval_policy",
+                "status": "passed",
+                "code": "OK",
+                "detail": "Model approved."
+              },
+              {
+                "name": "scientific_evidence",
+                "status": "passed",
+                "code": "OK",
+                "detail": "Evidence trace checked."
+              },
+              {
+                "name": "assumptions_and_context",
+                "status": "passed",
+                "code": "OK",
+                "detail": "All required assumptions confirmed."
+              },
+              {
+                "name": "inputs_units_and_bounds",
+                "status": "passed",
+                "code": "OK",
+                "detail": "Inputs finite, units compatible, domain & validity bounds satisfied."
+              },
+              {
+                "name": "dimensional_consistency",
+                "status": "passed",
+                "code": "OK",
+                "detail": "LHS and RHS dimensions match."
+              }
+            ],
+            "evidence_ids": [],
+            "solver_method": "allowlisted_ast_sympy_eval",
+            "residual": 0.0,
+            "error_detail": null
+          },
+          "evidence_ids": [
+            "fixture.ev.1"
+          ],
+          "source_references": [],
+          "supporting_passages": [],
+          "validation_status": "APPROVED",
+          "assumptions": [
+            "steady state",
+            "one-dimensional conduction",
+            "constant conductivity",
+            "negligible contact resistance"
+          ],
+          "checks": [
+            {
+              "name": "approval_policy",
+              "status": "passed",
+              "code": "OK",
+              "detail": "Model approved."
+            },
+            {
+              "name": "scientific_evidence",
+              "status": "passed",
+              "code": "OK",
+              "detail": "Evidence trace checked."
+            },
+            {
+              "name": "assumptions_and_context",
+              "status": "passed",
+              "code": "OK",
+              "detail": "All required assumptions confirmed."
+            },
+            {
+              "name": "inputs_units_and_bounds",
+              "status": "passed",
+              "code": "OK",
+              "detail": "Inputs finite, units compatible, domain & validity bounds satisfied."
+            },
+            {
+              "name": "dimensional_consistency",
+              "status": "passed",
+              "code": "OK",
+              "detail": "LHS and RHS dimensions match."
+            },
+            {
+              "name": "approval_policy",
+              "status": "passed",
+              "code": "OK",
+              "detail": "Model approved."
+            },
+            {
+              "name": "scientific_evidence",
+              "status": "passed",
+              "code": "OK",
+              "detail": "Evidence trace checked."
+            },
+            {
+              "name": "assumptions_and_context",
+              "status": "passed",
+              "code": "OK",
+              "detail": "All required assumptions confirmed."
+            },
+            {
+              "name": "inputs_units_and_bounds",
+              "status": "passed",
+              "code": "OK",
+              "detail": "Inputs finite, units compatible, domain & validity bounds satisfied."
+            },
+            {
+              "name": "dimensional_consistency",
+              "status": "passed",
+              "code": "OK",
+              "detail": "LHS and RHS dimensions match."
+            }
+          ],
+          "status_code": "OK",
+          "unresolved_reason": null
+        }
+      ],
+      "summary": "Synthetic Conductive Material -> Synthetic Heat Spreader (supported_conditional)"
+    }
+  ],
+  "backward_candidates": [],
+  "calculation": null,
+  "unresolved": [],
+  "search_truncated": false,
+  "truncation_reason": null,
+  "execution_budget": {
+    "max_hops": 6,
+    "max_paths": 10,
+    "max_frontier": 200,
+    "elapsed_ms": 47.0,
+    "structural_links_excluded": 1
+  }
+}

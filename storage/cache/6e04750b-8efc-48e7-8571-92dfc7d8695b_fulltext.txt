@@ -1,0 +1,707 @@
+--- PAGE 1 ---
+Variance Stabilizing Transformations for Electricity Price
+Forecasting in Periods of Increased V olatility
+Bartosz Uniejewskia
+aDepartment of Operations Research and Business Intelligence, Wrocław University of Science and
+Technology, Wrocław, 50-370, Poland
+Abstract
+Accurate day-ahead electricity price forecasts are critical for power system operation and market
+participation, yet growing renewable penetration and recent crises have caused unprecedented
+volatility that challenges standard models. This paper revisits variance stabilizing transformations
+(VSTs) as a preprocessing tool by introducing a novel parametrization of the asinh transformation,
+systematically analyzing parameter sensitivity and calibration window size, and explicitly testing
+performance under volatile market regimes. Using data from Germany, Spain, and France over
+2015–2024 with two model classes (NARX and LEAR), we show that VSTs substantially reduce
+forecast errors, with gains of up to 14.6% for LEAR and 8.7% for NARX relative to untransformed
+benchmarks. The new parametrized asinh consistently outperforms its standard form, while rolling
+averaging across transformations delivers the most robust improvements, reducing errors by up to
+17.7%. Results demonstrate that VSTs are especially valuable in volatile regimes, making them a
+powerful tool for enhancing electricity price forecasting in today’s power markets.
+Keywords:Electricity price forecasting, power market, Variance Stabilizing Transformation,
+adaptive model averaging, increased volatility
+1. Introduction and motivation
+Electricity price forecasting (EPF) is essential to modern power system operation (Maciejowska
+et al., 2023; Tan et al., 2023). Accurate day-ahead price forecasts support critical tasks such as
+unit commitment, reserve scheduling, demand bidding, and risk management for utilities and mar-
+ket participants alike (Zhang et al., 2022). As electricity markets become liberalized and more
+interconnected, reliable forecasting becomes even more essential for ensuring informed system
+operation and cost-effective market participation (Maciejowska et al., 2025).
+Beyond market participation and bidding strategies, electricity price forecasting also supports
+short-term operational decision making in power systems. As discussed by Weron (2014), short-
+term price forecasts provide information relevant for operational planning under high volatility,
+where price spikes and scarcity events reflect underlying system stress. On the demand side, price
+forecasts are used to guide the operational scheduling of flexible assets such as energy storage
+systems, where charging and discharging decisions depend directly on expected price dynamics
+(Chitsaz et al., 2018). Moreover, forecasting errors can lead to economically suboptimal opera-
+arXiv:2511.13603v2  [stat.AP]  16 Mar 2026
+
+--- PAGE 2 ---
+tional schedules, particularly during volatile periods, highlighting the importance of forecast ro-
+bustness beyond purely statistical accuracy (Zareipour et al., 2010).
+At the same time, forecasting electricity prices has become substantially more difficult (Lago
+et al., 2021). The rapid expansion of renewable energy sources, together with regulatory changes
+and geopolitical shocks, has led to unprecedented price volatility (Gianfreda et al., 2016; de Mar-
+cos et al., 2019). Day-ahead prices now exhibit statistical features that are especially challenging
+for forecasting: sharp spikes, heavy-tailed distributions, strong seasonal cycles, and –increasingly
+since the mid-2010s – frequent zero or even negative values. Such characteristics violate the as-
+sumptions underlying many classical time-series approaches and degrade their performance in
+exactly the conditions when accurate forecasts are most valuable.
+A promising method for improving forecast robustness in electricity markets is the use of
+variance-stabilizing transformations (VSTs). These transformations are applied to price series
+prior to model estimation to reduce the influence of extreme values – especially crucial given the
+frequent spikes in power prices (Ciarreta et al., 2022). By stabilizing volatility, VSTs improve the
+statistical properties of the data and enhance the reliability of forecasting models (Janczura et al.,
+2013). Historically, the logarithmic transformation was the most common choice due to its sim-
+plicity. However, the widespread emergence of zero and negative day-ahead prices rendered the
+log transform infeasible, motivating the search for alternatives. Since the comprehensive evalua-
+tion by Uniejewski et al. (2018), which confirmed that well-chosen VSTs can markedly enhance
+forecast accuracy they have become widely used in EPF literature (for example de Marcos et al.,
+2019; Kath and Ziel, 2021).
+Uniejewski et al. (2018) systematically assessed multiple transformations across 12 electricity
+markets and two model classes, showing that well-chosen VSTs can improve forecast accuracy.
+However, that study adopted fixed parameter values for each transformation, relied on a single
+calibration window size, and was based on data from a relatively stable period (2010–2016), pre-
+dating the recent surge in market volatility. Similar framework with fixed parameter values was
+adopted in many paper that compared different transformation function in EPF context (Shi et al.,
+2021; Ciarreta et al., 2022)
+J˛ edrzejewski et al. (2022) review the evolution of electricity price forecasting methods, from
+classical time-series and regression models to regularized statistical learning approaches and, more
+recently, deep-learning and hybrid architectures. While early EPF relied primarily on autoregres-
+sive formulations (Weron, 2014), regularization techniques such as LASSO enabled robust high-
+dimensional models including the LEAR framework (Ziel, 2016) Although deep-learning models
+have shown promising results, large-scale empirical evidence indicates that well-designed statis-
+tical learning models remain highly competitive at the day-ahead horizon (Weron, 2014; Lago
+et al., 2021; J˛ edrzejewski et al., 2022) Since variance-stabilizing transformations operate at the
+preprocessing stage, they are applicable across different forecasting paradigms; however, their im-
+pact is expected to diminish as model nonlinearity increases, with highly nonlinear architectures
+such as deep neural networks potentially mitigating the influence of extreme observations intrin-
+sically. Accordingly, this study focuses on model classes for which preprocessing plays a key role
+in estimation stability and forecast robustness.
+This paper revisits the problem of variance stabilization in EPF using a contemporary dataset
+spanning 2015–2024, a period that includes both the COVID-19 shock and the 2022 European
+2
+
+--- PAGE 3 ---
+energy crisis. Our contributions are threefold:
+1. Parameter sensitivity and calibration depth. We show that relying on fixed parameter set-
+tings, as done in earlier studies, is inadequate. Optimal parameters vary substantially across
+markets and calibration window sizes, and transformations perform inconsistently when the
+amount of historical data changes. This highlights the need for systematic parameter explo-
+ration.
+2. Novel transformation and adaptive schemes. We propose a new parametrization of the in-
+verse hyperbolic sine (asinh) transformation, introducing a parameter related to slope at the
+origin. This parametrization consistently outperforms the standard form. In addition, we
+evaluate adaptive schemes for selecting or averaging across transformations and parameter-
+izations. Among these, rolling averaging proves most effective, providing robust gains over
+fixed strategies.
+3. V olatility-regime analysis. We explicitly assess how the benefits of VSTs depend on mar-
+ket conditions by splitting the out-of-sample period into stable and volatile phases. Re-
+sults demonstrate that transformations are particularly valuable during periods of heightened
+volatility, when reliable forecasts are most critical for power system operation.
+The rest of the paper is structured as follows. Section 2 describes the datasets used, including
+calibration window design. Section 3 outlines the methodological framework, beginning with the
+baseline forecasting models, followed by the description of variance-stabilizing transformations,
+the proposed selection and averaging schemes, and the evaluation measures. Section 4 presents
+the empirical results, with emphasis on parameter sensitivity, transformations comparison, and
+temporal performance under volatile conditions. Section 5 concludes with the main findings,
+limitations, and directions for future research.
+2. Data
+To thoroughly evaluate the studied models, as done by Gong and Lin (2023), and in accor-
+dance with the best practices outlined by Lago et al. (2021), we utilize very long test sets from
+multiple markets. We use day-ahead electricity market data from three structurally and geograph-
+ically diverse power systems: Germany (EPEX-DE), France (EPEX-FR), and Spain (OMIE). The
+dataset spans the period from 1.1.2015 to 31.12.2024, offering a consistent and extended basis for
+comparative analysis across forecasting models.
+The German EPEX-DE market is one of the most widely studied markets for electricity price
+forecasting (Ziel and Weron, 2018; Ciarreta et al., 2022), owing to its central position in Europe,
+high trading liquidity, and complex price dynamics, including frequent negative prices. The market
+is also characterized by a significant proportion of intermittent renewables; in 2024, the installed
+capacity of wind and solar power farms accounted for 58% of total installed capacity. In addition
+to hourly day-ahead prices, we include day-ahead forecasts of electricity demand and renewable
+(wind and solar) generation
+The French EPEX is characterized by a unique generation mix dominated by nuclear power,
+but in recent years has also seen a gradual rise in renewable energy integration, particularly wind.
+3
+
+--- PAGE 4 ---
+Figure 1: EPEX-DE (top), EPEX-FR (middle), OMIE-ES (bottom) hourly day-ahead prices for the period 1.1.2015-
+31.12.2024. The first vertical dashed line marks the end of the 1456-day calibration window for point forecasting
+models and the beginning of the 56-day period for selection/averaging methods. The second dashed line marks the
+beginning of the 2141-day out-of-sample test period.
+It plays a key role in cross-border electricity flows within Western Europe (Szeberényi and Bakó,
+2023) and is increasingly exposed to price volatility driven by both internal and regional dynamics.
+As in the case of Germany, we use hourly day-ahead prices and incorporate TSO forecasts of
+electricity load and renewable generation to capture the growing impact of renewables on price
+formation.
+Spanish OMIE market has become increasingly important due to its rapidly changing gener-
+ation mix. Between 2015 and 2024, Spain’s solar power installed capacity share quadrupled —
+from around 5% to over 20%. Similarly, for Spain, we include hourly day-ahead prices, along
+with TSO forecasts of load and renewable generation. This allows for consistent modeling inputs
+across all three markets.
+All the time series were obtained from a publicly available source, namely, the ENTSO-E
+Transparency Platform. (transparency.entsoe.eu/) 1 All data were downloaded in hourly or
+15-minutes resolution and the latter one have been processed to an hourly resolution. To ensure
+consistency, adjustments were made to account for missing data and changes to daylight saving
+1The day-ahead electricity prices were downloaded from fromtransparency.entsoe.eu/market/
+energyPricesfor corresponding bidding zones (BZN) FR for France, ES for Spain and the DE-AT-LU bid zone
+until 30.9.2018 and DE-LU afterwards () for Germany. Both day-ahead total load forecasts (transparency.
+entsoe.eu/market/energyPrices) and day-ahead wind and solar generation forecasts (transparency.entsoe.
+eu/generation/forecast/windAndSolar/) were downloaded for contries (CTY) Germany, France and Spain.
+4
+
+--- PAGE 5 ---
+time. Specifically, missing timestamps (e.g., during the spring shift) were imputed using the av-
+erage of the preceding or following hour or day. Duplicate timestamps (e.g., during the fall shift)
+were replaced by their mean2.
+Additionally, we have enriched the dataset with commodity market indicators, recognizing
+the influence of global energy markets on electricity prices. These indicators include the closing
+prices of coal (API2), natural gas (TTF), crude oil (Brent), and carbon emission allowances (EUA),
+sourced fromInvesting.com 3.
+2.1. Calibration window size
+Previous studies (Marcjasz et al., 2018) have shown that the choice of calibration window size
+is critical to electricity price forecasting and that there is no universally optimal length. Although
+longer windows generally reduce estimator variance and are advantageous under stationarity, elec-
+tricity markets are highly non-stationary due to structural shifts, such as increasing renewable
+energy source (RES) penetration, and exogenous shocks, such as the pandemic caused by the
+COVID-19 virus and the energy crisis triggered by the war in Ukraine. These changes may make
+long historical windows less relevant to current price dynamics. Conversely, shorter windows
+can adapt more quickly to recent patterns, though they may lack sufficient data for stable model
+estimation.
+The goal of this study is not to identify the optimal window size, but rather to assess whether
+the performance of different VSTs depends on the sample size of the historical data used for model
+calibration. We considered five calibration windows ranging from approximately two months to
+four years: 56, 182, 364, 728, and 1,456 days.
+3. Methodology
+Point forecasts are generated using a rolling calibration window scheme with five different
+window lengths. For each window size, the forecasting models described in Section 3.1 are esti-
+mated using historical data preceding the forecast day. For example, to produce the forecast for
+27.12.2018 (it is the first forecasted day), we are using data from 01.01.2015 (for 1456-day win-
+dow, but only from 01.11.2018 for 56-day window) to 26.12.2018. The window is then shifted
+forward by one day, and the next forecast is generated. This rolling procedure is repeated until
+forecasts for all 24 hours of 31.12.2024 are obtained, resulting in 2197 forecast days.
+After computing the point forecasts, a separate 56-day window is used to calibrate the selection
+or averaging method. This step identifies the best-performing transformation (or ensemble of
+transformations) based on recent forecast errors to determine how to use them for final prediction.
+2The codes to preprocess the data can be provided from authors
+3EUA:www.investing.com/commodities/carbon-emissions
+Brent:www.investing.com/commodities/brent-oil-historical-data
+Coal:www.investing.com/commodities/newcastle-coal-futures-historical-data
+Gas:www.investing.com/commodities/dutch-ttf-gas-c1-futures-historical-data
+5
+
+--- PAGE 6 ---
+3.1. Base Models
+The forecasting models considered in this study are used as established benchmarks (Ma-
+ciejowska et al., 2025) to evaluate the impact of variance-stabilizing transformations rather than
+to introduce new modeling architectures. The comparison between NARX and LEAR is intended
+to assess the robustness of the proposed transformation and selection schemes across models with
+different structural characteristics. A detailed analysis of model complexity or interpretability is
+outside the scope of this paper.
+3.1.1. NARX model
+The first base model used in this study is a feedforward neural network within the NARX
+(nonlinear autoregression with exogenous variables) framework. This model is implemented in a
+series-parallel architecture (Xie et al., 2009). The model setup, including the selection of inputs
+and the network architecture, was adopted directly from Lipiecki and Uniejewski (2025), where it
+served as the baseline for point forecasting. The network consists of a single hidden layer with five
+neurons and a subsequent linear layer producing a single-valued output (see figure 2) The state of
+pd−1,h
+pd−2,h
+pd−7,h
+pd−1,24
+pmind−1
+pmaxd−1
+[Loadd,h
+dRES d,h
+Coalclosed−2
+Gasclosed−2
+Oilclosed−2
+EUAclosed−2
+D1
+D7
+. . .
+pd,h
+Input
+layer
+Hidden
+layer
+Ouput
+layer
+Figure 2: Visualization of the NARX network with five hidden neurons with hyperbolic tangent activation functions
+and one linear output neuron. Source: Lipiecki and Uniejewski (2025)
+6
+
+--- PAGE 7 ---
+the i-th neuron in the hidden layer can be expressed as:
+hi =f(
+nX
+j=1
+xiw(h)ji +b (h)i ),
+wherex j is the j-th regressor andnis the number of regressors.f(·) is a nonlinear activation
+function, in this study selected to be a hyperbolic tangent function. The final output layer is a
+linear combination of the hidden-layer neuron states:
+ˆy=
+5X
+i=1
+hiw(o)i +b (o).
+Model parameters are estimated in Matlab using thetrainlmfunction, which implements the
+Levenberg–Marquardt optimization algorithm (Hagan and Menhaj, 1994). To mitigate overfit-
+ting, early stopping is applied: training is halted when the validation error, computed using a 9:1
+training-to-validation split, does not improve for 10 consecutive epochs.
+The inputs include lagged electricity prices, daily price extremes, the most recent price at
+midnight, day-ahead forecasts of load and renewable energy source (RES) generation, commodity
+prices (coal, gas, oil, and EUAs), and weekday dummies — consistent with the best practices
+established in earlier studies (Billé et al., 2023; Ch˛ e´c et al., 2025). A separate model is trained for
+each hour using a rolling window approach. To reduce estimation variance, an ensemble of ten
+independently trained NARX models is used for each forecast, and the final prediction is taken as
+the average across ensemble members.
+3.1.2. LEAR model
+The second forecasting approach used in this study is a high-dimensional linear model, of-
+ten referred to in the EPF literature as the LEAR (LASSO Estimated AutoRegressive ) model.
+Originally introduced by Uniejewski et al. (2016) and Ziel (2016) the LEAR framework captures
+complex temporal and cross-hour dependencies by including a large number of predictors. Es-
+timation is handled via LASSO regression (Tibshirani, 1996) to control for overfitting. Prior to
+estimation, all explanatory variables are standardized to have a mean of zero and a variance of
+one, while the dependent variable remains on its original scale. The LASSO penalty parameter is
+selected from a grid of 100 values via 7-fold cross-validation within each calibration window.
+The model includes lagged prices for all 24 hours on daysd−1 andd−7, daily price extremes
+(pmind−1 andp maxd−1), and day-ahead forecasts of load, and RES generation for all 24 hours on dayd.
+It also incorporates the most recent closing prices (from dayd−2) of key commodities – coal,
+natural gas, crude oil, and EU carbon emission allowances – as well as a full set of seven weekday
+dummies and non-penalized intercept. In total, the model includes over 150 regressors, enabling
+it to capture rich dependencies across time and variables. As with the NARX model, forecasts are
+7
+
+--- PAGE 8 ---
+generated independently for each hour of the day using a rolling window estimation approach.
+pd,h =β 0 +
+24X
+i=1
+βipd−1,i +β 24+ipd−7,i +β 49pmind−1 +β 50pmaxd−1
++
+24X
+i=1
+β50+i [Loadd,i +β 74+i [Loadd−1,i
++
+24X
+i=1
+β98+i dRESd,i +β 122+i dRESd−1,i
++β 147Coalclosed−2 +β 148Gasclosed−2 +β 149Oilclosed−2
++β 150EUAclosed−2 +
+7X
+i=1
+β150+iDi +ε d,h.(1)
+3.2. Variance Stabilizing Transformations
+Variable stabilizing transformations (VSTs) aim to reduce the impact of extreme observations
+on model estimates, which can cause underperformance of the employed predictive algorithms.
+VSTs improve the statistical properties of the data, allowing for more stable and accurate point
+forecasts.
+Before applying any variance stabilizing transformation, the electricity price series is standard-
+ized using the median–median absolute deviation (MAD) pair, following the recommendation of
+Uniejewski et al. (2018). This robust alternative to mean–standard deviation scaling is well-suited
+to electricity price data, which often exhibits outliers and price spikes. For each calibration win-
+dow, the data are centered by subtracting the median and scaled by the MAD (median absolute
+deviation), which is defined as the median of the absolute deviations from the median. This stan-
+dardization step improves the numerical stability by ensuring that all transformations operate on a
+centered, scale-adjusted inputs.
+This study focuses on four transformations: the inverse hyperbolic sine (asinh) with a tun-
+able slope parameter; the Box-Cox transformation; the mirror log (mlog) transformation; and the
+probability integral transform (PIT) with a t-distribution. These choices are based on two criteria:
+(i) strong empirical performance in the benchmark comparison conducted by Uniejewski et al.
+(2018); Ciarreta et al. (2022) and (ii) continued relevance and adoption in the EPF literature.
+Parametrized Inverse Hyperbolic Sine (asinh).The asinh transformation was first introduced to
+the EPF literature by Schneider (2011) as a way to stabilize variance without losing interpretability
+for small values. Since then it has been employed in multiple studies in combination with variety
+of models (Shi et al., 2021; Grothe et al., 2023; Janczura, 2025). Its appeal lies in its ability to
+behave linearly around the origin while still compressing large positive or negative values. In this
+work we extend the classical form by introducing a tunable slope parameterc>0:
+Yd,h =sgn(p d,h)
+asinh|pd,h|+ r 1c2−1 −asinh r 1c2−1 ,(2)
+8
+
+--- PAGE 9 ---
+wherec>0 is a tuning parameter that controls the slope at the origin. This parametrization,
+introduced here for the first time, allows for adaptation to different volatility regimes, providing
+greater flexibility than the standard asinh. We considercvalues in the range{0.1,...,1}. Note that,
+up to this point, the unparametrized asinh transformation is equivalent to the proposed version with
+c=1.
+Box-Cox Transformation.The Box–Cox family is one of the most widely used variance-stabilizing
+transformations in time series analysis (Hyndman and Athanasopoulos, 2013). In its standard form
+it is not defined for non-positive values, which limits its applicability to electricity prices in markets
+with zero or negative outcomes. To address this limitation, we employ a robust variant proposed
+by Sakia (1992), denoted here asboxcox(λ) and defined as:
+Yd,h =sgn(p d,h)
+ (|pd,h|+1)λ−1λ forλ>0,log(|pd,h|+1) forλ=0, (3)
+whereλis a shape parameter controlling the degree of variance stabilization. In the EPF
+literature, Box–Cox has been widely applied, often withλ=0.5 as a default choice (Ciarreta
+et al., 2022; Lipiecki and Uniejewski, 2025). Here we broaden the analysis by consideringλ∈
+{0.0,0.1,...,1.0}to examine how the optimal setting depends on market conditions and calibration
+window length.
+Mirror Log (mlog).The mirror logarithm was introduced in the EPF context by Uniejewski et al.
+(2018) as a robust alternative to the standard logarithm. It is a straightforward generalization of the
+log-transform with a mirror image of the logarithm for negative values. Subsequent studies have
+employed mlog in both point and probabilistic forecasting models (Kath and Ziel, 2018; Lehna
+et al., 2022). The transformation is defined as:
+Yd,h =sgn(p d,h)
+h
+log
+
+|pd,h|+ 1c
+
++log(c)
+i
+.(4)
+The mlog transformation is constructed to have a slope of c at the origin. Therefore, mlog(1)
+is equivalent to boxcox(0). Based on the limited testing Uniejewski et al. (2018) suggest to take
+c= 13, here the method is evaluated forcover the grid{0.1,...,1}.
+T-PIT: Probability Integral Transform with t-Distribution..The PIT framework is grounded in
+transforming data via its empirical cumulative distribution function, followed by mapping through
+the inverse of a reference distribution. In EPF, the normal distribution has been the standard choice,
+with successful applications in both linear and nonlinear forecasting models (Shi et al., 2021;
+Ciarreta et al., 2023). However, normal-based PIT may not sufficiently accommodate heavy-tailed
+behavior in volatile markets. To address this, we adopt the inverset-distribution withνdegrees of
+freedom:
+Yd,h =G−1 PIT(Pd,h) =G−1  ˆFPd,h(Pd,h),(5)
+whereG−1 is the inverse oft-distribution. We evaluate the method for the grid ofνin the range
+32,4 2,...7 2. Note that in the EPF literature, the PIT transformation is usually associated with
+9
+
+--- PAGE 10 ---
+a normal distribution rather than at-distribution. However, at-distribution with 128 degrees of
+freedom can be used to approximate a normal distribution.
+3.3. Forecast Selection and Combination Methods
+Once point forecasts have been generated using multiple parameter configurations of a single
+variance stabilizing transformation (VST), or across several distinct VSTs, the next step is to
+determine which of these forecasts should be used. Relying on a single transformation or fixed
+parameter may lead to suboptimal results. To address this, we propose four systematic approaches
+to post-process the pool of forecasts. We divide those methods into two categories:selection-
+based methods, which choose a single forecast from the set, andaveraging-based methods, which
+combine multiple forecasts. In all cases. the selection of forecasts is based on mean absolute error
+(MAE) within a 56-day rolling or fixed window. The procedures are applied independently for
+each hour of a day.
+It is important to note that the proposed procedures do not involve direct optimization or tuning
+of VST parameters within the forecasting models. Instead, multiple parameter configurations
+are considered in parallel, and the final forecast is selected or combined ex post based on recent
+forecasting performance, which constitutes the main contribution of this study.
+3.3.1. Selection-Based Methods
+The selection-based methods aim to identify the single most accurate forecast from a set of
+individual predictions. In thestatic selectionapproach, denoted by SEL fix, the best-performing
+transformation (or parameter configuration) is identified based on its MAE over the 56-days initial
+selection window (see Figure 1). This selection is then used unchanged for the entire out-of-sample
+period.
+In contrast, therolling selectionmethod, denoted by SEL roll, allows for temporal adaptation.
+Instead of relying on a single static decision, the best-performing transformation is re-evaluated
+each day using the most recent 56 days. This enables the forecast method to respond to structural
+changes or evolving market conditions.
+3.3.2. Averaging-Based Methods
+Instead of choosing a single forecast, averaging-based methods combine multiple forecasts
+to increase robustness and reduce sensitivity to parameter or transformation mis-specification.
+In thestatic averagingmethod, denoted A VG fix, we evaluate all combinations of one, two, or
+three forecasts based on their performance over the initial 56-days averaging window. The best-
+performing combination – determined by the lowest MAE – is selected and used for the remainder
+of the forecasting period.
+Therolling averagingmethod, denoted A VGroll, updates the selected combination hourly using
+a rolling 56-day calibration window. For each hour, the combination of forecasts (up to three) with
+the best recent performance is identified and used. This allows the ensemble to adapt to changing
+forecast dynamics and maintain performance stability.
+The key distinction between the fixed and rolling variants in both selection and averaging fam-
+ilies lies in their ability to adapt over time. While the fixed methods offer simplicity and computa-
+tional efficiency, the rolling variants provide flexibility and resilience to market non-stationarities.
+10
+
+--- PAGE 11 ---
+Each method can be applied either to a set of forecasts derived fromdifferent parameter values
+of a single VSTor to forecasts obtained frommultiple VSTs. In the former case, we indicate
+the specific transformation in parentheses, e.g., A VG roll(boxcox), while methods applied across
+transformations are denoted without such specification, e.g., A VGroll.
+3.4. Evaluation measures
+To evaluate the accuracy of point forecasts, we use the Mean Absolute Error (MAE), one of
+the most widely adopted performance metrics in electricity price forecasting. MAE measures the
+average absolute difference between the predicted and actual values, offering a straightforward
+and interpretable indication of forecast accuracy. The measure for a single day is defined by the
+following equation:
+MAEd =
+vt
+1
+24
+24X
+h=1
+|ˆεd,h|.(6)
+where ˆεd,h =p d,h−ˆpd,h is the forecasting error for daydand hourh. The aggregated measure
+for the whole out-of-sample period ofDdays is defined as follows: MAE=
+q
+1
+D
+PD
+d=1(MAEd)2.
+All MAE values are expressed in EUR/MWh.
+In addition, we perform the conditional predictive ability (CPA; Giacomini and White, 2006)
+test to formally evaluate the performance of the considered models, by pairwise evaluation. For
+two selected models A and B, we test the null hypothesisH 0 :ϕ=0 in following regression:
+∆A,Bd =ϕ 0 +ϕ 1∆A,Bd−1 +ϵ A,Bd ,(7)
+where∆ A,Bd =MAE Ad−MAE Bd , is the loss differential series and MAE id is the prediction errors of
+modelifor dayd.
+The aim of performing the CPA test is to statistically assess whether differences in forecast
+accuracy between two competing models are significant over time. In particular, it tests the
+null hypothesis of equal predictive performance by accounting for temporal dependence and het-
+eroskedasticity in the loss differential series. A small p-value indicates that the null hypothesis can
+be rejected, implying that one model exhibits statistically different (superior or inferior) predictive
+performance relative to the other. The CPA test is applied pairwise to compare selected forecast-
+ing configurations and is used to support relative model assessment rather than as a simultaneous
+multiple-hypothesis testing procedure.
+In this paper, we focus on accuracy measures aggregated for all 24 hours. However an hour-
+by-hour accuracy analysis was also performed. Due to space limitations and the large number
+of models and configurations considered, these results are not included in the manuscript but are
+available from the author upon request.
+4. Results
+This section presents the empirical results. We begin by examining the effect of parameter-
+ization on the performance of variance-stabilizing transformations (VSTs). Next, we compare
+11
+
+--- PAGE 12 ---
+individual transformations with adaptive selection and averaging schemes, before analyzing how
+these gains evolve under different market conditions.
+4.1. Impact of VST parameterization
+Figure 3 presents the empirical distribution of parameter values that yielded the lowest MAE
+across the four considered VSTs for the EPEX-DE market, based on the longest calibration win-
+dow of 1456 days. Several observations can be made. First, no single parameter value consistently
+dominates, with some clustering at boundary values. Second, the two forecasting models exhibit
+different sensitivities. The LEAR model tends to favor more extreme parameterizations, whereas
+the NARX model shows a more balanced distribution, indicating lower dependence on precise
+parameter tuning. Finally, the wide dispersion of optimal parameter values underscores the fact
+that the relative performance of VSTs is highly context-dependent and cannot be reduced to a
+single universal setting. Note that the figure is provided only for the German EPEX market, as
+it aims to illustrate the motivation. Analogous plots for the Spanish and French markets, as well
+as for shorter calibration windows, reveal qualitatively similar behavior and do not change the
+conclusions.
+This result highlights the risk of relying on a single parameter choice. It also provides a
+strong rationale for the selection and averaging strategies which are designed to improve robust-
+ness across markets, models, and calibration window sizes.
+To address this issue, in Table 1 we report the mean absolute error (MAE) of forecasts ob-
+tained with different variance stabilizing transformations (VSTs) across the three markets, using
+the longest calibration window of 1456 days. The first row presents the crystal ball (CB) bench-
+mark, which assumes that the optimal parameter is selected ex post for each hour. While unrealistic
+in practice, this benchmark highlights the potential gains achievable through parameter optimiza-
+tion, as it reduce the error by up to 90% compared to model with fixed parameter utilized in prior
+studies.
+Figure 3: Empirical distribution of MAE-optimal parameter values for each variance stabilizing transformation (VST).
+Results are shown for the German EPEX market using the longest calibration window of 1,456 days, with separate
+distributions for the NARX and LEAR models. Optimal parameter is selected separately for each of 51,384 hours
+in out-of-sample period (2,141 days×24 hours). Analogous plots for the Spanish and French markets and for other
+calibration window sizes show similar patterns and are therefore omitted for brevity.
+12
+
+--- PAGE 13 ---
+Table 1: Mean absolute error (MAE) of forecasts for each variance stabilizing transformation (VST) and each market.
+Rows report results for: (i)CB(crystal ball benchmark, using the ex-post optimal parameter for each hour), (ii)
+Literature(fixed parameters used in prior studies), and (iii) four proposed selection and averaging schemes. The best
+result in each column, excluding the crystal ball benchmark, is highlighted in bold.
+asinh boxcox mlog T-PIT
+DE ES FR DE ES FR DE ES FR DE ES FR
+NARX
+CB 5.87* 4.69* 1.21* 6.21* 4.29* 2.02* 4.90* 4.43* 2.54* 10.54* 4.39* 2.63*
+Literature 15.25 11.00 14.40 14.32 10.60 13.87 14.50 10.63 13.93 15.05 11.03 14.74
+SLfix 14.38* 10.62* 14.05* 14.27* 10.58 14.03 14.36* 10.63 14.17 15.02 11.03 14.74
+SLroll 14.35* 10.66* 14.01* 14.18 10.60 13.90 14.32* 10.64 13.95 14.98 11.06 14.74
+A VGfix 15.06* 11.00 13.95* 14.54 10.51* 13.78* 14.36* 10.7013.82* 14.88* 11.02 14.74
+A VGroll 14.28*10.56*13.87* 14.08*10.50*13.76* 14.25*10.53* 13.85 14.87*10.99 14.68*
+LEAR
+CB 2.65* 2.64* 2.35* 3.62* 2.80* 2.11* 3.08* 2.73* 2.42* 4.53* 2.48* 3.02*
+Literature 15.57 11.54 14.32 14.44 10.16 13.47 14.31 10.20 13.41 16.21 11.53 15.20
+SLfix 14.61* 10.09* 13.70* 15.02 10.15 14.39 14.60 10.08* 13.70 16.17* 11.53 15.60
+SLroll 14.02* 10.06* 13.20* 13.94* 10.01* 13.18* 13.98* 10.07* 13.20* 15.92* 11.47 15.08*
+A VGfix 15.12* 10.10* 14.32 15.02 10.19 13.49 14.83 10.08* 13.31* 16.17* 11.78 15.20
+A VGroll 13.97*10.06*13.18* 13.89*9.99*13.14* 13.92*10.06*13.17* 15.91*11.47 15.08*
+Note: * indicate significant difference at the 5% level of the Giacomini and White (2006) test
+with respect toLiterature
+Moreover the results presented in Table 1 indicate a clear pattern, that emerges when compar-
+ing fixed versus rolling approaches: rolling schemes systematically outperform their fixed counter-
+parts. Across models and transformations, MAE reductions of up to 5% are typical when moving
+from static to rolling calibration, demonstrating the importance of updating parameter choices in
+line with recent market conditions.
+Among the proposed methods, the rolling averaging scheme (A VGroll) consistently delivers the
+strongest performance across markets and transformations. For example, with the asinh transfor-
+mation under LEAR, MAE decreases by−10.3% in EPEX-DE,−12.8% in OMIE-ES, and−8.0%
+in EPEX-FR compared to the literature baseline with fixed parameters. For boxcox, mlog and
+T-PIT, the improvements are smaller (around 1–4%), but remain consistent. The conclusion is
+supported by the result of the Giacomini and White (2006) test at the 5% level. In nearly all cases,
+A VGroll is significantly better than the literature benchmark, while others averaging or selection
+models – especially with fixed schemes – are less often significantly better.
+4.2. Transformation selection and averaging
+The variability in optimal parameter choices observed in Section 4.1 shows that fixed val-
+ues cannot adequately capture the dynamics of different markets or calibration windows. This
+motivates the use of adaptive approaches that either select the best-performing transformation or
+combine forecasts from multiple VSTs.
+To address this in Table 2 we report MAE values for individual variance-stabilizing transfor-
+mations (upper subsections, averaged across parameter values A VG roll(·)) and for the proposed
+selection and averaging schemes (lower subsections). Results are shown for NARX (upper panel)
+and LEAR (lower panel) across three markets and five calibration window lengths. Asterisks in-
+dicate cases where all five separate Giacomini and White (2006) tests (each for one individual
+13
+
+--- PAGE 14 ---
+Table 2: Mean absolute errors (MAE) for individual variance-stabilizing transformations (upper subsections) and
+proposed selection/averaging schemes (lower subsections) across five calibration window lengths. The best single
+transformation in each column is underlined, while the overall best result, including combination schemes, is shown
+in bold.
+EPEX-DE OMIE-ES EPEX-FR
+56 182 364 728 1456 56 182 364 728 1456 56 182 364 728 1456
+NARX
+id 17.46 15.08 14.21 14.47 14.40 12.29 11.14 10.74 10.82 10.64 16.89 14.84 14.40 14.33 14.11
+asinh 15.94 14.34 13.83 14.15 14.28 11.46 10.85 10.67 10.73 10.56 15.57 14.27 14.05 14.05 13.87
+boxcox 16.33 14.36 13.89 14.07 14.08 11.61 10.90 10.65 10.69 10.50 15.93 14.35 14.10 14.04 13.76
+mlog 15.99 14.32 13.91 14.11 14.25 11.44 10.85 10.71 10.75 10.53 15.57 14.31 14.09 14.09 13.85
+T-PIT 16.77 14.44 13.83 14.01 14.87 11.85 10.87 10.58 10.67 10.99 16.26 14.45 14.09 14.07 14.68
+SLfix 16.33 14.36 13.91 14.11 14.25 11.46 10.87 10.71 10.73 10.56 16.26 14.45 14.09 14.09 13.87
+SLroll 16.12 14.36 13.80 13.88* 14.07* 11.53 10.82* 10.53 10.51* 10.40* 15.68 14.30 13.99 13.83* 13.71*
+A VGfix 16.14 14.36 13.76 13.83* 14.17 11.46 10.69* 10.59 10.66 10.56 15.5214.06* 14.09 13.94* 13.87
+A VGroll 15.88 14.20*13.69*13.76*13.98* 11.34*10.68*10.46*10.44*10.32* 15.49* 14.17*13.89*13.75*13.61*
+LEAR
+id 15.38 14.84 15.22 16.57 16.07 11.00 10.41 10.11 10.20 10.18 14.78 14.32 14.48 14.66 14.37
+asinh 14.49 14.12 14.22 14.87 13.97 10.75 10.41 10.20 10.16 10.06 14.41 13.96 13.88 13.83 13.18
+boxcox 14.48 14.11 14.22 14.82 13.89 10.73 10.33 10.12 10.12 9.99 14.37 13.96 13.88 13.86 13.14
+mlog 14.50 14.10 14.24 14.83 13.92 10.77 10.40 10.21 10.17 10.06 14.41 13.97 13.95 13.89 13.17
+T-PIT 14.25 13.76 13.75 14.15 15.91 10.15 9.93 9.88 10.20 11.47 14.04 13.61 13.44 13.63 15.08
+SLfix 14.25 13.76 14.22 14.83 13.97 10.159.93 10.20 10.20 11.47 14.41 13.96 13.88 13.83 13.18
+SLroll 14.35 13.82 13.70 13.84* 13.74* 10.23 9.87* 9.74* 9.73* 9.87* 14.22 13.65 13.19* 13.11* 12.99*
+A VGfix 14.25 13.76 14.22 14.83 13.90 10.159.93 10.20 10.20 11.47 13.84*13.47* 13.88 13.83 13.18
+A VGroll 14.13*13.71*13.58*13.63*13.55* 10.159.84*9.69*9.67*9.86* 14.03* 13.54*13.11*13.01*12.97*
+Note: * indicate that given model is significantly different from all individual transformation
+models at the 5% level of the Giacomini and White (2006) test.
+transformation) show statistical significance between models with and without selection or aver-
+aging procedure.
+The result strongly indicate that the rolling averaging scheme (A VGroll) consistently provides
+the strongest performance, reducing MAE even up to 17.7% (with average 6.6% across both model
+specifications, all markets and calibration window sizes) relative to benchmark without transfor-
+mation (LEAR, EPEX-DE, 728-day window) and up to 14% (with average 3.1% across both model
+specifications, all markets and calibration window sizes) compare to model SL roll with fixed se-
+lection transformation (LEAR, OMIE-ES, 1456-day window). Rolling selection (SL roll) typically
+follows as the next-best strategy, while fixed schemes lag behind. The statistical tests confirm
+these findings. The result of Giacomini and White (2006) test shows that in most cases (28 out of
+30 cases), A VGroll delivers significantly better forecasts than any single transformation.
+Among the individual transformations, the patterns differ substantially between the two model
+classes, but transformations remain very powerful tool to reduce forecast accuracy with improve-
+ment even up to 14.6% for LEAR (EPEX-DE, 728-day window) and 8.7% for NARX (EPEX-DE,
+56-day window) compared to model without data transformation.
+For LEAR, T-PIT is the dominant choice, yielding the best single transformation results in 11
+out of 15 cases across markets and windows. Box-Cox and asinh are occasionally competitive,
+while mlog never provides the lowest errors. On the other hand T-PIT is the worst choice (under-
+performed even compared to model without transformation for both LEAR and NARX schemes)
+for the longest 1456 day calibration window. It highlights that the transformation should not only
+be optimized for given market but also considering the size of calibration window size.
+14
+
+--- PAGE 15 ---
+Figure 4: Average MAE improvements relative to the baseline model without variance-stabilizing transformation for
+three electricity markets and two base models (NARX and LEAR).
+On the other hand, no single transformation clearly dominates the competitors for the NARX
+model. All transformations consistently outperform the model without this preprocessing step.
+However, accuracy gains decrease as the calibration window size increases.
+To facilitate a direct comparison of the effects of adaptive parameterization and transforma-
+tion selection, Figure 4 reports relative improvements in forecasting accuracy with respect to the
+baseline model without variance-stabilizing transformation. For each configuration, the improve-
+ment is computed as∆ MAE = MAEid−MAEiMAEid ×100%,where MAE id denotes the MAE of the modelestimated on untransformed prices and MAE i denotes the MAE obtained for a given variance-
+stabilizing transformation and selection scheme.
+To be more specific the baseline level represents the average MAE of models estimated without
+variance-stabilizing transformation, averaged over all calibration window sizes. The bars labeled
+’Literature’ and ’Parameter optimization’ report average MAE values obtained using variance-
+stabilizing transformations, averaged jointly over all considered transformations and calibration
+window sizes, with parameters selected either using fixed literature-based rules or adaptively using
+the rolling A VGroll scheme, respectively. Finally, the bar labeled ’Transformation optimization’
+reports average MAE values averaged over all calibration window sizes for models in which the
+variance-stabilizing transformation itself is selected adaptively using the A VGroll criterion.
+The results confirm that static, literature-based parameter choices only yield limited improve-
+ments over the baseline, and in some cases are slightly worse. In contrast, adaptive parameter
+optimization leads to systematic gains across markets and base models, which increase further
+when the transformation itself is also selected adaptively. Overall, adaptive transformation se-
+lection provides the greatest and most consistent improvements in accuracy. These effects are
+more pronounced for the LEAR model than for NARX, indicating that the benefits of variance-
+stabilizing transformations are expected to weaken for more complex models and may diminish
+for highly flexible nonlinear structures such as deep neural networks (Lago et al., 2021) or hybrid
+and attention-based approaches (Ma and Mei, 2022).
+4.3. Temporal Analysis of VST Performance
+To examine whether the effectiveness of variance stabilizing transformations depends on cur-
+rent market conditions, the out-of-sample period (21.02.2019–31.12.2024) is divided into three
+15
+
+--- PAGE 16 ---
+phases: 2019–2020 (pre-shock), 2021–2022 (COVID recovery and onset of the energy crisis), and
+2023–2024 (high-volatility regime).
+Figure 5 summarizes the results for the A VG roll model, where for each market (EPEX-DE,
+OMIE-ES, EPEX-FR) the improvement in MAE over the no-transformation benchmark is shown
+across calibration window sizes. Blue bars correspond to NARX models and orange bars to LEAR
+models, with color intensity increasing from shorter to longer windows.
+In the presented result we can observe several patterns. First, the benefits of VSTs are strongly
+regime-dependent: across all markets, gains are modest in 2019–2020 but increase substantially
+in 2021–2022 and remain elevated in 2023–2024. This suggests that transformations become
+particularly valuable during volatile periods.
+Second, the two model classes respond differently to window length. For NARX, shorter
+calibration windows yield the largest gains. In contrast, LEAR generally benefits from medium to
+long windows.
+Third, the magnitude of improvements differs substantially across markets. Germany shows
+the strongest gains, with MAE reductions up to 5 Euro, particularly in 2021–2022 and 2023–2024.
+France also benefits considerably, with improvements reaching 3 Euro, especially in the crisis
+period of 2021–2022. By contrast, Spain exhibits much smaller gains, rarely exceeding 1.5 Euro,
+suggesting that VSTs play a less critical role in stabilizing its price dynamics.
+5. Conclusions
+This study examined the role of variance stabilizing transformations (VSTs) in day-ahead elec-
+tricity price forecasting across three liberalized markets – Germany, Spain, and France –over the
+period 2015–2024. By analyzing four widely used transformations (asinh, Box–Cox, mirror loga-
+rithm, and T-PIT) within two distinct model classes (NARX and LEAR), we show that the choice
+of transformation and its parameterization critically influences forecast accuracy, with no single
+transformation performs best across all markets, horizons, and calibration windows
+The empirical evidence demonstrates that VSTs substantially enhance forecast performance.
+The best-performing individual transformation improves MAE by up to 14.6% for LEAR and 8.7%
+Figure 5: Improvements in forecast accuracy from variance stabilizing transformations relative to untransformed
+benchmarks, reported for the rolling averaging scheme (A VGroll). Results are shown for three subperiods (2019–2020,
+2021–2022, 2023–2024), five calibration window sizes, and two model classes (NARX in blue, LEAR in orange).
+16
+
+--- PAGE 17 ---
+for NARX relative to untransformed benchmarks. These benefits are particularly pronounced dur-
+ing periods of increased volatility, underscoring the effectiveness of VSTs in stabilizing dynamics
+when price fluctuations are most severe. A further contribution is the introduction of a novel
+parametrization of the asinh transformation, which consistently outperforms its standard form and
+yields significant accuracy gains across all markets and models.
+To overcome the absence of a universally optimal transformation, we proposed adaptive schemes
+that either select or average forecasts across multiple parameterizations. Among them, the rolling
+averaging scheme (A VGroll) delivers the strongest and most consistent gains, reducing forecast
+errors by up to 17.7% compared to untransformed models and outperforming fixed or single-
+transformation approaches in nearly all settings.
+Overall, the findings establish VSTs—particularly when combined with adaptive averaging—as
+a powerful tool to improve electricity price forecasting under volatile market conditions. Limita-
+tions include the focus on point forecasts and a restricted set of transformations. Future work may
+extend the analysis to probabilistic forecasting and explore additional transformation families.
+Acknowledgements
+The study was partially supported by the National Science Center (NCN, Poland) through grant
+no. 2021/43/I/HS4/02578
+Declaration of generative AI
+During the preparation of this work the author used ChatGPT (Open AI) in order to language
+editing. After using this tool/service, the author(s) reviewed and edited the content as needed and
+take(s) full responsibility for the content of the published article.
+References
+Billé, A., Gianfreda, A., Del Grosso, F., Ravazzolo, F., 2023. Forecasting electricity prices with
+expert, linear, and nonlinear models. International Journal of Forecasting 39, 570–586.
+Chitsaz, H., Zamani-Dehkordi, P., Zareipour, H., Parikh, P.P., 2018. Electricity price forecasting
+for operational scheduling of behind-the-meter storage systems. IEEE Transactions on Smart
+Grid 9, 6612–6622.
+Ch˛ e´c, K., Uniejewski, B., Weron, R., 2025. Extrapolating the long-term seasonal component of
+electricity prices for forecasting in the day-ahead market. Journal of Commodity Markets 37,
+100449.
+Ciarreta, A., Martinez, B., Nasirov, S., 2023. Forecasting electricity prices using bid data. Inter-
+national Journal of Forecasting 39, 1253 – 1271.
+Ciarreta, A., Muniain, P., Zarraga, A., 2022. Do jumps and cojumps matter for electricity price
+forecasting? evidence from the german-austrian day-ahead market. Electric Power Systems
+Research 212, 108144.
+17
+
+--- PAGE 18 ---
+de Marcos, R.A., Bello, A., Reneses, J., 2019. Electricity price forecasting in the short term
+hybridising fundamental and econometric modelling. Electric Power Systems Research 167,
+240–251.
+Giacomini, R., White, H., 2006. Tests of conditional predictive ability. Econometrica 74, 1545–
+1578.
+Gianfreda, A., Parisio, L., Pelagatti, M., 2016. The impact of RES in the Italian day-ahead and
+balancing markets. Energy Journal 37, 161–184.
+Gong, X., Lin, B., 2023. Adding dummy variables: A simple approach for improved volatility
+forecasting in electricity market. Journal of Management Science and Engineering 8, 191–213.
+Grothe, O., Kächele, F., Krüger, F., 2023. From point

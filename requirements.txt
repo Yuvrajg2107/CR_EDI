@@ -9,6 +9,7 @@ groq>=1.0.0
 pypdf>=4.3.0
 networkx>=3.3
 sympy>=1.13.0
+pint>=0.24.0
 numpy>=1.26.0
 neo4j>=5.20.0
 pytest>=8.0.0

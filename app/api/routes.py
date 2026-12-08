@@ -473,33 +473,36 @@ def dismiss_knowledge_gap(gap_id: str, db: Session = Depends(get_db)):
 # --- Reviews & Data Quality (Phases 10 & 14.6) ---
 
 @router.get("/reviews/pending")
-def list_pending_reviews(db: Session = Depends(get_db)):
-    entities = (
-        db.query(ExtractedEntityModel)
-        .filter(ExtractedEntityModel.review_status.in_(["PENDING", "NEEDS_REVIEW"]))
-        .order_by(ExtractedEntityModel.created_at.desc())
-        .limit(40)
-        .all()
-    )
-    rels = (
-        db.query(ExtractedRelationshipModel)
-        .filter(ExtractedRelationshipModel.review_status.in_(["PENDING", "NEEDS_REVIEW"]))
-        .order_by(ExtractedRelationshipModel.created_at.desc())
-        .limit(40)
-        .all()
-    )
-    models = (
-        db.query(MathematicalModelModel)
-        .filter(MathematicalModelModel.review_status.in_(["PENDING", "NEEDS_REVIEW"]))
-        .order_by(MathematicalModelModel.created_at.desc())
-        .limit(30)
-        .all()
-    )
+def list_pending_reviews(
+    extraction_provider: Optional[str] = None,
+    extraction_model: Optional[str] = None,
+    layer: Optional[str] = None,
+    source_category: Optional[str] = None,
+    validation_status: Optional[str] = None,
+    db: Session = Depends(get_db),
+):
+    ent_q = db.query(ExtractedEntityModel).filter(ExtractedEntityModel.review_status.in_(["PENDING", "NEEDS_REVIEW"]))
+    if extraction_model:
+        ent_q = ent_q.filter(ExtractedEntityModel.extraction_model == extraction_model)
+    if layer:
+        ent_q = ent_q.filter(ExtractedEntityModel.layer == layer)
+    entities = ent_q.order_by(ExtractedEntityModel.created_at.desc()).limit(60).all()
+
+    rel_q = db.query(ExtractedRelationshipModel).filter(ExtractedRelationshipModel.review_status.in_(["PENDING", "NEEDS_REVIEW"]))
+    if extraction_model:
+        rel_q = rel_q.filter(ExtractedRelationshipModel.extraction_model == extraction_model)
+    rels = rel_q.order_by(ExtractedRelationshipModel.created_at.desc()).limit(60).all()
+
+    mod_q = db.query(MathematicalModelModel).filter(MathematicalModelModel.review_status.in_(["PENDING", "NEEDS_REVIEW"]))
+    if extraction_model:
+        mod_q = mod_q.filter(MathematicalModelModel.extraction_model == extraction_model)
+    models = mod_q.order_by(MathematicalModelModel.created_at.desc()).limit(40).all()
 
     def _ev_for(col, val):
         ev = db.query(EvidenceRecordModel).filter(col == val).first()
         if not ev:
             return None
+        doc = db.query(DocumentModel).filter(DocumentModel.id == ev.document_id).first() if ev.document_id else None
         return {
             "source_title": ev.source_title,
             "original_url": ev.original_url,
@@ -507,10 +510,25 @@ def list_pending_reviews(db: Session = Depends(get_db)):
             "validation_status": ev.validation_status,
             "validation_notes": ev.validation_notes,
             "is_heuristic_generated": ev.is_heuristic_generated,
+            "extraction_provider": ev.extraction_provider,
+            "extraction_model": ev.extraction_model,
+            "source_category": doc.source_category if doc else None,
         }
+
+    def _matches_ev_filters(ev_dict, method):
+        if extraction_provider and (not ev_dict or ev_dict.get("extraction_provider") != extraction_provider):
+            return False
+        if source_category and (not ev_dict or ev_dict.get("source_category") != source_category):
+            return False
+        if validation_status and (not ev_dict or ev_dict.get("validation_status") != validation_status):
+            return False
+        return True
 
     rel_items = []
     for r in rels:
+        ev_dict = _ev_for(EvidenceRecordModel.relationship_id, r.id)
+        if not _matches_ev_filters(ev_dict, r.extraction_method):
+            continue
         s = db.query(ExtractedEntityModel).filter(ExtractedEntityModel.id == r.source_entity_id).first()
         t = db.query(ExtractedEntityModel).filter(ExtractedEntityModel.id == r.target_entity_id).first()
         rel_items.append({
@@ -520,42 +538,55 @@ def list_pending_reviews(db: Session = Depends(get_db)):
             "target": t.name if t else r.target_entity_id,
             "explanation": r.explanation,
             "extraction_method": r.extraction_method,
+            "extraction_model": r.extraction_model,
+            "is_heuristic": bool(r.extraction_method == "heuristic" or (ev_dict and ev_dict.get("is_heuristic_generated"))),
             "confidence": round(r.confidence or 0.8, 2),
             "review_status": r.review_status,
-            "evidence": _ev_for(EvidenceRecordModel.relationship_id, r.id),
+            "evidence": ev_dict,
+        })
+
+    ent_items = []
+    for e in entities:
+        ev_dict = _ev_for(EvidenceRecordModel.entity_id, e.id)
+        if not _matches_ev_filters(ev_dict, e.extraction_method):
+            continue
+        ent_items.append({
+            "id": e.id,
+            "name": e.name,
+            "layer": e.layer,
+            "category": e.category,
+            "description": e.description,
+            "technical_function": e.technical_function,
+            "extraction_method": e.extraction_method,
+            "extraction_model": e.extraction_model,
+            "is_heuristic": bool(e.extraction_method == "heuristic" or (ev_dict and ev_dict.get("is_heuristic_generated"))),
+            "confidence": round(e.confidence or 0.8, 2),
+            "review_status": e.review_status,
+            "evidence": ev_dict,
+        })
+
+    mod_items = []
+    for m in models:
+        ev_dict = _ev_for(EvidenceRecordModel.model_id, m.id)
+        if not _matches_ev_filters(ev_dict, m.extraction_method):
+            continue
+        mod_items.append({
+            "id": m.id,
+            "model_name": m.model_name,
+            "equation": m.equation,
+            "assumptions": m.assumptions,
+            "extraction_method": m.extraction_method,
+            "extraction_model": m.extraction_model,
+            "is_heuristic": bool(m.extraction_method == "heuristic" or (ev_dict and ev_dict.get("is_heuristic_generated"))),
+            "confidence": round(m.confidence or 0.8, 2),
+            "review_status": m.review_status,
+            "evidence": ev_dict,
         })
 
     return {
-        "pending_entities": [
-            {
-                "id": e.id,
-                "name": e.name,
-                "layer": e.layer,
-                "category": e.category,
-                "description": e.description,
-                "technical_function": e.technical_function,
-                "extraction_method": e.extraction_method,
-                "extraction_model": e.extraction_model,
-                "confidence": round(e.confidence or 0.8, 2),
-                "review_status": e.review_status,
-                "evidence": _ev_for(EvidenceRecordModel.entity_id, e.id),
-            }
-            for e in entities
-        ],
+        "pending_entities": ent_items,
         "pending_relationships": rel_items,
-        "pending_models": [
-            {
-                "id": m.id,
-                "model_name": m.model_name,
-                "equation": m.equation,
-                "assumptions": m.assumptions,
-                "extraction_method": m.extraction_method,
-                "confidence": round(m.confidence or 0.8, 2),
-                "review_status": m.review_status,
-                "evidence": _ev_for(EvidenceRecordModel.model_id, m.id),
-            }
-            for m in models
-        ],
+        "pending_models": mod_items,
     }
 
 
@@ -712,6 +743,139 @@ def scan_knowledge_gaps():
 @router.post("/math/calculate")
 def calculate_approved_model(payload: MathCalcPayload, db: Session = Depends(get_db)):
     return safe_math_engine.evaluate_model(payload.model_name, payload.variable_values, db=db)
+
+
+# --- Quantitative & Mechanism-Aware Reasoning v2 (WP7 / Student 2 Evaluation Contract) ---
+
+@router.post("/reasoning/v2/forward")
+def run_forward_reasoning_v2(payload: Dict[str, Any], db: Session = Depends(get_db)):
+    from app.reasoning.contracts import ReasoningForwardRequest
+    from app.reasoning.service import reasoning_service
+    try:
+        req = ReasoningForwardRequest(**payload)
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=f"Invalid forward reasoning request: {exc}")
+    res = reasoning_service.run_forward(req, db=db)
+    return reasoning_service.to_evaluation_export(res)
+
+
+@router.post("/reasoning/v2/backward")
+def run_backward_reasoning_v2(payload: Dict[str, Any], db: Session = Depends(get_db)):
+    from app.reasoning.contracts import ReasoningBackwardRequest
+    from app.reasoning.service import reasoning_service
+    try:
+        req = ReasoningBackwardRequest(**payload)
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=f"Invalid backward reasoning request: {exc}")
+    res = reasoning_service.run_backward(req, db=db)
+    return reasoning_service.to_evaluation_export(res)
+
+
+@router.get("/reasoning/models")
+def list_approved_reasoning_models(db: Session = Depends(get_db)):
+    from app.models.database import MathematicalModelModel, ExtractedPropertyModel, ExtractedRelationshipModel
+    from app.reasoning.model_registry import model_registry
+    rows = db.query(MathematicalModelModel).filter(MathematicalModelModel.review_status == "APPROVED").all()
+    models_out = []
+    for r in rows:
+        try:
+            spec = model_registry.load_from_db(db, r.id, approved_only=True)
+            models_out.append({
+                "model_id": r.id,
+                "model_name": r.model_name,
+                "equation": r.equation,
+                "evaluable": spec is not None,
+                "output": spec.output.model_dump() if spec else None,
+                "inputs": [i.model_dump() for i in spec.inputs] if spec else [],
+                "assumptions": spec.assumptions if spec else [],
+                "evidence_ids": spec.evidence_ids if spec else [],
+            })
+        except Exception as exc:
+            models_out.append({"model_id": r.id, "model_name": r.model_name, "equation": r.equation, "evaluable": False, "error": str(exc)})
+    approved_props = db.query(ExtractedPropertyModel).filter(ExtractedPropertyModel.review_status == "APPROVED").count()
+    approved_causal = db.query(ExtractedRelationshipModel).filter(
+        ExtractedRelationshipModel.review_status == "APPROVED",
+        ExtractedRelationshipModel.predicate.in_(["influences", "drives", "controls", "depends_on", "produces", "enables"]),
+    ).count()
+    return {
+        "approved_models": models_out,
+        "data_readiness": {
+            "approved_models_count": len(models_out),
+            "approved_properties_count": approved_props,
+            "approved_causal_edges_count": approved_causal,
+            "ready_for_production_quantitative": len(models_out) > 0 and approved_props > 0 and approved_causal > 0,
+        },
+    }
+
+
+@router.get("/reasoning/models/{model_id}")
+def get_reasoning_model_requirements(model_id: str, db: Session = Depends(get_db)):
+    from app.reasoning.model_registry import model_registry
+    try:
+        spec = model_registry.load_from_db(db, model_id, approved_only=True)
+    except Exception as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
+    if not spec:
+        raise HTTPException(status_code=404, detail=f"Approved model '{model_id}' not found.")
+    return spec.model_dump()
+
+
+@router.post("/reasoning/models/{model_id}/evaluate")
+def evaluate_reasoning_model_v2(model_id: str, payload: Dict[str, Any], db: Session = Depends(get_db)):
+    from app.reasoning.contracts import QuantityValue
+    from app.reasoning.model_registry import model_registry
+    from app.reasoning.sensitivity import compute_local_sensitivity
+    from app.reasoning.solver import evaluate_model_spec
+    try:
+        spec = model_registry.load_from_db(db, model_id, approved_only=True)
+    except Exception as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
+    if not spec:
+        raise HTTPException(status_code=404, detail=f"Approved model '{model_id}' not found.")
+    try:
+        base_inputs = {k: QuantityValue(**v) for k, v in (payload.get("baseline") or {}).items()}
+        chg_raw = payload.get("changed")
+        chg_inputs = {k: QuantityValue(**v) for k, v in chg_raw.items()} if chg_raw else None
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=f"Invalid quantity inputs: {exc}")
+    trace = evaluate_model_spec(spec, base_inputs, changed_inputs=chg_inputs, context=payload.get("context"), approved_only=True)
+    sens_param = payload.get("sensitivity_parameter")
+    if sens_param and trace.status_code.value == "OK":
+        try:
+            trace.sensitivity = compute_local_sensitivity(spec, base_inputs, sens_param, context=payload.get("context"))
+        except Exception:
+            pass
+    return trace.model_dump(mode="json")
+
+
+@router.post("/reasoning/synthetic-demo/forward")
+def run_synthetic_forward_demo(payload: Dict[str, Any]):
+    """Isolated synthetic conduction software test endpoint (fixture_only=true, never touches production DB)."""
+    from app.reasoning.contracts import ReasoningForwardRequest
+    from app.reasoning.fixtures import build_synthetic_conduction_snapshot
+    from app.reasoning.service import reasoning_service
+    try:
+        req = ReasoningForwardRequest(**payload)
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=f"Invalid synthetic forward request: {exc}")
+    snap = build_synthetic_conduction_snapshot()
+    res = reasoning_service.run_forward(req, snapshot=snap)
+    return reasoning_service.to_evaluation_export(res)
+
+
+@router.post("/reasoning/synthetic-demo/backward")
+def run_synthetic_backward_demo(payload: Dict[str, Any]):
+    """Isolated synthetic conduction software test endpoint (fixture_only=true, never touches production DB)."""
+    from app.reasoning.contracts import ReasoningBackwardRequest
+    from app.reasoning.fixtures import build_synthetic_conduction_snapshot
+    from app.reasoning.service import reasoning_service
+    try:
+        req = ReasoningBackwardRequest(**payload)
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=f"Invalid synthetic backward request: {exc}")
+    snap = build_synthetic_conduction_snapshot()
+    res = reasoning_service.run_backward(req, snapshot=snap)
+    return reasoning_service.to_evaluation_export(res)
 
 
 @router.get("/innovation/opportunities")

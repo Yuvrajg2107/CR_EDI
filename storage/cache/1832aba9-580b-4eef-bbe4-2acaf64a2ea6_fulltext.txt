@@ -1,0 +1,719 @@
+--- PAGE 1 ---
+Article https://doi.org/10.1038/s41467-024-51140-z
+A clean transfer approach to prepare
+centimetre-scale black phosphorus
+crystalline multilayers on silicon substrates
+for ﬁeld-effect transistors
+Yuqian Zhao1,2,J i a n f e n gM a o1,2, Zehan Wu1,W e n gF uI o1,S i n - Y iP a n g1,
+Yifei Zhao 1 & Jianhua Hao 1
+Recently reported direct growth of highly crystalline centimetre-sized black
+phosphorus (BP) thinﬁl m so nm i c as u b s t r a t e sb yp u lsed laser deposition (PLD)
+has attracted considerable research interest. However, an effective and gen-
+eral transfer method to incorporate them into (opto-)electronic devices is still
+missing. Here, we show a wet transfer method utilizing ethylene-vinyl acetate
+(EVA) and an ethylene glycol (EG) solution to transfer high-crystalline large-
+area PLD-BP ﬁlms onto SiO2/Si substrates. The transferredﬁlms were used to
+fabricate BP-based bottom-gateﬁeld-effect transistor (FET) arrays exhibiting
+good uniformity and continuity, with carrier mobility and current switching
+ratios comparable to those obtained in as-grown BPﬁlms on mica substrates.
+Our work presents a promising transfer strategy for scalable integration of on-
+substrate grown 2D BP intodevices with more complex structures and further
+investigation of material properties.
+The unique properties of two-dimensional (2D) materials, including
+high mobility, remarkable photoelectric response, and atomic-scale
+channel lengths, are attracting widespread research interest for
+their potential applications in practical electrical and optoelec-
+tronic devices 1–5. While mechanical exfoliation of the bulk material
+offers a straightforward method to obtain ultrathin ﬂakes of 2D
+materials, it poses limitations such as scalability, controllability,
+time-consuming processes, and inconsistencies in device
+performance6–8. These limitations arise from the variable thick-
+nesses and quality of the exfoliated ﬂakes, which has prompted the
+exploration of alternative approaches 9,10. In contrast, integrating 2D
+materials into wafer-scale fabrication offers signi ﬁcant advantages
+over traditional top-down exfoliation methods. Large-scale fabri-
+cation overcomes the constraints related to device size and caters
+to the requirements of diverse applications, enabling much broader
+commercialization opportunities, particularly for large-scale pro-
+duction of integrated circuits 11–14.
+2D black phosphorus BP exhibits exceptional carrier mobility and
+the ability to support high current density, making it ideal for incor-
+poration into advanced functional devices15–18. BP possesses an adjus-
+table bandgap ranging from 0.3 eV in bulk to around 2 eV in
+monolayer, falling within the energy range of conventional semi-
+conductors employed in transistor devices. Furthermore, the aniso-
+tropic electrical property distinguishes it as a promising candidate in
+the ﬁeld of nanophotonics19,20. These exceptional characteristics of BP
+can offer potential solutions to address the development challenges
+hence pave the way for the integration of 2D materials into the infor-
+mation industry21. Previous reports were mainly focusing on mechan-
+ical exfoliated BP-based back-gate FETs on silicon substrates in which
+the channel width and device scale were inherently limited by the
+micrometer size of the nano ﬂakes, greatly hampering their develop-
+ment to practical electronic circuits and systems. To address this
+limitation, Chen et al. reported the synthesis of subcentimeter-size
+single-crystal BP ﬁlms with thickness around 290 nm on SiO 2/Si
+Received: 28 March 2024
+Accepted: 31 July 2024
+Check for updates
+1Department of Applied Physics, The Hong Kong Polytechnic University, Hong Kong, PR China.2These authors contributed equally: Yuqian Zhao, Jianfeng
+Mao. e-mail: jh.hao@polyu.edu.hk
+Nature Communications|         (2024) 15:6795 1
+1234567890():,;
+1234567890():,;
+
+--- PAGE 2 ---
+substrates, and demonstrated back-gate FETs with remarkable device
+performance22. Our group also achieved results in fabricating ultrathin
+centimeter-scale BP on mica substrates through pulsed laser deposi-
+tion (PLD)23. Nonetheless, the as-prepared BP is primarily deposited on
+mica substrate, which is not typical for electronic device fabrication in
+the current silicon-dominated semiconducting industry. Therefore, it
+is important to discover an effective transfer process that integrates
+our BP thin ﬁlms with complementary metal –oxide–semiconductor
+(CMOS)-compatible substrates, while persevering their high crystal-
+linity and properties.
+Among all existing transfer methods, the wet transfer approach,
+generally employing polymethyl methacrylate (PMMA) or polystyrene
+(PS) as the adhesive layers, is widely adopted to transfer as-grown 2D
+materials24,25. However, utilizing these polymers always require
+immersing the samples into aqueous solutions, which is not compa-
+tible with the sensitive nature of BP and can lead to degradation or
+crystal quality diminishment26,27. Moreover, the peeling off process
+from mica substrates could easily result in cracks or wrinkles due to the
+fragility of large-scale BP thin ﬁlms which greatly reduces the carrier
+mobility and overall device performance24,28,29. Hence, there is urgent
+need in speciﬁc research for an effective strategy to transfer large-scale
+BP thin ﬁlms while still sustaining their advantageous properties. To
+overcome the obstacles associated with the wet transfer procedure, it
+is imperative to explore alternative transfer supporting medias, care-
+fully select suitable transfer solvents, and facilitate the delamination of
+BP ﬁlms from mica substrates onto silicon substrates.
+Here, we proposed a clean transfer strategy to prepare
+centimeter-scale high-quality few-layer BP ﬁlms grown by precisely
+controlled PLD onto silicon substrates. Ethylene-vinyl acetate (EVA)
+polymer and ethylene glycol (EG) were chosen as the adhesive layer
+and medium for sustaining the superior crystalline quality and prop-
+erties of BP to the maximum extent after the transferring process.
+More importantly, we proceeded to manufacture large-scale bottom-
+gate few-layer BP FET arrays on SiO2/Si substrates which demonstrated
+remarkable homogeneity. Our FET device arrays exhibited remarkable
+electrical characteristics, including a high degree of carrier mobility
+and a signi ﬁcant current switching ratio comparable to as-grown BP
+ﬁlms on mica substrates. This work demonstrates that the wet transfer
+method is capable of fabricating scalable high-crystalline BP-based
+device arrays while maintaining the signiﬁcant electrical performance
+of materials and enabling more complex design feasibility for broad
+applications.
+Results and discussion
+Transfer of large-scale BP thin ﬁlms
+The transfer process for large BP thinﬁlms is depicted in Fig.1a. The BP
+ﬁlm was grown on a mica substrate using our previously reported PLD
+method. To facilitate the transfer of the BPﬁlm, a polymer solution was
+initially spin-coated onto the BP ﬁlm. Due to the susceptibility of BP
+layers to degradation upon exposure to oxygen and water, EG solution
+was selected as the wet medium 30. The complete assembly was then
+immersed in the EG solution at 50 °C for 1 h. It is worth noting that one
+edge of the polymer/BP ﬁlm was intentionally scratched to allow the
+EG solution to easily penetrate the interface between the mica sub-
+strate and the grown BP ﬁlm. Subsequently, the polymer/BP ﬁlm was
+carefully peeled off from the mica substrate and attached to the
+desired substrate. To enhance adhesion, any remaining EG solution at
+the interface between the BP ﬁlm and the target substrate was
+removed by evaporating it in a vacuum drying oven at 50 °C for
+30 min. Finally, the polymer layer was removed using tetrahydrofuran
+(THF). In this study, we compared the transfer of BP ﬁlms from the
+mica substrate using two commonly used thermoplastic polymers:
+EVA and PS. Figure 1b, c shows the photographic and optical micro-
+scopic images of the BP thin ﬁlm after wet transferred onto SiO 2/Si
+substrate using the EVA-assisted method. Complete detachment of the
+BP ﬁlm from the mica substrate is illustrated and the transferred large-
+area BP thin ﬁlms are clean, continuous, uniform, and with no obser-
+vable cracks or wrinkles, indicating the successful transfer of the BP
+ﬁlm from mica to the SiO2/Si substrate. On the contrary, when PS was
+used as the support layer to transfer the BP ﬁlm (see Supplementary
+Fig. 2), minimal transfer of the BP ﬁlm from the mica substrate was
+achieved. The crucial factor for achieving a wet transferred large-area
+BP ﬁlm from the mica substrate lies in controlling the adhesion at the
+interface between the polymer and the thin ﬁlm. Speci ﬁcally, the
+adhesion between the polymer and the BPﬁlm should be stronger than
+the that between the BP ﬁlm and the mica substrate. The thermo-
+dynamic work of adhesion provides a qualitative estimation of the
+adhesion between different interfaces. It is calculated using the for-
+mula:
+W AB = γA + γB /C0 γAB ð1Þ
+where γA and γB represent the surface energies of phaseA and phaseB,
+and γAB is the interfacial energy between phase A and phase B.
+According to the Owen-Wendt, Young’s, and Fowkes’ equations31,t h e
+work of adhesion can be further expressed as:
+W AB =2 ðγdAγdB Þ1=2 +2 ðγpAγpBÞ1=2 ð2Þ
+where γd and γp represent the dispersion and polar components,
+respectively. To analyze the adhesion between different surfaces, the
+contact angles of EG and glycerol on various surfaces were measured
+(as shown in Fig. 2a). Based on these measurements, the work of
+adhesion between different surfaces was summarized in Fig. 2b. The
+adhesion between EVA and BP is found to be stronger than the adhe-
+sion between BP and mica, indicating that the BPﬁlm can be detached
+from the mica substrate by utilizing the EVA adhesive layer. While the
+adhesion between PS and BP is weaker than the adhesion between BP
+and mica, suggesting a higher likelihood that the BPﬁlm would remain
+attached to the mica substrate. Considering these results, we can gain
+insights into the relative adhesion strengths and predict the behavior
+of the different interfaces involved. Several factors might contribute to
+the strong adhesion between EVA and the BPﬁlm. EVA is a copolymer
+consisting of ethylene and vinyl acetate monomers. The vinyl acetate
+units in EVA contain polar functional groups (such as carbonyl and
+hydroxyl groups), which introduce regions of partial positive and
+negative charges within the molecule, making it susceptible to tem-
+porary ﬂuctuations in electron distribution. Theseﬂuctuations create
+temporary dipoles that can induce complementary dipoles in the BP
+surface, resulting in strong dispersion forces. On the other hand, the
+mica cleavage planes are not completely ﬂat and can exhibit atomic-
+scale variations in height, resulting in step-like features on the surface
+of exfoliated mica sheet. During the deposition process, the BP ﬁlm
+conforms to the surface of the mica substrate, and the terraces of the
+underlying mica substrate are imprinted. EVA, with rubber-like nature
+characterized by higher elasticity and lower stiffness, is capable of
+conforming well to the surface it contacts and allows for increased
+contact area and enhanced adhesion. In comparison, PS is a rigid and
+glassy polymer lacking polar functional groups which deteriorate its
+ability to form strong intermolecular interactions with the PLD-grown
+BP ﬁlm, resulting in reduced adhesive properties.
+Next, we compared the transfer performance of BP from mica
+substrate in two different solvents: IPA (isopropyl alcohol) and EG.
+Typically, a wet solvent is utilized to reduce the adhesion forces
+between the 2D material and the substrate. Figure 2cp r e s e n t sa
+schematic diagram illustrating the peeling actions in these two sol-
+vents. Our investigation revealed that immersing EVA in IPA solvent
+resulted in noticeable swelling of the polymer in which the thickness of
+the EVA polymer has increased by ~50% compared its original one. This
+phenomenon can be attributed to the strong interaction between IPA
+Article https://doi.org/10.1038/s41467-024-51140-z
+Nature Communications|         (2024) 15:6795 2
+
+--- PAGE 3 ---
+and EVA primarily owing to the higher polarity of IPA. When EVA is
+immersed in IPA, the polar nature of the solvent promotes the pene-
+tration of IPA molecules into the polymer matrix. These IPA molecules
+disrupt the intermolecular forces and weaken the interactions between
+the EVA chains, causing the expansion or swelling of the polymer
+network. This expansion renders the adhesive bond more susceptible
+to disruption or breakage, resulting in minimal transfer of the BPﬁlm
+from the mica substrate (as shown in Supplementary Fig. 2). In con-
+trast, when EVA was immersed in non-polar EG solvent, the thickness
+remained almost constant and no penetration was observed (refer to
+Supplementary Fig. 3). Accordingly, EVA and EG are selected as the
+adhesive layer and transfer solvent respectively to achieve optimal
+transfer of the BP ﬁlm. When the EVA/BP ﬁlm is gradually peeled off,
+the EG solvent propagates further into the gap, eventually enable the
+complete detachment of the EVA/BP ﬁlm from the mica substrate.
+Characterization of BP thin ﬁlms
+In order to evaluate the thickness and roughness of the few-layer BP
+sheet, atomic force microscopy (AFM) measurements were performed
+before and after the wet transfer process. Figure 3a indicates that the
+thickness and roughness of the as-grown BP on a mica substrate is
+around 5.2 nm and 46.46 pm, respectively. After wet transfer, the
+thickness of BP thin ﬁlm remains the unchanged (see Fig. 3b). The
+r o u g h n e s si si n c r e a s e dt o2 3 0 . 9 p mw h i c hi sr e a s o n a b l ea n dp o s s i b l y
+caused by the impurity adherence during the polymer spin coating or
+immersion in the solution during the wet transfer procedure. The X-ray
+crystallography (XRD) patterns of bare mica substrate, as-grown BP on
+mica substrate and wet-transferred BP on SiO 2/Si substrate were
+depicted in Fig. 3c. The distinctive diffraction peaks of the observed
+mica substrate and wet-transferred BP correspond well with the
+monoclinic mica crystal structure and orthorhombic BP crystal struc-
+ture, respectively, which act as direct proof for the high crystallinity of
+the PLD-grown BP thin ﬁlms. It is worth noting that the XRD peak
+intensity of the original as-grown BP is too weak in comparison to that
+of mica, and the peak locations of BP and mica are close to each other,
+which makes the identiﬁcation of BP peaks difﬁcult. This issue can be
+solved after transferring BP onto the SiO2/Si substrate in which the BP
+peaks become visible and distinct in the XRD spectrum, enabling more
+precise characterization of the BP thin ﬁlm. The BP thin ﬁlms before
+and after wet transfer were also characterized by Raman spectroscopy,
+as shown in Fig. 3d. According to previous literature, the three char-
+acteristic Raman peaks are located at 365, 442, and 471 cm −1, corre-
+spond to out-of-plane mode (A g1), in-plane mode along zig-zag
+direction (B 2g), and in-plane mode along armchair direction (A g2),
+respectively. The location and intensity of the three peaks remained
+unchanged after wet transfer process, indicating the quality of sample
+has been preserved. These results suggest that the developed wet
+transfer technique has effectively maintained the integrity and struc-
+tural characteristics of the PLD-BP thin ﬁlms.
+Electrical characterization of BP FET arrays
+To investigate the homogeneity and electrical performance of the
+transferred BP thinﬁlm, an array of stripe Ti/Au electrodes connected
+all together with different channel lengths was fabricated. As shown in
+Fig. 4a, the length of four channels marked with red, orange, blue and
+green is 70, 270, 420 and 570µm, respectively. The drain current (Ids)-
+drain voltage (Vds) curves of the as-fabricated BP FETs with different
+channel lengths are summarized in Fig.4b. With an increase in channel
+length, the output current only decreases slightly, indicating good
+uniformity and continuity of the BP thin ﬁlm in large scale. We also
+examined the Ids–Vds characteristics of BP FETs on SiO 2/Si substrate
+with and without coating the EVA polymer in ambient conditions
+overnight to reveal the passivation effect of the polymer. The passi-
+vated and unpassivated BP FET devices were subjected to the identical
+circumstances for same time period. By comparing the results pre-
+sented in Fig. 4c, the application of a polymer coating as a passivation
+EVA coating Dip in EG solution
+PLD-prepared BP
+Mica
+EVA
+Transfer of 
+EVA/BP stack
+Peel it off 
+with tweezers
+SiO2/Si substrate with 
+pre-fabricated electrodes
+10μm
+(c)(b)
+(a)
+Fig. 1 | Wet transfer process of pulsed laser deposition (PLD)-prepared black phosphorus (BP) thinﬁlm. a Schematic illustration of ethylene-vinyl acetate (EVA)-
+assisted wet transfer process of PLD-prepared BP thinﬁlm in ethylene glycol (EG) solution.b Optical and (c) microscopic images of wet-transferred BP on SiO2/Si substrate.
+Article https://doi.org/10.1038/s41467-024-51140-z
+Nature Communications|         (2024) 15:6795 3
+
+--- PAGE 4 ---
+strategy is proven to be highly effective in preserving the performance
+of FETs that are fabricated using wet-transferred BP. After 24 h of
+ambient exposure, the output current of the unpassivated BP FET
+decreased to 0.01% under−3 V bias, while that of the passivated BP FET
+was reduced to around 75% of the original value. The output currents
+before and after eliminating the EVA are shown in Fig.4d to determine
+the effect of immersing the device in THF solvent during the polymer
+removal procedure. The result demonstrates that the removal process
+has limited inﬂuence on the device performance.
+Figure5a shows the schematic diagram of an as-fabricated BP FET,
+while heavily doped silicon substrate was used as the back gate. The
+bottom-gate structure has several advantages in FET design, such as
+simpliﬁed manufacturing process in comparison to top-gate con ﬁg-
+urations. Also, this bottom gate con ﬁguration facilitates the integra-
+tion of other components and the construction of more complex
+structures above BP thin ﬁlm, such as a dual gate or heterojunction.
+The well-behaved output characteristics of typical BP FET with BP
+thickness of ~5 nm and channel length of 75 µm evaluated under
+ambient conditions are presented in Fig. 5b. The inset ﬁgure depicts
+the Ids–Vds output characteristics of a FET near origin, illustrating a
+linear interaction between gate voltage ( Vg) modulation and current
+ﬂow. However, when a large negative gate bias is applied, a non-linear
+trend is observed, suggesting the presence of a small Schottky barrier
+between the BP layers and Au electrodes. The transfer characteristic
+was plotted in Fig. 5c on a linear scale and the ﬁeld-effect mobility of
+the BP FET was determined to be 293 cm2 V−1 s−1 using the formula:
+μFE = LW /C1 Cg /C1 V ds dIdV g ð3Þ
+where L is the channel length, W is the channel width, Cg is the capa-
+citance density of the back-gate dielectric, and dI/dVg is theﬁeld-gating
+efﬁciency determined by aligning th e slope of the curve within the
+linear working range. The relationship between gate voltage and
+source-drain current of the BP device on silicon substrate coated with a
+300 nm SiO2 layer with different channel length was measured at room
+Fig. 2 | Comparison of different transfer media. a Contact angle measurements of EG and glycerol on different surfaces. (Gly glycerol, PS polystyrene).b Work of
+adhesion at different interfaces.c Schematic illustration of delamination in EG and isopropyl alcohol (IPA) solutions at the point of peeling action.
+Article https://doi.org/10.1038/s41467-024-51140-z
+Nature Communications|         (2024) 15:6795 4
+
+--- PAGE 5 ---
+temperature and plotted on a logarithmic scale in the inset diagram of
+Fig. 5c. With application of −0.1 V drain voltage, the modulation of
+drain current up to 3.6 × 10 3 times can be observed. In our previous
+study, a 5 nm-thick BP was prepared using the identical PLD method
+and then utilized to construct top-gate FET on mica substrate, with
+ionic liquid as the gate dielectric. The FET achieved a carrier mobility of
+213 cm2 V−1 s−1 and an on/off ratio of 5 × 103 at 295 K23. In this work, the
+high carrier mobility value of 293 cm 2 V−1 s−1 and the achieved on/off
+r a t i ou pt o3 . 6 × 1 03 of our transferred-BP FET indicate that the wet
+transferred BPﬁlm can still allow efﬁcient transport of charge carriers
+and exhibit reliable switching behaviors. Figure5d presents the impact
+of channel length on the ﬁeld-effect mobility and on/off ratio. When
+the channel length increases from 75 µmt o5 7 0 µm, the mobility and
+on/off ratio remains almost constant with only a tiny drop. This can be
+attributed to the increased amount of defects and traps as the channel
+length increases. These results conﬁrm again that the wet-transferred
+BP thin ﬁlms maintain high quality and integrity compared to original
+as-grown BP. Our proposed transfer process enables a high degree of
+surface cleanliness and preservation of crystal structure, which even
+leads to a slight improvement in the carrier mobility. A comprehensive
+comparison of the performance of the FETs constructed with BP
+prepared through different methods and wet-transferred MoS 2 is
+meticulously presented in Table1. In contrast to the direct mechanical
+exfoliation and liquid exfoliation from high-quality BP bulk crystals,
+the large-scale BP preparation process we proposed provides distinct
+advantages of uniform ﬁlm, much larger lateral area, and reduced
+thickness, while utilizing the same device structure on silicon
+substrates. Regarding to the device performance, our transferred BP
+FET demonstrates comparable and even superior characteristics
+across all aspects, except for a slightly lower on/off ratio when
+compared to mechanically exfoliated BP FET. Currently, wet transfer
+approach is widely applied to transfer and prepare large-scale 2D
+material-based nanodevices with clean interfaces. The performance of
+several FETs based on the most representative transition-metal
+dichalcogenides material, MoS2, is also shown in Table 1. Compara-
+tively, wet-transferred few-layer BP possesses a much higher carrier
+mobility than wet-transferred monolayer MoS2 and a comparable on/
+off ratio to multilayer MoS 2. The wet-transferred BP ﬁlm possesses
+exceptional properties, such as a larger lateral dimension and much
+higher ﬁeld-effect mobility. Our FETs exhibit a remarkable level of
+sensitivity to small changes in the back-gate voltage attributable to the
+unique material properties of BP. This exceptional sensitivity makes BP
+very suitable for applications requiring precise control and manipula-
+tion of electrical signals, promoting the functionalities and perfor-
+mance of BP in electronic devices and circuits.
+In summary, we present an improved wet transfer approach that
+enables the successful transfer of high-crystalline PLD-grown BP
+ultrathin ﬁlms on a centimeter-scale from mica to SiO 2/Si substrate
+with the EVA polymer as the transfer layer and EG as the wet medium.
+The exceptional adhesion properties of the EVA transfer layer,
+enhanced by the presence of polar groups in the polymer structure,
+play a crucial role in facilitating the efﬁcient transfer of large BP ﬁlms.
+Moreover, the conformal contact between the EVA adhesive layer and
+the BP ﬁlm is essential, considering the mechanical properties of the
+materials involved. Following the successful wet transfer of large-area
+BP ﬁlms, few-layer BP FET arrays were fabricated and demonstrated
+with exceptional homogeneity. Further studies show that our FET
+devices exhibited remarkable electrical properties, such as exceptional
+carrier mobility and a considerable current switching ratio. Overall, the
+proposed methodology to prepare uniform large-area BP ﬁlms on
+high-compatibility silicon substrates holds signiﬁcant promise for the
+future integration of scalable 2D thin ﬁlms into electronic and optoe-
+lectronic devices and our work demonstrates the enormous potential
+of this approach in advancing various disciplines.
+0 5 10 15 20 25 30
+-4
+-2
+0
+2Height (nm)
+Distance (μm)
+R = 46.45 pm
+(a)
+01234
+-4
+-2
+0
+2
+4Height (nm)
+Distance (μm)
+R = 230.9 pm
+(b)
+20 30 40 50 60
+(0 0 5)
+(0 0 4)
+(0 0 3)
+(0 0 2)
+(0 0 1)
+Mica substrate
+BP on mica substrate
+Intensity (arb.units.)
+2θ (°)
+(0 2 0)
+(0 2 1)
+(0 4 0)
+(0 6 0)
+BP on SiO2 substrate(c)
+350 400 450 500
+Raman shift (cm
+-1
+)
+BP on mica substrate
+BP on Si/SiO2 substrate
+Raman intensity (arb.units.)
+A1g
+B2g A2g
+(d)
+~6.1 nm 
+~5.2 nm 
+Fig. 3 | Characterization of BP thinﬁlms. Atomic force microscopy (AFM) height
+proﬁle of BP thin ﬁlms (a) directly grown on mica substrate and (b) wet-transferred
+onto the SiO2/Si substrate. Inset: corresponding AFM images showing the topo-
+graphy of BP thinﬁlms. The squared areas marked in the AFM images were used to
+deduce the roughness presented in (a)a n d(b). c X-ray crystallography (XRD)
+patterns of bare mica substrate, as-grown BP and wet-transferred BP.d Raman
+spectra of BP thin ﬁlms before (on mica substrate) and after (on SiO2/Si substrate)
+wet transfer.
+Article https://doi.org/10.1038/s41467-024-51140-z
+Nature Communications|         (2024) 15:6795 5
+
+--- PAGE 6 ---
+Methods
+Growth of BP thin ﬁlms
+The few-layer BP thin ﬁlms were prepared through the identical
+approach, as reported previously. The mica substrate with size
+1 cm × 1 cm was surface stripped before being installed in the growth
+chamber, ensuring a clean and ﬂawless interface for later BP deposi-
+tion. The BP crystal source (SMART-ELEMENTS) and the mica substrate
+were placed in respective holders. They were then positioned in the
+chamber in front of each other, separated by approximately 36 mm. An
+ultrahigh chamber pressure (around 1.6 × 10 −9 Torr) was employed,
+and the temperature of mica substrate was set to 300 °C. A 248 nm KrF
+excimer pulsed laser with a repetition frequency of 5 Hz and a laser
+intensity of 1.2 J cm −2 was used to create a plasma plume from the
+target that contained large BP clusters. The ablated cluster-containing
+physical vapor was then transported to the mica surface, where a few-
+layer BP thin ﬁlm developed at a regulated substrate temperature.
+During the growth process, the mica substrate was rotated while the
+BP crystal holder was set still, which ensure the uniform deposition and
+stable plasma plume, respectively. Once the deposition was com-
+pleted, dry N2 gas was vented into the growth chamber, and the sample
+holder was moved away from the heater to quickly and effectively cool
+the BP ﬁlm to room temperature (RT). The samples were transported
+for further analysis in sealed containers ﬁlled with protective gas in
+order to prevent degradation.
+EVA-supported BP transfer
+After the growth of the BPﬁlm, a solution of EVA (Aldrich, vinyl acetate
+40 wt%, 10 wt% dissolved in xylene) was spin-coated onto the sample at
+1500 rpm for 60 s. The coated sample was then baked in an oven at
+80 °C for 60 min to allow for the curing of the EVA layer. Subsequently,
+the EVA/BP ﬁlm was immersed in EG solvent at 50 °C for 30 min,
+facilitating the detachment of the EVA/BP ﬁlm from the growth sub-
+strate with the assistance of EG. The detached ﬁlm was carefully
+transferred onto the target substrate. To ensure proper adhesion, the
+transferred composite was subjected to baking in a vacuum drying
+oven at 50 °C for 30 min. Afterward, the sample was soaked in THF for
+30 min to selectively remove the EVA ﬁlm.
+Device preparation
+Standard photolithography (Suss MA6 Aligner) and electron-beam
+evaporation were used to pre-deposit 10 nm Ti/50 nm Au strip elec-
+trode arrays on a SiO2/Si substrate. The BP thinﬁlm prepared through
+PLD was then wet-transferred onto the SiO 2/Si substrate with Ti/Au
+electrodes for construction of the FET arrays, while direct contact was
+established between Au and the BP thin ﬁlm.
+Material and device characterizations
+The Raman spectra were characterized by high-resolution confocalµ-
+Raman microscopes (Horiba HR 800) with a 488 nm excitation laser
+source and a 1 μm spot size. The laser power was kept at a very low
+power of around 1 μW to minimize any damage to the nano ﬂakes. A
+commercial atomic force microscope (Asylum Research MFP−3D) was
+used to examine the thicknesses and surface topologies of the BPﬁlms
+in the tapping mode. X-ray diffraction of the as-deposited thin ﬁlms
+were performed by Rigaku SmartLab 9 kW using Cu K α radiation
+(λ = 1.5406 Å). A Keithley 4200 Semiconductor Parameter Analyzer
+(b)
+(c) (d)
+DC in (0-200V)
+100μm
+(a)
+-3 -2 -1 0 1 2 310-5
+10-4
+10-3
+10-2
+10-1
+100
+ 75 μm 270 μm 420 μm 570 μm
+Current (μA/μm)
+Voltage (V)
+-3 -2 -1 0 1 2 3
+-1.5
+-1.0
+-0.5
+0.0
+0.5
+1.0
+1.5 Before removing the polymer After removing the polymer
+Current (μA/μm)
+Voltage (V)
+-3 -2 -1 0 1 2 3
+-3
+-2
+-1
+0
+1
+As-grown BP
+Encapsulated
+ Uncapsulated
+Current (μA/μm)
+Voltage (V)
+0.8 1.2 1.6 2.010
+-3
+10
+-2
+10
+-1
+10
+0
+As-grown BP
+Encapsulated
+ Uncapsulated
+Current (μA/μm)
+Voltage (V)
+Fig. 4 | Electrical properties of BP thin ﬁlms. a Optical microscope image of BP
+ﬁeld-effect transistor (FET) arrays with different channel lengths on SiO2/Si sub-
+strate.b Drain current (Ids)-drain voltage (Vds) curves of the BP FET with 75µm (red),
+270 µm (orange), 420 µm (blue) and 570 µm (green) channel lengths. c Ids–Vds
+curves under different passivation conditions in linear and logarithmic (inset) scale.
+d Ids–Vds curves before and after removing the EVA polymer.
+Article https://doi.org/10.1038/s41467-024-51140-z
+Nature Communications|         (2024) 15:6795 6
+
+--- PAGE 7 ---
+outﬁtted with a probe station (Lake Shore Model CRX-6.5 K) linked to an
+optical microscope, a vacuum chamber, and a micromanipulator with
+few micrometer tips were used to measure and collect the device results
+at room temperature.
+Data availability
+Relevant data supporting the key ﬁndings of this study are available
+within the article and the Supplementary Informationﬁle. All raw data
+generated during the current study are available from the corre-
+sponding authors upon request.
+References
+1. Bhimanapati, G. R. et al. Recent advances in two-dimensional
+materials beyond graphene.ACS Nano 9,1 1 5 0 9–11539 (2015).
+2. Yu, S., Wu, X., Wang, Y., Guo, X. & Tong, L. 2D materials for optical
+modulation: challenges and opportunities.Adv. Mater. 29,
+1606128 (2017).
+3. Autere, A. et al. Rapid and large-ar ea characterization of exfoliated
+black phosphorus using third-harmonic generation microscopy.J.
+Phys. Chem. Lett. 8,1 3 4 3–1350 (2017).
+4. Li, X. et al. Graphene and related two-dimensional materials:
+structure-property relationships for electronics and optoelec-
+tronics. Appl. Phys. Rev. 4, 21306 (2017).
+5. Zeng, M., Xiao, Y., Liu, J., Yang, K. & Fu, L. Exploring two-dimensional
+materials toward the next-generation circuits: from monomer
+design to assembly control.Chem. Rev. 118,6 2 3 6–6296 (2018).
+6. Fan, S., Vu, Q. A., Tran, M. D., Adhikari, S. & Lee, Y. H. Transfer
+assembly for two-dimensional van der Waals heterostructures.2D
+Mater. 7, 22005 (2020).
+7. Li, Z. et al. Recent advances of atomically thin 2D heterostructures
+in sensing applications.Nano Today 40, 101287 (2021).
+8. Liu, Y., Fang, Y., Yang, D., Pi, X. & Wang, P. Recent progress of het-
+erostructures based on two dimensional materials and wide bandgap
+semiconductors.J. Phys. Condens. Matter34, 183001 (2022).
+Fig. 5 | Transfer characteristics of BP FETs. a Schematic diagram of the wet-
+transferred BP FET. b Ids–Vds curves of the BP FET at gate voltage ( Vg)=0V , −1V ,
+−2V , −3V , −4V , −5V , −10 V, −20 V and −30 V. Inset: zoom-in Ids–Vds curves for a
+5-nm BP FET at different gate voltages of −2V , −1 V, 0 V, 1 V and 2 V. c Transfer
+characteristics of BP FET with 75µm channel length in linear scale with−0.1 V drain
+voltage. The red dash line indicates the linearﬁto f Ids. Inset: transfer characteristics
+of BP FET with 75 µm, 270 µm, 420 µma n d5 7 0µm logarithmic scale with −0.1 V
+drain voltage. d Mobility and on/off ratio dependence on channel length.
+Table 1 | Comparison of thin-ﬁlm FETs constructed with same material (BP) or similar preparation methods (wet transfer)
+Material Preparation method Substrate Thickness (nm) Dimensions (µm) On/off ratio Field-effect mobility (cm 2 V−1 s−1) Ref.
+BP PLD + wet transfer SiO 2/Si ~5 10 4 3.6 × 103 295 This work
+BP PLD Mica 5 10 4 ~5 × 103 213 23
+BP CVD SiO 2/Si 290 10 3 ~105 6500 22
+BP Mechanical exfoliation SiO 2/Si ~10 5 ~10 4 ~100 32
+BP Liquid exfoliation SiO 2/Si 12 0.8 ~10 3 0.58 33
+MoS2 CVD + wet transfer SiO 2/Si 0.91 ~20 10 6–107 35 34
+MoS2 CVD + wet transfer SiO 2/Si 0.7 ~40 10 8–109 7.6 35
+MoS2 CVD + wet transfer SiO 2/Si 10 10 3 105 4.5 36
+Article https://doi.org/10.1038/s41467-024-51140-z
+Nature Communications|         (2024) 15:6795 7
+
+--- PAGE 8 ---
+9. Islam, M. A. et al. Exfoliation mechanisms of 2D materials and their
+applications.Appl. Phys. Rev. 9, 2102128 (2022).
+10. Lee, Y., Chang, S., Chen, S., Che n, S. & Chen, H. Optical inspection
+of 2D materials: from mechanical exfoliation to wafer‐scale growth
+and beyond. Adv. Sci. 9, 2102128 (2022).
+11. Choi, S. H. et al. Large-scale synthesis of graphene and other
+2D materials towards industrialization. Nat. Commun. 13,1 4 8 4
+(2022).
+12. Zhao, Y., Wu, Z., Dang, Z. & Hao, J. Progress in the synthesis of 2D black
+phosphorus beyond exfoliation.Appl. Phys. Rev.9,0 4 1 3 1 8( 2 0 2 2 ) .
+13. Zhang, L., Dong, J. & Ding, F. Str ategies, status, and challenges in
+wafer scale single crystalline two-dimensional materials synthesis.
+Chem. Rev. 121,6 3 2 1–6372 (2021).
+14. Xu, X. et al. Growth of 2D materials at the wafer scale. Adv. Mater.
+34, 2108258 (2022).
+15. Deng, B. et al. Ef ﬁcient electrical control of thin-ﬁlm black phos-
+phorus bandgap. Nat. Commun. 8, 14474 (2017).
+16. Liu, S. et al. Thickness-dependent Raman spectra, transport prop-
+erties and infrared photoresponse of few-layer black phosphorus.J.
+Mater. Chem. C. 3,1 0 9 7 4–10980 (2015).
+17. Hu, Z. et al. Two-dimensional black phosphorus: its fabrication,
+functionalization and applications.Nanoscale10,2 1 5 7 5–21603 (2018).
+18. Kumar, A. et al. Memory effect and coexistence of negative and
+positive photoconductivity in black phosphorusﬁeld effect transistor
+for neuromorphic vision sensors.Mater. Horiz.11,2 3 9 7–2405 (2024).
+19. Wang, X. et al. Highly anisotropic and robust excitons in monolayer
+black phosphorus.Nat. Nanotechnol.10,5 1 7–521 (2015).
+2 0 . L i u ,X . ,R y d e r ,C .R . ,W e l l s ,S .A .&H e r s a m ,M .C .R e s o l v i n gt h ei n‐
+plane anisotropic properties of black phosphorus.Small Methods1,
+1700143 (2017).
+21. Gusmao, R., Sofer, Z. & Pumera, M. Black phosphorus rediscovered:
+from bulk material to monolayers.A n g e w .C h e m .I n t .E d .56,
+8052–8072 (2017).
+22. Chen, C. et al. Growth of single-crystal black phosphorus and its
+alloy ﬁlms through sustainedfeedstock release.Nat. Mater. 22,
+717–724 (2023).
+23. Wu, Z. et al. Large-scale growth of few-layer two-dimensional black
+phosphorus.Nat. Mater. 20,1 2 0 3–1209 (2021).
+24. Watson, A. J., Lu, W., Guimarães, M. H. D. & Stöhr, M. Transfer of
+large-scale two-dimensional semiconductors: challenges and
+developments.2D Mater. 8, 32001 (2021).
+25. Gurarslan, A. et al. Surface-energy-assisted perfect transfer of
+centimeter-scale monolayer and few-layer MoS2 ﬁlms onto arbi-
+trary substrates.ACS Nano 8, 11522–11528 (2014).
+26. Kim, C., Yoon, M.-A., Jang, B., Kim, J.-H. & Kim, K.-S. A review on
+transfer process of two-dimensional materials.Tribol. Lubr. 36,
+1–10 (2020).
+27. Pirkle, A. et al. The effect of chemical residues on the physical and
+electrical properties of chemical vapor deposited graphene trans-
+ferred to SiO2. Appl. Phys. Lett. 99, 122108 (2011).
+28. Li, Q., Zhou, Q., Shi, L., Chen, Q. & Wang, J. Recent advances in
+oxidation and degradation mechanisms of ultrathin 2D materials
+under ambient conditions and their passivation strategies.J. Mater.
+Chem. A 7,4 2 9 1–4312 (2019).
+29. Zhou, Q., Chen, Q., Tong, Y. & Wang, J. Light ‐induced ambient
+degradation of few‐layer black phosphorus: mechanism and pro-
+tection. Angew. Chem. Int. Ed. 55,1 1 4 3 7–11441 (2016).
+30. Ren, X., Yang, X., Xie, G. & Luo, J. Black phosphorus quantum dots in
+aqueous ethylene glycol for macroscale superlubricity.ACS Appl.
+Nano Mater. 3,4 7 9 9–4809 (2020).
+31. Gao, X. et al. Integrated wafer-scale ultra- ﬂat graphene by gradient
+surface energy modulation.Nat. Commun. 13, 5410 (2022).
+32. Na, J. et al. Few-layer black phosphorus ﬁeld-effect transistors with
+reduced current ﬂuctuation.ACS Nano 8, 11753–11762 (2014).
+33. Yasaei, P. et al. High ‐quality black phosphorus atomic layers by
+liquid‐phase exfoliation.Adv. Mater. 27,1 8 8 7–1892 (2015).
+34. Shen, Y. et al. Rational design on wrinkle ‐less transfer of transition
+metal dichalcogenide monolayer by adjustable wettability‐assisted
+transfer method.Adv. Funct. Mater. 31, 2104978 (2021).
+35. Mondal, A. et al. Low Ohmic contact resistance and high on/off ratio
+in transition metal dichalcogenidesﬁeld-effect transistors via
+residue-free transfer.Nat. Nanotechnol. 19,1 –10 (2023).
+36. Lee, C. H. et al. Transferred large area single crystal MoS 2 ﬁeld
+effect transistors.Appl. Phys. Lett. 107,1 9 3 5 0 3( 2 0 1 5 ) .
+Acknowledgements
+This work was supported by the grants from Research Grants Council of
+Hong Kong (Grant Nos. GRF PolyU 15301121, PolyU SRFS2122-5S02, AoE/
+P-701/20), and PolyU Grants (1-CE0H and 1-YWBG).
+Author contributions
+Y.Q.Z., J.F.M. and J.H.H. conceived the research work. J.H.H. supervised
+the research work. Y.Q.Z. and J.F.M. transferred the material, fabricated
+the device and studied the performance. Y.Q.Z. and Z.H.W. synthesized
+and characterized the materials. S.Y.P. and Y.F.Z. conducted XRD ana-
+lyses. Y.Q.Z., J.F.M., W.F.I. and J.H.H. discussed the results and revised
+the manuscript.
+Competing interests
+The authors declare no competing interests.
+Additional information
+Supplementary informationThe online version contains
+supplementary material available at
+https://doi.org/10.1038/s41467-024-51140-z.
+Correspondenceand requests for materials should be addressed to
+Jianhua Hao.
+Peer review informationNature Communicationsthanks Lihong Bao,
+and the other, anonymous, reviewer(s)for their contribution to the peer
+review of this work. A peer review ﬁle is available.
+Reprints and permissions informationis available at
+http://www.nature.com/reprints
+Publisher’s note Springer Nature remains neutral with regard to jur-
+isdictional claims in published maps and institutional afﬁliations.
+Open Access This article is licensed under a Creative Commons
+Attribution-NonCommercial-NoDerivatives 4.0 International License,
+which permits any non-commercial use, sharing, distribution and
+reproduction in any medium or format, as long as you give appropriate
+credit to the original author(s) and the source, provide a link to the
+Creative Commons licence, and indicate if you modiﬁed the licensed
+material. You do not have permission under this licence to share adapted
+material derived from this article or parts of it. The images or other third
+party material in this article are included in the article’s Creative
+Commons licence, unless indicatedotherwise in a credit line to the
+material. If material is not included in the article’s Creative Commons
+licence and your intended use is not permitted by statutory regulation or
+exceeds the permitted use, you will need to obtain permission directly
+from the copyright holder. To view a copy of this licence, visit http://
+creativecommons.org/licenses/by-nc-nd/4.0/.
+© The Author(s) 2024
+Article https://doi.org/10.1038/s41467-024-51140-z
+Nature Communications|         (2024) 15:6795 8

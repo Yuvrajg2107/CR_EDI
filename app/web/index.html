@@ -335,21 +335,84 @@
 
     <!-- 10. IMPACT & CONSTRAINTS TAB -->
     <section id="view-reasoning" class="view-panel hidden space-y-6">
+      <div id="reasoning-readiness-banner" class="bg-slate-800 p-4 rounded-xl border border-amber-500/40 text-xs text-amber-200">
+        Checking approved quantitative knowledge readiness...
+      </div>
+
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-4">
-          <h3 class="text-sm font-semibold text-white">Forward Engineering Impact Analysis</h3>
+          <h3 class="text-sm font-semibold text-white">Forward Engineering Impact Analysis (Qualitative Graph)</h3>
           <input type="text" id="forward-start-input" value="Gallium Nitride" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
           <input type="text" id="forward-change-input" value="Higher breakdown electric field and thermal conductivity" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
           <button onclick="runForwardReasoning()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-2 rounded">Analyze Impact Propagation</button>
           <div id="forward-results" class="hidden text-xs bg-slate-900 p-3 rounded border border-slate-700 space-y-2 max-h-72 overflow-y-auto"></div>
         </div>
         <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-4">
-          <h3 class="text-sm font-semibold text-white">Backward Engineering Constraint Analysis</h3>
+          <h3 class="text-sm font-semibold text-white">Backward Engineering Constraint Analysis (Qualitative Graph)</h3>
           <input type="text" id="backward-product-input" value="LED Television" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
           <input type="text" id="backward-limitation-input" value="Thermal dissipation bottleneck" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
           <button onclick="runBackwardReasoning()" class="w-full bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold py-2 rounded">Trace Constraint Root Causes</button>
           <div id="backward-results" class="hidden text-xs bg-slate-900 p-3 rounded border border-slate-700 space-y-2 max-h-72 overflow-y-auto"></div>
         </div>
+      </div>
+
+      <!-- Quantitative & Mechanism-Aware Reasoning v2 -->
+      <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Quantitative Mechanism-Aware Reasoning (v2)</h3>
+            <p class="text-[11px] text-slate-400">Deterministic Pint + SymPy AST solver. Use Production Approved Graph or the isolated Synthetic Software Test Fixture.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <label class="text-slate-300">Mode:</label>
+            <select id="quant-mode" class="bg-slate-900 border border-slate-600 rounded px-2 py-1 text-white">
+              <option value="synthetic">Synthetic Software Test Fixture (demo.conduction.v1)</option>
+              <option value="production">Production Approved Knowledge Graph</option>
+            </select>
+            <button onclick="exportLastReasoningJson()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded">Export JSON</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <!-- Forward v2 -->
+          <div class="bg-slate-900/70 p-4 rounded-lg border border-slate-700 space-y-2">
+            <div class="font-semibold text-emerald-400">Quantitative Forward Propagation</div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="q-fwd-entity" value="fixture.material" placeholder="Start entity ID/name" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
+              <input id="q-fwd-param" value="fixture.conductivity" placeholder="Parameter ID" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
+              <input id="q-fwd-base-val" type="number" step="any" value="10" placeholder="Baseline k" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
+              <input id="q-fwd-mod-val" type="number" step="any" value="15" placeholder="Modified k" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
+              <input id="q-fwd-unit" value="W/(m*K)" placeholder="k unit" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
+              <input id="q-fwd-L" type="number" step="any" value="0.02" placeholder="Thickness L" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
+              <input id="q-fwd-L-unit" value="m" placeholder="L unit (m or mm)" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
+              <input id="q-fwd-A" type="number" step="any" value="0.01" placeholder="Area A (m^2)" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
+              <input id="q-fwd-dT" type="number" step="any" value="20" placeholder="delta_T (K)" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
+              <label class="flex items-center gap-1.5 text-slate-300"><input type="checkbox" id="q-ctx-ss" checked> Steady-state &amp; 1D</label>
+            </div>
+            <button onclick="runQuantitativeForward()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-1.5 rounded">Run Quantitative Forward</button>
+          </div>
+
+          <!-- Backward v2 -->
+          <div class="bg-slate-900/70 p-4 rounded-lg border border-slate-700 space-y-2">
+            <div class="font-semibold text-amber-400">Quantitative Backward Constraint Solving</div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="q-bwd-entity" value="fixture.component" placeholder="Target entity ID/name" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
+              <input id="q-bwd-param" value="fixture.heat_flow" placeholder="Target parameter ID" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
+              <select id="q-bwd-op" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
+                <option value=">=">&gt;=</option>
+                <option value="<=">&lt;=</option>
+                <option value="=">=</option>
+              </select>
+              <input id="q-bwd-val" type="number" step="any" value="150" placeholder="Target value" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
+              <input id="q-bwd-unit" value="W" placeholder="Target unit" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
+              <input id="q-bwd-adj" value="fixture.conductivity" placeholder="Adjustable parameter" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
+              <input id="q-bwd-min" type="number" step="any" value="1" placeholder="Min bound" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
+              <input id="q-bwd-max" type="number" step="any" value="20" placeholder="Max bound" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
+            </div>
+            <button onclick="runQuantitativeBackward()" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-semibold py-1.5 rounded">Solve Backward Target</button>
+          </div>
+        </div>
+        <div id="quant-results" class="hidden text-xs bg-slate-900 p-4 rounded border border-slate-700 space-y-2 max-h-96 overflow-y-auto"></div>
       </div>
     </section>
 
@@ -1016,6 +1079,118 @@
       out.innerHTML = `<div class="font-bold text-amber-400">${escapeHtml(data.target_product_limitation)}</div>
         <div class="text-slate-400 mt-1">Subsystems (${data.subsystem_bottlenecks.length}), Components (${data.component_constraints.length}), Materials (${data.material_property_limits.length}), Principles (${data.governing_principles.length})</div>
         <ul class="list-disc pl-4">${data.material_property_limits.map(m => `<li>${escapeHtml(m.material)}: ${escapeHtml(m.property_limit)}</li>`).join('') || '<li>Insufficient approved material links for this product.</li>'}</ul>`;
+    }
+
+    let lastReasoningExport = null;
+
+    async function loadReasoningReadiness() {
+      try {
+        const res = await fetch('/api/v1/reasoning/models');
+        const data = await res.json();
+        const dr = data.data_readiness || {};
+        const banner = document.getElementById('reasoning-readiness-banner');
+        if (!banner) return;
+        if (dr.ready_for_production_quantitative) {
+          banner.className = 'bg-slate-800 p-4 rounded-xl border border-emerald-500/40 text-xs text-emerald-200';
+          banner.innerHTML = `Production Quantitative Graph Ready: ${dr.approved_models_count} approved model(s), ${dr.approved_properties_count} approved properties, ${dr.approved_causal_edges_count} approved causal edge(s).`;
+        } else {
+          banner.className = 'bg-slate-800 p-4 rounded-xl border border-amber-500/40 text-xs text-amber-200';
+          banner.innerHTML = `<strong>Production Data Readiness Notice:</strong> Approved models=${dr.approved_models_count || 0}, approved properties=${dr.approved_properties_count || 0}, approved causal edges=${dr.approved_causal_edges_count || 0}. Production quantitative chains are incomplete until scientific review approves causal links and properties. You can still test the solver using the isolated <em>Synthetic Software Test Fixture</em> below.`;
+        }
+      } catch (e) {}
+    }
+    loadReasoningReadiness();
+
+    function _quantContext() {
+      const ok = document.getElementById('q-ctx-ss').checked;
+      return ok ? { steady_state: true, one_dimensional: true, constant_conductivity: true, negligible_contact_resistance: true } : {};
+    }
+
+    function renderQuantResult(data) {
+      lastReasoningExport = data;
+      const box = document.getElementById('quant-results');
+      box.classList.remove('hidden');
+      const badge = data.fixture_only ? '<span class="px-2 py-0.5 rounded bg-amber-900 text-amber-200 text-[10px]">SYNTHETIC SOFTWARE TEST (NOT PRODUCTION EVIDENCE)</span>' : '<span class="px-2 py-0.5 rounded bg-emerald-900 text-emerald-200 text-[10px]">PRODUCTION APPROVED SNAPSHOT</span>';
+      const pathsHtml = (data.paths || []).map(p => {
+        const stepsHtml = (p.steps || []).map(s => {
+          const calc = s.calculation;
+          const calcHtml = calc && calc.baseline_output ? `<div>Baseline: <b>${calc.baseline_output.value} ${escapeHtml(calc.baseline_output.unit)}</b>${calc.changed_output ? ` &rarr; Changed: <b>${calc.changed_output.value} ${escapeHtml(calc.changed_output.unit)}</b> (Delta: ${calc.absolute_delta.value}, Rel: ${calc.relative_change !== null ? (calc.relative_change * 100).toFixed(2) + '%' : calc.relative_change_status})` : ''}</div>${calc.sensitivity ? `<div>Sensitivity dy/dx = <b>${calc.sensitivity.dy_dx}</b> ${escapeHtml(calc.sensitivity.unit)}, Elasticity = <b>${calc.sensitivity.elasticity}</b></div>` : ''}` : '';
+          return `<div class="pl-3 border-l border-slate-700 my-1">
+            <div><span class="text-cyan-300">${escapeHtml(s.from_entity_name)}</span> --[${escapeHtml(s.predicate)}]--> <span class="text-cyan-300">${escapeHtml(s.to_entity_name)}</span> (${escapeHtml(s.status_code)})</div>
+            ${calcHtml}
+            ${s.unresolved_reason ? `<div class="text-rose-400">Unresolved: ${escapeHtml(s.unresolved_reason)}</div>` : ''}
+          </div>`;
+        }).join('');
+        return `<div class="p-2 bg-slate-800 rounded border border-slate-700"><div><b>Path #${p.rank}</b> [${escapeHtml(p.epistemic_status)}] ${escapeHtml(p.summary)}</div>${stepsHtml}</div>`;
+      }).join('');
+      const bwdHtml = (data.backward_candidates || []).map(c => `<div class="p-2 bg-slate-800 rounded border border-slate-700">
+        <b>Candidate:</b> ${escapeHtml(c.parameter_id)} | Status: <b>${escapeHtml(c.status_code)}</b> (${escapeHtml(c.epistemic_status)})
+        ${c.required_value ? `<div>Required: <b>${escapeHtml(c.required_operator)} ${c.required_value.value} ${escapeHtml(c.required_value.unit)}</b> | Interval: ${escapeHtml(c.feasible_interval || '')} | Forward Verified: ${c.forward_verified}</div>` : ''}
+        ${(c.limitations || []).length ? `<div class="text-amber-300">${c.limitations.map(escapeHtml).join('; ')}</div>` : ''}
+      </div>`).join('');
+      const unresHtml = (data.unresolved || []).map(u => `<div class="text-rose-300">${escapeHtml(u.code)}: ${escapeHtml(u.reason)}</div>`).join('');
+      box.innerHTML = `<div class="flex items-center justify-between"><div>Status: <b>${escapeHtml(data.status)}</b> | Epistemic: <b>${escapeHtml(data.epistemic_status)}</b> | Snapshot: <code>${escapeHtml(data.graph_snapshot_id)}</code></div>${badge}</div>${pathsHtml}${bwdHtml}${unresHtml}`;
+    }
+
+    async function runQuantitativeForward() {
+      const mode = document.getElementById('quant-mode').value;
+      const endpoint = mode === 'synthetic' ? '/api/v1/reasoning/synthetic-demo/forward' : '/api/v1/reasoning/v2/forward';
+      const payload = {
+        scenario_id: 'ui-forward-' + Date.now(),
+        start_entity_id: document.getElementById('q-fwd-entity').value,
+        start_entity_name: document.getElementById('q-fwd-entity').value,
+        start_parameter_id: document.getElementById('q-fwd-param').value,
+        change: { kind: 'absolute_value', value: parseFloat(document.getElementById('q-fwd-mod-val').value), unit: document.getElementById('q-fwd-unit').value },
+        baseline: {
+          'fixture.conductivity': { value: parseFloat(document.getElementById('q-fwd-base-val').value), unit: document.getElementById('q-fwd-unit').value },
+          'fixture.area': { value: parseFloat(document.getElementById('q-fwd-A').value), unit: 'm^2' },
+          'fixture.temperature_difference': { value: parseFloat(document.getElementById('q-fwd-dT').value), unit: 'K' },
+          'fixture.thickness': { value: parseFloat(document.getElementById('q-fwd-L').value), unit: document.getElementById('q-fwd-L-unit').value }
+        },
+        context: _quantContext()
+      };
+      const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      renderQuantResult(await res.json());
+    }
+
+    async function runQuantitativeBackward() {
+      const mode = document.getElementById('quant-mode').value;
+      const endpoint = mode === 'synthetic' ? '/api/v1/reasoning/synthetic-demo/backward' : '/api/v1/reasoning/v2/backward';
+      const adj = document.getElementById('q-bwd-adj').value;
+      const payload = {
+        scenario_id: 'ui-backward-' + Date.now(),
+        target: {
+          entity_id: document.getElementById('q-bwd-entity').value,
+          entity_name: document.getElementById('q-bwd-entity').value,
+          parameter_id: document.getElementById('q-bwd-param').value,
+          operator: document.getElementById('q-bwd-op').value,
+          value: parseFloat(document.getElementById('q-bwd-val').value),
+          unit: document.getElementById('q-bwd-unit').value
+        },
+        adjustable_parameters: [adj],
+        fixed_values: {
+          'fixture.area': { value: parseFloat(document.getElementById('q-fwd-A').value), unit: 'm^2' },
+          'fixture.temperature_difference': { value: parseFloat(document.getElementById('q-fwd-dT').value), unit: 'K' },
+          'fixture.thickness': { value: parseFloat(document.getElementById('q-fwd-L').value), unit: document.getElementById('q-fwd-L-unit').value }
+        },
+        bounds: {
+          [adj]: { min: parseFloat(document.getElementById('q-bwd-min').value), max: parseFloat(document.getElementById('q-bwd-max').value), unit: document.getElementById('q-fwd-unit').value }
+        },
+        context: _quantContext()
+      };
+      const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      renderQuantResult(await res.json());
+    }
+
+    function exportLastReasoningJson() {
+      if (!lastReasoningExport) { alert('Run a quantitative forward or backward query first.'); return; }
+      const blob = new Blob([JSON.stringify(lastReasoningExport, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${lastReasoningExport.scenario_id || 'reasoning_export'}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     async function generateCustomReport() {

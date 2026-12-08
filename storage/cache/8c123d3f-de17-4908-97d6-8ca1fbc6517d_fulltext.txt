@@ -1,0 +1,980 @@
+--- PAGE 1 ---
+arXiv:2309.01461v1  [eess.SY]  4 Sep 2023
+RESEARCH ARTICLE
+Joint vehicle state and parameters estimation
+via Twin-in-the-Loop observers
+F. Dettù a. S. Formentin a and S. M. Savaresi a
+aDipartimento di Elettronica, Informazione e Bioingegneri a, Politecnico di Milano, Piazza
+Leonardo da Vinci 32, 20133, Milano, Italy.
+AR TICLE HISTOR Y
+Compiled December 13, 2023
+Abstract
+Vehicular control systems are required to be both extremely reliable and robust
+to diﬀerent environmental conditions, e.g. load or tire-road friction. In this paper,
+we extend a new paradigm for state estimation, called Twin-i n-the-Loop ﬁltering
+(TiL-F), to the estimation of the unknown parameters descri bing the vehicle oper-
+ating conditions. In such an approach, a digital-twin of the vehicle (usually already
+available to the car manufacturer) is employed on-board as a plant replica within
+a closed-loop scheme, and the observer gains are tuned purel y from experimental
+data. The proposed approach is validated against experimen tal data, showing to
+signiﬁcantly outperform the state-of-the-art solutions.
+KEYWORDS
+Parameter estimation; state estimation; driving simulato r; sensors; signal
+processing.
+1. Introduction
+The Twin-in-the-Loop (TiL) framework has been recently proposed for vehicle dyna m-
+ics control [2] and estimation of unknown states and variabl es [13]. In this innovative
+framework, an high-ﬁdelity oﬀ-the-shelf vehicle dynamics simulator is employed in a
+control/estimation loop - thanks to the recent development s in on-board hardware plat-
+forms 1. Being the simulator a commercial product, we assume it to be a black-box,
+i.e. we can only extract its outputs given some inputs, but we are n ot able to access its
+equations and update rules directly. With regards to the TiL estimator, the authors in
+[13] showed how the presented algorithm is able to estimate b oth unmeasured states
+(e.g. vehicle sideslip) and other unknown variables, such as the t ire-road forces. How-
+ever, they did not address the estimation of time-varying pa rameters; in fact, modern
+vehicle dynamics controllers are strongly based on time-do main models of the process
+[9,18,19]. Due to the variability of conditions during the d aily use of a vehicle - e.g.
+the most common case being the payload - such controllers can underperform, or even
+destabilize the system, if such variations are not properly addressed. Hence, following
+a well established research trend on vehicle state and param eters estimation, we build
+CONTACT F. Dettù. email: federico.dettu@polimi.it. S. For mentin, email: simone.formentin@polimi.it. S.
+M. Savaresi, email: sergio.savaresi@polimi.it.
+1For example, https://www.vi-grade.com/en/products/autohawk/.
+
+--- PAGE 2 ---
+this research within the TiL framework, extending it to a new application.
+Related works. Existing literature solutions for four-wheeled vehicles o n-line pa-
+rameter estimation can be broadly split among direct sensin g and software sensing ones.
+In the ﬁrst class of solutions, a sensor for the measurement o f the variable of interest
+is used ( e.g. [26], where the mass is estimated via strain gauges on the sus pensions).
+The second class of solutions features instead the estimati on of unmeasurable variables
+via production available sensors ( i.e. without adding new piece of hardware). If we
+focus on software sensing algorithms, we ﬁnd many solutions in the literature - where
+we cite here the most relevant contributions in the past year s - [6,7,12,14,15,24,25,27],
+which can be categorized according to four axes: estimated q uantities, employed sen-
+sors, used estimation algorithm, and employed model. Other important contributions
+design software sensing with an highly speciﬁc goal, like ro llover risk evaluation [23]:
+we do not consider them in this review.
+On the estimated quantities side, the mass M is indeed the most important vehicle
+parameter, and is always considered in the cited works; vehi cle yaw inertia Jzz is
+then considered in [7,24,25], while roll and pitch inertia Jxx, Jyy are considered in
+[15]. Other estimated parameters include longitudinal [7, 15,24], lateral [15] or vertical
+[23] center-of-mass position variation. The tire-road fri ction coeﬃcient is estimated
+in [14] - however, this parameter is diﬀerent in nature from t he other considered in
+the literature, as its variations are not imputable to a vari ation of the vehicle load
+conditions, but rather to the terrain.
+With regards to the sensing layout, one common denominator i s the use of classical
+production vehicle sensors, like gyroscopes or Inertial Me asurement Units (IMU); yaw
+rate, which is a gyroscope output, is employed in all the cite d articles but [15]. Ac-
+celeration information is used in all references; [15] use t hree acceleration sensors, to
+be placed above the unsprung masses. Other considered senso rs include wheel angu-
+lar speed [14,27], suspension displacement [14], GPS posit ion measurements [14] and
+vehicle longitudinal speed [7,24,25].
+Moving further to the considered estimation algorithm, mos t works are based on
+Kalman Filtering (KF) [7,12,14,24,25], speciﬁcally decli ned - except for [12,14,25] - in
+its Dual formulation; Dual KF is based on two separated observers, one devoted to
+classical state ﬁltering, and the other one solely devoted t o parameter estimation, to be
+switched-oﬀ once a good estimate of said parameters has been reached. [27] propose a
+similar formulation, where the correction law is computed v ia a particle ﬁlter. On the
+other hand, [15] propose a diﬀerent approach, based on the us e of free decay responses
+of the vehicle - more similar to a classic identiﬁcation algo rithm rather than to a state
+observer.
+Finally, when coming to employed plant replica, the simples t model is the single-
+track, which is however only used in [12], as it fails to captu re most of vehicle dynamics
+non-linearities. The most common model is the double-track [7,12,24,25,27]; the latter
+can be enhanced with roll dynamics, as in [7,24], or wheel dyn amics [27], depending
+on the estimation target or the available measurements. [15 ] consider a full vehicle
+model - i.e. featuring also unsprung mass dynamics, roll and pitch dynam ics. Finally,
+the most complex model is the one proposed in [14]: the author s consider a multibody
+model - featuring 14 states.
+Contributions. From the literature review, an important point emerges. As a lso
+pointed out in [13], classical vehicular state observers ar e based on simpliﬁed models
+of the variables to be estimated: an ad-hoc model for each var iable is required, and
+each model has to be accurately calibrated. Given that appro ximately 75% of the
+2
+
+--- PAGE 3 ---
+time of a control system design project is devoted to modelli ng, as indicated in [4],
+the resulting procedure turns out to be cumbersome. Let this apart, consider that
+any estimator is based upon a set of hyperparameters control ling its behaviour - e.g.
+the noise covariances in Kalman Filters. Generally speakin g, the more complex an
+estimator is, the longer the hyperparameter selection is. R elying on simple correction
+laws is thus beneﬁcial in the implementation phase.
+In TiL framework we employ a single model - a digital twin - for each variable to
+be estimated: this solves the problem of designing ad-hoc mo dels and of having many
+models running at run-time on the same estimation algorithm . The model calibration
+phase comes for free when using a digital twin, in the assumpt ion that a car manu-
+facturer already has a library of simulators for their produ ction vehicles. On the other
+hand, the correction algorithm complexity is now shifted to the model ﬁdelity: the
+more faithful to the real system the model is, the less intens e - and thus simple - the
+correction need to be. The authors in [13] actually show as a l inear and time-invariant
+correction law is suﬃcient to outperform the benchmark.
+Matter-of-factly, the authors in [14] consider an high-ﬁde lity model of the plant as
+in TiL framework: however, being the considered model a whit e-box, the authors are
+able to directly compute the update rules via a Kalman Filter -like algorithm. This is
+not possible in TiL, as the underlying model is a black-box, a nd the correction law,
+although linear, has to be tuned via model-free approaches [ 13].
+With respect to the research in [13], we extend the TiL framew ork to the estimation
+of varying parameters, providing insights on how the correc tion law has to be designed,
+and on the feasibility of the approach in terms of robustness to measurement noise
+and uncertainty.
+The paper is structured as follows. In Section 2 we provide to the reader some
+preliminaries on the TiL estimator. Section 3 deﬁnes the pro blem of varying mass
+and moment of inertia, and its estimation. Then, in Section 4 we conduct an in-depth
+analysis of the parameters estimation problem by independe ntly considering set of
+variables, providing sensitivity analyses to uncertainty and noise. Section 5 shows an
+application of the described and simulated framework on exp erimental data, while
+Section 6 concludes the manuscript with a few consideration s.
+2. T win-in-the-Loop observer architecture
+[13] proposed an uniﬁed estimator for all the variables of in terest in vehicle dynamics
+control. In such an architecture (see Fig. 1), the two main fe atures are the following
+• The vehicle simulator, an high-ﬁdelity plant replica, whos e equations are a black-
+box.
+• The closed-loop correction, based upon available measurem ents, perturbs the
+model in order to properly estimate unknown variables.
+The detailed architecture of the complete observer is given in Fig. 2. Generically
+speaking, the simulator states at time k are updated according to the following equa-
+tions
+˜xk+1 =f (ˆxk,u k, ˜zk,p ),
+˜yk =g(ˆxk,u k, ˜zk,p ),
+˜zk =h(ˆxk,u k,δ ˆzk−1,p )
+(1)
+3
+
+--- PAGE 4 ---
+Figure 1. Twin-in-the-Loop estimation scheme.
+where f, g, h are unknown (possibly nonlinear) functions, y ∈ Rny is the set of
+measurable outputs, x∈ Rnx is the set of internal states of the simulator, z∈ Rnz is
+a set of additional variables to be estimated and p is a set of constant parameters. We
+denote ˜νk an a-priori estimation for a certain variable νk: then closed-loop correction
+updates the a-priori estimates, and generates a-posterior i ones ˆνk - as in the widely
+known Kalman Filter formulation.
+The authors in [13] extend the state vector to estimate tire- road contact forces; more
+speciﬁcally, the additional variables z are estimated by correcting the nominal values
+provided by the simulator
+ˆzk = ˜zk +δˆzk. (2)
+The artiﬁcial variable δˆzk is described by a ﬁctitious constant dynamics equation
+δ˜zk+1 =δˆzk. (3)
+The latter assumption is widely used in case the parameters t o be estimated are slowly
+varying. Overall, the set of states, including internal and extended ones, now reads
+xaug = [xT δzT]. At this point, the innovation term at step k, consisting in the
+mismatch among measured ( yk) and a-priori estimated outputs ( ˜yk) is to be used to
+correct the state vector xaug. The innovation is mapped onto the states via a linear
+law in [13]
+∆xaugk =K (yk− ˜yk)
+ˆxaugk = ˜xaugk + ∆xaugk . (4)
+However, we will show in the following that the linear formul ation is inadequate for the
+estimation of certain parameters, e.g. the vehicle mass or inertia. Let us thus deﬁne a
+4
+
+--- PAGE 5 ---
+Figure 2. Twin-in-the-Loop complete estimation architecture, feat uring correction of
+simulator states and augmented states.
+mixed linear-nonlinear correction law
+ˆxaugk = ˜xaugk +
+[
+K 0
+0 K (yk)
+]
+(yk− ˜yk), (5)
+whereK∈ Rnx×ny maps the innovation onto the nominal states, and K (yk)∈ Rnz×ny
+maps the innovation onto the extended states.
+3. A parameter estimation case study: the uncertain load set ting
+Figure 3. Vehicle top view, considering diﬀerently added additional masses.
+Among the physical parameters deﬁning a vehicle, mass and in ertia might signif-
+icantly change due to diﬀerent load conditions, while being extremely important in
+several on-board control systems. Hence, we consider in the following the problem of
+estimating such parameters in a road vehicle via the TiL esti mator architecture. Con-
+sider the 5-seats vehicle in Fig. 3. Such vehicle can be loade d with additional masses.
+On the mathematical perspective, we assume each of the mi, i = 1,..., M to be a
+5
+
+--- PAGE 6 ---
+point mass, characterized by a certain position p mi =
+(
+pmi,x,p mi,y,p mi,z
+)
+in the refer-
+ence frame deﬁned by axes X, Y, Z - as displayed in Fig. 3. If we assume that the
+vehicle chassis can be modeled as a rigid body with its mass co ncentrated in a single
+point - a common assumption in vehicle dynamics - the center- of-mass of such system
+is computed as [20]
+CM x =
+∑
+i=0,...,M
+mi·pmi,x,
+CM y =
+∑
+i=0,...,M
+mi·pmi,y,
+CM z =
+∑
+i=0,...,M
+mi·pmi,z.
+(6)
+whereas m0 denotes the original lumped mass of the chassis. Indeed, the center-of-
+mass including additional masses - CM = (dx,d y,d z) - is going to be diﬀerent from
+the original one - CM 0 = (d0,x,d 0,y,d 0,z). The new lumped mass is then simply deﬁned
+as
+Mtot =m0 +
+∑
+i=1,...,M
+mi. (7)
+Consequently, the chassis moments and products of inertia c hange due to the mass
+variation and the re-deﬁned center-of-mass [20]. Consider ing the Huygens-Steiner the-
+orem [5], we obtain the new moments/products of inertia, deﬁ ned with respect to CM ;
+this is done starting from the ones deﬁned in CM 0 and taking into account the newly
+added masses. E.g., for the moments of inertia - Jxx, Jyy, Jzz - one has
+Jxx =Jxx,0−m0 [δ (dy,d y,0) +δ (dz,d z,0)] +∑
+i=1,...,M
+mi [δ (pmi,y,d y) +δ (pmi,z,d z)],
+Jyy =Jyy,0−m0 [δ (dx,d x,0) +δ (dz,d z,0)] +∑
+i=1,...,M
+mi [δ (pmi,x,d x) +δ (pmi,z,d z)],
+Jzz =Jzz, 0−m0 [δ (dx,d x,0) +δ (dy,d y,0)] +∑
+i=1,...,M
+mi [δ (pmi,x,d x) +δ (pmi,y,d y)],
+(8)
+whereas Jxx,0, Jyy,0, Jzz, 0 represent the chassis nominal moment of inertia, and
+δ (x1,x 2) = ( x1−x2)2. Also product of inertia variations - e.g. Jxy- can be quanti-
+ﬁed analytically in a similar way; for the load conditions co nsidered in the case study -
+realistic ones for road vehicles - we don’t have signiﬁcant v ariations of these parameters.
+Now, let us consider again scheme of Fig. 1: the high-ﬁdelity digital twin is modelled
+with a set of nominal parameters, i.e. lumped mass, inertia, and center-of-mass loca-
+tion. The real vehicle is instead loaded with additional mas ses, and thus ”perturbed”
+from the nominal parameters set.
+In [13], the authors design a closed-loop correction so as to force the simulator
+states to be identical to the ones of the real vehicle, regard less of the reasons leading to
+6
+
+--- PAGE 7 ---
+diﬀerences between the two instances of the vehicle. On the o ther hand, in the present
+work we shift the philosophy, trying to estimate also the exa ct diﬀerences among the
+two instances.
+4. Simulation analysis
+Nominal param. V alue
+m0 [kg] 2125.8
+Jxx,0 [kg·m2] 834.23
+Jyy,0 [kg·m2] 3640.182
+Jzz, 0 [kg·m2] 3932.77
+Jxy,0 [kg·m2] 0.14
+Jxz,0 [kg·m2] 0.097
+Jyz,0 [kg·m2] 3.86
+d0,x [cm] −125.0
+d0,y [cm] −0.003
+d0,z [cm] 64.4
+T able 1. Nominal vehicle mass, inertia
+and CM parameters.
+Additional load param. V alue
+mp,1 [kg] 75 kg
+mp,2 [kg] 80 kg
+mp,3 [kg] 65 kg
+mp,4 [kg] 75 kg
+mt,1 [kg] 30 kg
+mt,2 [kg] 30 kg
+T able 2. Additional load parameters.
+In this Section, we demonstrate the TiL methodology for the c ase study of Section
+3. For a better assessment of the potentialities and limitat ions of the present method,
+we conduct a preliminary analysis in a controlled simulatio n environment. The nom-
+inal chassis parameters of the considered vehicle are given in Table 1. Said nominal
+parameters also include the presence of a driver ( md in Fig. 3). The parameters are
+those of a generic sport utility vehicle, which is modeled in VI-CarRealTime (CRT)
+simulation environment [21]. The nominal vehicle model is p erturbed by adding masses
+according to the scheme of Fig. 3; the values of such loads are given in Table 2. For
+this new conﬁguration, the center-of-mass, mass and inerti a can be analytically com-
+puted according to what described in Section 3; the new value s for the most relevant
+parameters are in Table 3.
+We apply the TIL architecture to the problem herein, deﬁning the complete extended
+Perturbed param. V alue V ariation2
+Mtot [kg] 2480.8 +16.70 %
+Jxx [kg·m2] 901.9 +8.11 %
+Jyy [kg·m2] 4394.4 +20.72 %
+Jzz [kg·m2] 4760.0 +21.03 %
+dx [cm] −131.6 +5 %
+dy [cm] 1.6 +100.2 %
+dz [cm] 68.4 +5.3 %
+T able 3. Perturbed vehicle parameters.
+7
+
+--- PAGE 8 ---
+state vector as
+xaug =[xT δM δJ xx δJyy δJzz]T, (9)
+where x is the set of VI-CarRealTime states, x∈R. In this simulation analysis, only
+extended states - parameters - are going to be corrected, as w e want to focus on the
+feasibility of parameters correction. Each extended state represents the deviation of
+said parameter from the nominal value provided by the simula tor as an output. Joint
+state and parameter correction will be considered in an expe rimental case study in
+Section 5.
+In order to reproduce a simulation environment the closer to a real scenario, we
+introduce measurement noise. The noise is introduced on the signals coming from an -
+simulated in CRT - inertial measurement unit (IMU) placed ne ar the vehicle CM. The
+following noise law is considered
+sn =s +ns, ns∼WN (0,σ 2s ), (10)
+wheres is a signal coming from an IMU, and σs is the standard deviation of a suitable
+white noise. In the simulation case study, x-axis acceleration ax and x, y, z axes
+angular rates ωx,y,z are employed as measurements in the observer, hence, only th ese
+signals are perturbed with noise. When not speciﬁed, the snr is tuned to be ≈ 10:
+however, we also conduct sensitivity analyses to verify the impact of measurement
+noise onto the estimator.
+When quantifying the observer performance, we consider as a metric the root mean
+square estimation error in the last w = 1 seconds of test, as the dynamics of the
+estimated parameters are rather slow, and considering larg er windows would take into
+account transient eﬀects.
+rmsv = 1wfs Ns∑k=Ns−wfs (νk− ˆνk)2, (11)
+WhereNs is the number of samples in an experiment, fs [Hz ] is the sampling frequency,
+andν is a suitable parameter or variable to be estimated, e.g. ν =δM .
+On the other hand, we also consider the percentage version of rmsw, in order to
+quantify the amount of error within the parameters values. T his metric is deﬁned as
+rmsν,% =rmsν/ν0, (12)
+Where ν0 is the nominal value of a variable to be estimated; e.g. in our case, the
+nominal value for δM is the diﬀerence among the perturbed value in Table 3 and the
+nominal value in Table 1.
+In the following, we consider as acceptable a percentage rms smaller than the 10 %
+of a perturbated variable.
+4.1. Center-of-mass position identiﬁcation
+The CM position is perturbed from CM 0 in the modiﬁed layout, as evident from
+Table 3. Most signiﬁcant displacement occur along x and z axes, as y axis variation
+are mostly due to extremely unbalanced - on the left-right di rection - loads, which are
+8
+
+--- PAGE 9 ---
+not common in road vehicles. Given that the digital twin comp utes the torque and
+force balances referring to the center-of-mass, a not exact knowledge of CM might be
+detrimental for estimating the other parameters.
+Two possible ways of solving this problem exist:
+• Insert the variables dx, dy, dz onto the augmented state vector xaug, and conse-
+quently correct the mismatch from the nominal values;
+• Identify in a traditional way - see e.g. [8,17] - dx, dy, dz on-line via available
+data and simpliﬁed models.
+In the present work, we decide to follow the second approach, as we want to concentrate
+onto the estimation of mass and inertia: hence, we assume cor rect knowledge of CM .
+However, we also perform sensitivity analyses to check the e ﬀect of a wrong CM
+onto the estimation performance: in general, we will show as for the considered load
+conditions, which are reasonable for a passenger car, the pe rformance loss is negligible
+even in case of wrong CM estimation.
+4.2. Vehicle mass estimation
+ 
+(a) Mass estimation in an urban driving context. (b) Urban driving commands.
+Figure 4. Mass estimation in an urban driving like context, with noisy measurements.
+Estimated mass for diﬀerent initial conditions.
+Vehicle chassis mass can be estimated by suitably exciting t he longitudinal dynamics.
+Consider the following simpliﬁed longitudinal dynamics ba lance for a road vehicle
+Mchassis·ax =Ftrac−Fbrake−Froll−Faero. (13)
+It is clear that, provided that roughly the same forces act on the vehicle, an increased
+mass yields a lower longitudinal acceleration. Hence, if th e digital twin is characterized
+by a smaller mass than the real vehicle, a suitable correctio n can be based upon the
+diﬀerence between longitudinal accelerations. Indeed, if the terms on the right hand
+side of Eq. (13) are signiﬁcantly diﬀerent, we are not able to determine whether an
+9
+
+--- PAGE 10 ---
+Figure 5. Mass estimation with varying
+noise levels.
+T est conditions rmsM [%]
+• Noiseless data (snr =∞);
+• Correct CM 0.64
+• Noisy data (snr = 10);
+• Correct CM . 1.61
+• Noisy data (snr = 10);
+• WrongCM . 0.68
+T able 4. Mass estimation performance in
+diﬀerent conditions.
+acceleration variation is due to a mass diﬀerence or rather t o an error in modelling the
+brake system or the tire-road interaction. For this reason, in this simulation analysis
+the sole modelling diﬀerence among the two simulated instan ces of the vehicle lie in the
+mass perturbation. In Section 5 we will test the mass estimat ion on real data, where
+other modelling diﬀerences might exist.
+The correction applied on δM at time step k reads
+∆δMk =Kax−δM· sgn(ax,k)· (ax,k− ˜ax,k), (14)
+WhereKax,δM is a suitable gain to be tuned and sgn (·) extracts the sign of the argu-
+ment. Note as K (yk) = Kax−δM· sgn(ax,k) in this context.
+The importance of the sign operator is easily understood wit h a simple example.
+Consider a coasting down - deceleration due to inertia ax < 0 - event: if the vehicle
+has an higher mass than the simulator, it will coast down fast er, thus (ax− ˜ax) <
+0. Correcting δM proportionally to (ax− ˜ax), with the same sign, would lead to a
+decrement of the extended state: however, δM should instead increase to compensate
+for the greater mass on the vehicle. Thus, the introduction o f the sign operator accounts
+for this issue, an introduces a necessary non-linearity in t he correction law.
+The considered experiment for the mass estimation is an urba n driving one - see
+Fig. 4b: in said test, only the correction of Eq. (14) is appli ed.
+The results - in case of noisy data and correct center-of-mas s - can be appreciated
+in Fig. 4a: the mass is correctly estimated even by starting f rom diﬀerent initial condi-
+tions, and the estimate eventually converges to the correct value. Table 4 reports the
+estimation performance in diﬀerent conditions: as one can n otice, the mass estimate is
+highly robust both to measurement noise and to imperfect kno wledge of the center-of-
+mass. In the worst case, rmsM = 0.68 % : since δM = 355 kg, the error is smaller than
+3kg.
+Figure 5 compares the estimator performance for an snr growing from 5 to 20: we
+can conclude that for reasonable noise levels, the estimato r performance does not drop
+below the 10%, which was originally set to be our limit.
+Finally, note that δM converges to the real value even if we are not correcting
+δJxx, δJyy,δJ zz : this highlights the good decoupling among the estimated va riables,
+without the need for designing a separated model for each of t hem.
+10
+
+--- PAGE 11 ---
+4.3. Yaw inertia and roll inertia estimation
+(a) Correct center-of-mass estimation case. (b) W rong center-of-mass estimation case.
+Figure 6. Roll and yaw inertia estimation by means of a swept steer expe riment,
+with noisy measurements. The upper plot depicts the estimat ed parameters in case the
+center-of-mass is exactly known, while the lower one depict s them in case the CM is
+not exactly known.
+Figure 7. Roll inertia estimation with
+varying noise levels.
+Figure 8. Yaw inertia estimation with
+varying noise levels.
+Roll and yaw inertia can be estimated by exciting lateral dyn amics and left-to-right
+load transfer, which often come together, e.g. while negotiating a curve. A proper
+experiment to estimate both variables at the same time is a sw ept steer maneuver, at
+constant speed, from 0 to 4Hz . The non-linear correction law to be applied onto δJxx
+andδJzz follows from what described in Section 4.2 for the mass
+∆δJxx,kk =K ˙ωx−δJxx ( ˙ωx,k− ˜˙ωx,k)· sgn( ˙ωx,k),
+∆δJzz,k k =K ˙ωz−δJxx( ˙ωz,k− ˜˙ωz,k)· sgn( ˙ωz,k). (15)
+Where the angular accelerations ˙ω are employed - such signals are easily obtained
+from the angular rates via diﬀerentiation. Note that while e stimatingJxx andJzz ,δM
+could have been already estimated as described before. Same goes for the center-of-
+mass. Figure 6a depicts the estimation results in case of noi sy measurements, wrong
+mass estimate, and correct center-of-mass; only correctio ns in Eq. (15) are applied. The
+11
+
+--- PAGE 12 ---
+T able 5. Roll and yaw inertia estimation performance in diﬀerent con ditions.
+T est conditions rmsJxx [%] rmsJzz [%]
+Noiseless data (snr =∞);
+Correct mass;
+Correct CM.
+0.38 0.96
+Noiseless data (snr =∞);
+Wrong mass;
+Correct CM.
+4.22 0.25
+Noisy data (snr = 10);
+Correct mass;
+Correct CM.
+23.91 6.18
+Noisy data (snr = 10);
+Wrong mass;
+Correct CM.
+26.50 5.38
+Noisy data (snr = 10);
+Wrong mass;
+Wrong CM.
+45.43 26.50
+estimates converge to the true value, even starting from diﬀ erent initial conditions. On
+the other hand, Fig. 6b depicts the estimation of the same var iable, in case the nominal
+center-of-mass is kept within the digital twin: as expected , we note a steady-state error
+in the estimated inertia - mostly noticeable for Jzz .
+Table 5 quantiﬁes the estimation performance in diﬀerent ca ses. One can notice as
+the error on Jxx is generally higher and grows faster as the uncertainty incr eases. This
+is easily explained as the nominal value and the variation of Jxx are much smaller
+than for the other inertia. Finally, Fig. 7 and Fig. 8 show the estimator performance
+when considering diﬀerent noise levels on the employed meas urements. As expected,
+Jxx estimation performance signiﬁcantly drops, and is never wi thin the 10% limit. On
+the other hand, Jzz estimation shows good performance up to snr≈ 7.5, which is a
+reasonable bound for yaw acceleration noise.
+4.4. Pitch inertia estimation
+As done above, pitch inertia Jyy can be estimated by suitably exciting the corre-
+sponding dynamics. The most straightforward way of excitin g pitch dynamics is the
+excitation of the vehicle body with a non-zero road proﬁle: h ence, we assume that the
+vehicle is being driven at constant speed on a paved road. The road proﬁle at front
+wheels is modeled as [16]
+zf =
+∫ t
+0
+ηz, ηz∼WN (0,σ 2z ), (16)
+Where σz = 0.01 m, and WN is the realization of a white noise. Consequently, the
+proﬁle on the rear wheels is equal to zr(t) = zf (t−v/wb), withv the vehicle longitudinal
+speed, and wb the wheelbase.
+The real vehicle, whose load is unknown and has to be estimate d, is fed with the gen-
+erated road proﬁle. The digital twin is then fed with the same road proﬁle. In pratice,
+we are considering that the road proﬁle at the current time is known; this information
+12
+
+--- PAGE 13 ---
+Figure 9. Pitch inertia estimation in case
+the road is known without uncertainty,
+with noisy measurements.
+Figure 10. Pitch inertia estimation with
+varying noise levels. Oscillation in rms% is
+intrinsically due to the complex nature of
+the Twin-in-the-Loop observer.
+(a) Sensitivity to Jyy estimation error, based on the
+amount of noise in the road proﬁle.
+(b) Noisy versus real road proﬁle, in case εz = 0.1.
+Figure 11. Analysis on the eﬀect of road proﬁle noise onto the estimatio n of Jyy .
+(a) shows the sensitivity to Jyy estimation error for diﬀerent noise levels, while (b)
+compares noisy and real measurements for a speciﬁc noise lev el.
+can be easily extracted e.g. via Kalman Filtering [11] or sensing devices [19]. To achiev e
+a realistic simulation, we assume the presence of noise in su ch information
+znf,k =zf,k·uz,k, uz,k∼U (1−εz, 1 +εz). (17)
+Equation (17) models a multiplicative uniformly distribut ed noise onto zf .
+The correction law to be applied is derived as usual
+∆δJyy,k k =K ˙ωy−δJyy ( ˙ωy,k− ˜˙ωy,k)· sgn( ˙ωy,k), (18)
+Where the y-axis angular acceleration ˙ωy is employed as a measurement. In the follow-
+ing, only correction in Eq. (18) is applied.
+As also discussed for roll and yaw inertia, a preliminary est imation of the vehicle
+mass can yield beneﬁts also to inertia estimation; the same g oes for the center-of-mass
+13
+
+--- PAGE 14 ---
+position. The inertia estimation - considering noisy measu rements - are showed in Fig.
+9. The estimate converges to the correct value even by starti ng from diﬀerent initial
+conditions. Also, note that the observer is robust with resp ect to imperfect knowledge
+of other inertia parameters Jxx andJzz , which are not being corrected.
+Then, Table 6 quantiﬁes the estimation performance for diﬀe rent simulation layouts:
+even in the worst scenario, i.e. in case of noisy measurements and road proﬁle informa-
+tion, and wrong knowledge of mass and center-of-mass locati on, the percentage rms
+settles at≈ 10%.
+Finally, Fig. 11a shows the variation of rms% for increasing road proﬁle noise ( εz):
+a signiﬁcant performance drop arises for εz > 0.1.
+For a better understanding of the introduced noise level, Fi g. 11b depicts the real
+versus noisy road proﬁles. The rms among the two signals is ≈ 0.2 cm, which is
+comparable to what observed in [11].
+T able 6. Pitch inertia estimation performance in diﬀerent conditio ns of measurement
+noise, road proﬁle noise, and with or without the mass estima tion.
+T est conditions rmsJyy [%]
+Noiseless data (snr =∞);
+Noiseless road proﬁle ( εz = 0);
+Correct mass;
+Correct CM.
+0.11
+Noiseless data (snr =∞);
+Noisy road proﬁle ( εz = 0.1);
+Correct mass;
+Correct CM.
+3.19
+Noisy data (snr≈ 10);
+Noiseless road proﬁle ( εz = 0);
+Correct mass;
+Correct CM
+0.33
+Noisy data (snr≈ 10);
+Noisy road proﬁle ( εz = 0.1);
+Correct mass;
+Correct CM
+3.24
+Noisy data (snr≈ 10);
+Noisy road proﬁle ( εz = 0.1);
+Wrong mass;
+Correct CM.
+2.38
+Noisy data (snr≈ 10);
+Noisy road proﬁle ( εz = 0.1);
+Correct mass;
+Wrong CM.
+5.51
+Noisy data (snr≈ 10);
+Noisy road proﬁle ( εz = 0.1);
+Wrong mass;
+Wrong CM.
+10.20
+14
+
+--- PAGE 15 ---
+4.5. Implementation details
+Road profile
+Mass es ma on
+• Straight driving data 
+selec on
+CG iden  ca on
+es ma on
+• Straight driving data 
+selec on
+/ es ma on
+• Cornering data 
+selec on
+Figure 12. Schematic representation of the operations ﬂow of a possibl e implementa-
+tion of the TiL parameters estimator.
+In the Sections above, we showed how the TIL approach can prop erly estimate mass
+and inertia under diﬀerent noise and uncertainty condition s; this allowed us to focus
+on each problem independently. In an actual implementation of the full parameter
+estimator, one could consider simple logic rules to priorit ize estimation of one or more
+variables. A possibility is that of Fig. 12: the dashed arrow s represent outputs/input
+of a given module of the estimator, while solid arrows descri be the ﬂow of operations.
+The ﬁrst stage consists in estimating the vehicle mass. We ve riﬁed (see Table 4) as
+this part of the algorithm is extremely robust to knowledge o f the center-of-mass and
+other inertial parameters; hence, this module is the ﬁrst on e to be executed. Estimation
+during straight driving can be enforced to avoid too highly d ynamic conditions: to do so,
+a simple threshold on vehicle yaw-rate is suﬃcient. The tran sition to the next module
+can be based upon a time threshold: setting a reasonably high threshold ensures that
+the estimator has converged to the true value when transitio ning.
+Now, one could estimate the pitch inertia Jyy , which has been showed to be robust
+to center-of-mass knowledge (Table 6); as discussed, this s tep requires knowledge of
+the road proﬁle. Also in this case, enforcing straight drivi ng can enhance robustness
+by avoiding parameter corrections in highly dynamic condit ions.
+On the other hand, in order to estimate other inertia paramet ers Jxx, Jzz we need
+to know the center-of-mass variation beforehand, so as to ha ve reasonable estimation
+errors (within the 10 % bound). A suitable estimation procedure can thus be applied
+to solve for this problem; this enables estimation of roll an d yaw inertia, for which
+a data selection to isolate cornering events is necessary - a threshold on yaw-rate or
+lateral acceleration solves the last point.
+5. Experimental validation
+In the following, we test the parameter estimator onto real d ata. Data has been collected
+in a proving ground with an high-performance car, and provid ed by a partner car
+manufacturer whose name cannot be disclosed for conﬁdentia lity reasons.
+The vehicle is provided with a set of sensors, yielding the fo llowing measurements
+• Center-of-mass 3D accelerations and angular rates (IMU);
+15
+
+--- PAGE 16 ---
+Parameter
+Mtot Jxx Jyy Jzz dx [cm] dy [cm] dz [cm]
+1391.29 328.281 1698.21 1864.95 157.14 0 46.22
+T able 7. Test vehicle nominal parameters, as modeled on the digital t win.
+• Four wheel angular rates (encoders).
+For validation purposes, a double antenna GPS is used to meas ure longitudinal and
+lateral speed ( vx, vy). Consequently, the vehicle sideslip β can be computed as β =
+atan(vy/vx). We consider joint estimation of parameters and states: nam ely, we want
+to estimate vehicle sideslip and mass. Hence, the augmented state vector is
+xaug =[xT δM]T , (19)
+where x∈ R28×1 is the set of simulator states.
+Measurements vector y∈ R10×1 reads
+y =
+[
+ax ay az ωx ωy ωz ωf l ωf r ωrl ωrr
+]T (20)
+The most relevant vehicle nominal parameters are collected in Table 7.
+5.1. Tuning the TiL observer
+Algorithm 1: BO for TiL calibration: pseudo-code
+1: Select an experiment, consisting of measured states, input , measurements
+(xk,u k,y k)
+2: SelectN number of total iterations, nseed number of initial points ( nseed <N )
+3: Evaluate the objective function in nseed random initial points
+4: i←nseed
+5: while i< N do
+6: Update surrogate function ˆfi(θ)
+7: Compute acquisition function ai(θ)
+8: Next point to evaluate is θi+1 = arg minθai(θ)
+9: i←i + 1
+10: Evaluateyi =f (θi)
+11: end
+12: Update surrogate function ˆfN (θ)
+13: return 1) best evaluated point θ = arg minif (θi)
+2) best predicted feasible point ˆθ = arg minθ ˆfN (θ)
+Applying the correction in Eq. (5) with set of states and meas urements deﬁned above
+would yield to state-output mapping matrix K∈ R28×10. With regards to the non-
+linear correctionK, to be applied for the estimation, the expression in Eq. (14) is used.
+All considered literature solutions rely on Kalman Filters to compute the correction
+gain to be applied: unfortunately, given that the digital tw in is a black-box, we cannot
+16
+
+--- PAGE 17 ---
+access its equations, and thus we cannot employ standard tec hniques - e.g. the system
+linearization, as in Extended Kalman Filter. A data-driven approach is instead here
+proposed, following what showed in [13]. An optimization pr ocedure is performed based
+on experimental data: a set of states, driver inputs and meas urements is necessary
+⟨xk,u k,y k⟩. Such procedure calibrates the parameters oﬀ-line by minim izing a certain
+cost function - depending on the estimator objective.
+Given that the cost metric to be optimized cannot be written i n closed-form - being
+the simulator equation unknown - we need to rely on a black-bo x optimizer. These
+methods suﬀer of huge scalability problems, and the number o f optimization variables
+shall be reduced as much as possible; this can be enforced by r emoving variables from
+the measurements and states vector, reducing the matrix ord er. Speciﬁcally, we consider
+the following subset of y
+yss =
+[
+ax ay ωy ωz ωf l ωf r ωrl ωrr
+]T. (21)
+az and ωx have been removed from the set, as we are interested in estima ting planar
+dynamics; on the other hand, one can verify that including th e pitch rate ωy among
+the measurements can enhance the estimation performance, a s the variable is highly
+related to the road proﬁle - and thus to suspension forces.
+The same considerations can be applied to the state vector, t hus obtaining a reduced
+version
+xss =
+[
+vx vy ωy ωz ωf l ωf r ωrl ωrr δM
+]T. (22)
+Where the planar velocities allow to algebraically estimat e β; wheel, pitch and yaw
+angular rates ωf l,f r,rl,rr, ωy, ωz are corrected with the corresponding measurements in
+order to guarantee simulator stability. At this point, mapp ing matrix has dimensions
+9× 8, meaning that 72 parameters shall be calibrated. 72 parameters are still compu-
+tationally intractable, hence, we promote physics-inspir ed sparsity in the matrix [1]. In
+details, we consider the following corrections
+• Kω−ω. Correction onto the wheel angular rates via the correspond ing measure-
+ments;
+• Kax−vx and Kay→vy . Correction onto the vehicle longitudinal/lateral speed v ia
+the corresponding accelerations;
+• Kωz−ωz . Correction onto the yaw rate via the corresponding measure ment;
+• Kωy−ωy . Correction onto the pitch rate via the corresponding measu rement.
+Hence, the set of parameters to be tuned reads
+θ =
+[
+Kω−ω Kax−vx Kay−vy Kωy−ωy Kωz−ωz Kax−δM
+]
+(23)
+Where the term Kax−δM is the correction on the vehicle mass; we apply it through the
+switching law
+∆δMk =Kax−δM·ǫ (ax,k,ω z,k)· (ax,k− ˜ax,k),
+ǫ =
+
+
+
+0 ,|ωz,k|> ¯ωz,
+1 , sgn (ax,k)≥ 0∧|ωz,k|< ¯ωz,
+−1 , sgn (ax,k)< 0∧|ωz,k|< ¯ωz.
+(24)
+17
+
+--- PAGE 18 ---
+Equation (24) is very similar to Eq. (14): however, we introd uce a scheduling law based
+on the yaw-rate ωz, with ¯ωz = 3 deg/s - as also discussed in Section 4.5 - in order to
+perform the estimation during straight driving. Now, the op timal observer calibration
+θ∗ can be found by solving the following optimization problem
+min
+θ
+J (θ)
+subject to θ⊆ Θ.
+(25)
+The cost function has to be selected based on the estimation t argets. In this case, we
+have
+J(θ) =
+/radicaltp/radicalvertex/radicalvertex√ 1
+Ns
+Ns∑
+i=1
+kβ
+(
+βk− ˆβk
+)2
++
+/radicaltp/radicalvertex/radicalvertex√ 1
+10fs
+Ns∑
+i=Ns−10fs
+(
+δMk− ˆδM k
+)2
+. (26)
+Whereaskβ = 100 accounts for numeric diﬀerences among the two cost function terms,
+andNs is the number of samples in the experiment. Note that the seco nd term of the
+cost function weights the mass in the last 10 seconds of experiment. This is because
+we don’t need and don’t expect the mass estimation to be as fas t as the sideslip one,
+hence we don’t give great relevance to the ﬁrst part of experi ment.
+We select Bayesian Optimization (BO) to solve the problem in Eq . (25): BO is
+a model-free optimizer employed when the cost function to be minimized cannot be
+written down in form of equation, but we are able to evaluate f or some values of θ.
+A Gaussian Process proxy of the cost function is then found by regression on said
+points, and used to estimate the global optimum of the proble m in Eq. (25). The BO
+procedure is schematized in Algorithm 1, and more informati on can be found in one
+of the many papers about this topic, e.g. [3].
+5.2. Benchmark estimator
+In order to fairly compare the TiL estimator with a benchmark , we build an observer
+with a double-track planar model as a system replica (see Fig . 13); the same correction
+architecture as for the TiL, based on constant gains, is reta ined. This model has been
+frequently used in the state and parameter estimation liter ature ([7,27]). Furthermore,
+we use double-track model for consistency to our previous re search on TiL topic [13].
+The planar vehicle dynamics are written - in discrete time - a s
+vx,k+1 =vx,k +Ts
+( F Tx
+Mtot +δMk
++vy,kωz,k
+)
+,
+vy,k+1 =vy,k +Ts
+(
+F Ty
+Mtot +δMk
+−vx,kωz,k
+)
+,
+ωz,k+1 =ωz,k +Ts
+(M Tz
+Jzz
+)
+,
+δMk+1 =δMk.
+(27)
+WhereTs is the sampling time. The equations are enhanced with the ext ended state for
+the mass estimation, δM . The total forces F Tx, FTy and moment M Tz are respectively
+18
+
+--- PAGE 19 ---
+Figure 13. Double-track vehicle model scheme.
+written as a function of the tire-road forces
+F Tx = (Fx,f l +Fx,f r) cos(δ)− (Fy,f l +Fy,f r) sin(δ)+
+Fx,rl +Fx,rr,
+F Ty = (Fx,f l +Fx,f r) sin(δ) + (Fy,f l +Fy,f r) cos(δ)+
+Fy,rl +Fy,rr,
+M Tz =lf (Fy,f l +Fy,f r) cos(δ) + t2 (Fy,f l−Fy,f r) sin(δ)−
+t
+2 (Fx,f l−Fx,f r) cos(δ) +lf (Fx,f l +Fx,f r) sin(δ)−
+lr (Fy,rl +Fy,rr )− t2 (Fx,rl−Fx,rr).
+(28)
+Where lf , lr, t are parameters inﬂuenced by the center-of-mass position, w hich could
+thus change over time. However, given that the considered ca se study is a 2-seats car,
+the expected load variations are not of signiﬁcant inﬂuence to the CM position.
+The wheel forces Fx,ij, Fy,ij are modeled through a simpliﬁed Pacejka model [10]
+F ijx =Fz,ijDx sin (Cx arctan (Bxλij−Ex (Bxλij− arctan (Bxλij)))),
+F ijy =Fz,ijDy sin (Cy arctan (Byαij−Ey (Byαij− arctan (Byαij)))). (29)
+Where F ijz is the normal force at each wheel; the same can be easily estim ated by
+19
+
+--- PAGE 20 ---
+using center-of-mass measured accelerations [22]. The whe el longitudinal and lateral
+slips λij, αij are computed as
+λij = Rijωij−vx,ijmax (Rijωij,v x,ij),
+αij = arctan
+(
+vijy/vijx). (30)
+Wherevx,ij, vy,ij are obtained from simple kinematic considerations. In prin ciple, one
+could include the wheel dynamics as in [13], in order to ﬁlter the wheel angular rate
+states. However, since the estimation target is diﬀerent, a nd we assume the angular
+rate measurements to be reliable, we directly consider meas ured ωij in Eq. (30). This
+also avoids us to model the braking and traction torques eﬀec t onto the wheels, a
+potential further source of error. Overall, Eq. (27), Eq. (2 9), Eq. (30) can be combined
+in order to obtain the double-track dynamics
+xbench,k+1 =xbench,k +Ts·fbench (xbench,k,u bench,k),
+ybench,k =
+
+
+ax,k
+ay,k
+ωz,k
+
+ =
+
+
+F Tx
+Mtot +δMk
++vy,kωz,k
+F Ty
+Mtot +δMk
+−vx,kωz,k
+ωz,k
+
+. (31)
+Whereas xbench =
+[
+vx vy ˙ψ δM ]T∈ R4, and ubench,k =[δ ω f l ωf r ωrl ωrr]∈
+R5. fbench is a suitable non-linear function.
+We apply on the benchmark estimator the same correction law p roposed in Section 2.
+The correction gains are stored in vector θbench
+θbench =
+[
+Kax−vx Kωz−ωz Kax−δM Kay −vy
+]
+. (32)
+Bayesian Optimization is employed to tune θbench, as for the TiL observer.
+Remark. Let us remark that the double-track model - especially the Pa cejka parameters
+- need to be identiﬁed based on experimental data: this incre ases the number of tunable
+parameters and the calibration complexity of the benchmark . On the other hand, a
+digital twin of the vehicle is usually already well calibrat ed, as the same is used for
+simulation purposes by the car manufacturer. Furthermore, the double-track model is
+not valid anymore if we want to estimate roll or pitch inertia : we would need to design
+another ad-hoc model, or to enhance the double-track with no n-planar dynamics.
+5.3. Final results
+The following results are obtained by testing the TiL estima tor and the benchmark
+deﬁned in Section 5.2. The experiments have been performed o n the vehicle having a
+nominal mass, hence, in order to test the algorithms, we modi fy the initialization of
+the estimator internal models, so to have a wrong mass value δM,0 =−350 kg.
+Figure 14 depicts vehicle speed, steering wheel angle and la teral acceleration in the
+experiment used for solving optimization problem in Eq. (25 ) - the test consists in a
+series of circuit laps. As the reader can note, the experimen t is extremely challenging,
+in that accelerations up to 1.5 g and speed up to 230 km/h are reached.
+20
+
+--- PAGE 21 ---
+Figure 14. Speed, yaw-rate and lateral
+acceleration proﬁles in a series of circuit
+laps (optimization experiment).
+Figure 15. Speed, yaw-rate and lateral
+acceleration proﬁles in a series of double-
+lane-change maneuvers (validation experi-
+ment).
+Figure 16. Joint mass and sideslip estimation in a series of circuit lap s (optimization
+experiment). The TIL estimator is compared with a benchmark estimator.
+For this test, we apply the BO procedure solving the problem of Eq. (25): the optimal
+parameters in Table 8 are obtained. The variable bounds can b e found via trial-and-
+error and prior physical knowledge, as discussed in [13] The estimation results are
+displayed in Fig. 16. An highlight on the last part of the test is showed in Fig. 17. As
+one can notice, TiL is able to outperform the double-track ba sed observer both on mass
+and sideslip estimation. The mass estimate convergence is i ndeed slower than in the
+simulation test of Section 4.2: this is however expected, as the real world experiment
+is signiﬁcantly more challenging.
+Figure 15 shows speed, yaw-rate and lateral acceleration fo r another experiment,
+used for validating the estimators - this test consists in a s eries of double lane change
+and braking maneuvers, and is thus diﬀerent in nature from th e optimization one.
+The estimation results are given in Fig. 18. Also in this case , both ﬁlters are able to
+properly estimate the sideslip angle - with a comparable per formance. On the other
+hand, the double-track model is not able to correctly estima te the mass, and seems to
+be diverging over time.
+21
+
+--- PAGE 22 ---
+Figure 17. Joint mass and sideslip estimation in a series of circuit lap s (optimization
+experiment). The TIL estimator is compared with a benchmark estimator - highlighted
+portion.
+Parameter Lower bound Upper bound Optimized - TiL Optimized - bench
+kω−ω 0 1.5 0.259 /
+kax−vx 0.01 0.01 3.287· 10−3 9.282· 10−2
+kay −vy 0.01 0.01 7.430· 10−2 5.271· 10−2
+kωy−ωy 0.2 1.5 0.913 /
+kωz−ωz 0.2 1.5 1.046 0.314
+kax−δM 0 1000 248.17 2.06
+T able 8. Upper, lower bounds and optimal parameters found for the TiL estimator
+via BO.
+6. Conclusions
+In this manuscript, we show that the mass and inertia of a vehi cle can be estimated -
+jointly with classical vehicle dynamics states - via the rec ently introduced Twin-in-the-
+Loop ﬁltering approach. The method is validated extensivel y in simulation, considering
+independent estimation of each parameter of interest, and p erforming sensitivity anal-
+yses to noise and uncertainty. Then, the TiL estimator is tes ted against experimental
+data collected on a high-performance car, showing high perf ormance in joint estima-
+tion of mass and sideslip. A comparison with another observe r based on state-of-the-art
+double-track vehicle modelling provides further insights into the potential of the TiL
+architecture.
+Future work will be dedicated to the study of the real-time es timation of the tire-road
+friction coeﬃcient.
+22
+
+--- PAGE 23 ---
+Figure 18. Joint mass and sideslip estimation in a series of circuit lap s (validation
+experiment). The TIL estimator is compared with a benchmark estimator.
+Conﬂicts of Interest
+The authors declare no conﬂict of interest.
+References
+[1] Delcaro, G., Dettù, F., Formentin, S., Savaresi, S., 202 3. Dealing with the curse of di-
+mensionality in twin-in-the-loop observer design, in: 202 3 IF AC World Congress, IF AC.
+[2] Dettù, F., Formentin, S., Savaresi, S.M., 2022. The twin -in-the-loop approach for vehicle
+dynamics control. arXiv:2209.02263 .
+[3] Gelbart, M.A., Snoek, J., Adams, R.P., 2014. Bayesian op timization with unknown con-
+straints. arXiv preprint arXiv:1403.5607 .
+[4] Gevers, M., 2005. Identiﬁcation for control: From the ea rly achievements to the revival
+of experiment design. European journal of control 11, 335–3 52.
+[5] Gobbi, M., Mastinu, G., Previati, G., 2011. A method for m easuring the inertia properties
+of rigid bodies. Mechanical Systems and Signal Processing 2 5, 305–318.
+[6] Gong, X., Suh, J., Lin, C., 2020. A novel method for identi fying inertial parameters of
+electric vehicles based on the dual h inﬁnity ﬁlter. Vehicle System Dynamics 58, 28–48.
+[7] Hong, S., Lee, C., Borrelli, F., Hedrick, J.K., 2014. A no vel approach for vehicle inertial
+parameter identiﬁcation using a dual kalman ﬁlter. IEEE Tra nsactions on Intelligent
+Transportation Systems 16, 151–161.
+[8] Huang, X., Wang, J., 2014. Real-time estimation of cente r of gravity position for
+lightweight vehicles using combined akf–ekf method. IEEE T ransactions on Vehicular
+Technology 63, 4221–4231. doi:.
+[9] Li, L., Lu, Y., Wang, R., Chen, J., 2016. A three-dimensio nal dynamics control framework
+of vehicle lateral stability and rollover prevention via ac tive braking with mpc. IEEE
+Transactions on Industrial Electronics 64, 3389–3401.
+[10] Pacejka, H., 2005. Tire and vehicle dynamics. Elsevier .
+[11] Qin, Y., Langari, R., Wang, Z., Xiang, C., Dong, M., 2017 . Road proﬁle estimation for
+semi-active suspension using an adaptive kalman ﬁlter and a n adaptive super-twisting
+observer, in: 2017 American Control Conference (ACC), IEEE . pp. 973–978.
+[12] Reina, G., Paiano, M., Blanco-Claraco, J.L., 2017. Veh icle parameter estimation using a
+model-based estimator. Mechanical Systems and Signal Proc essing 87, 227–241.
+23
+
+--- PAGE 24 ---
+[13] Riva, G., Formentin, S., Corno, M., Savaresi, S.M., 202 2. Twin-in-the-loop state estima-
+tion for vehicle dynamics control: theory and experiments. arXiv:2204.06259 .
+[14] Rodríguez, A.J., Sanjurjo, E., Pastorino, R., Naya, M. Á., 2021. State, parameter and input
+observers based on multibody models and kalman ﬁlters for ve hicle dynamics. Mechanical
+Systems and Signal Processing 155, 107544.
+[15] Rozyn, M., Zhang, N., 2010. A method for estimation of ve hicle inertial parameters.
+Vehicle system dynamics 48, 547–565.
+[16] Savaresi, S.M., Poussot-Vassal, C., Spelta, C., Senam e, O., Dugard, L., 2010. Semi-active
+suspension control design for vehicles. Elsevier.
+[17] Solmaz, S., Akar, M., Shorten, R., Kalkkuhl, J., 2008. R eal-time multiple-model estima-
+tion of centre of gravity position in automotive vehicles. V ehicle System Dynamics 46,
+763–788.
+[18] Tavernini, D., Vacca, F., Metzler, M., Savitski, D., Iv anov, V., Gruber, P., Hartavi, A.E.,
+Dhaens, M., Sorniotti, A.,

@@ -1,4 +1,17 @@
 # Secrets & Environment
 .env
 .env.*
+env
 backups/local_ollama_pre/.env.bak
+
+# Virtual environments & Python cache
+.venv/
+__pycache__/
+*.pyc
+
+# Local databases & logs
+*.db
+*.db-shm
+*.db-wal
+storage/logs/
+*.log

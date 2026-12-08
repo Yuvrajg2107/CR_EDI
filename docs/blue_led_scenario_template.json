@@ -1,0 +1,18 @@
+{
+  "_template_notice": "TEMPLATE ONLY — NOT REVIEWED SCIENTIFIC DATA OR EVIDENCE. Populate with Student 2 reviewed entity/parameter/model IDs before running M6/T33.",
+  "schema_version": "1.0",
+  "scenario_id": "blue-led-historical-template-v1",
+  "start_entity_name": "High-Power InGaN LED Chip",
+  "start_parameter_id": "REPLACE_WITH_APPROVED_PARAMETER_ID",
+  "change": {
+    "kind": "absolute_value",
+    "value": 0.0,
+    "unit": "dimensionless"
+  },
+  "baseline": {},
+  "context": {},
+  "approved_only": true,
+  "max_hops": 6,
+  "max_paths": 10
+}
+

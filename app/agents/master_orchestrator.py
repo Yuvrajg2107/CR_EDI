@@ -453,6 +453,7 @@ class MasterOrchestrator:
                     disc_res = technology_discovery_agent.discover_new_technologies(
                         db=db,
                         gateway=gw if forger_can_ai else None,
+                        collect_online=collect_online,
                     )
                     self._agent_statuses["autonomous_technology_discovery_agent"] = "IDLE"
                     chosen_domain = disc_res.get("domain") or "Semiconductor & Power Electronics"
@@ -560,6 +561,14 @@ class MasterOrchestrator:
                     if docs and active_gap is not None:
                         active_gap.status = "IN_PROGRESS"
                         db.commit()
+                    if docs and mode == "NEW_TECHNOLOGY_DISCOVERY" and summary["technologies_discovered"] == 0:
+                        identified = technology_discovery_agent.identify_from_collected_documents(
+                            db=db,
+                            domain_name=chosen_domain or "Engineering",
+                            docs=docs,
+                            gateway=gw if forger_can_ai else None,
+                        )
+                        summary["technologies_discovered"] = len(identified)
 
                 # 5. Google Drive Archiving (strictly independent of AI quotas)
                 self._current_research["active_stage"] = "ARCHIVING"
@@ -701,7 +710,28 @@ class MasterOrchestrator:
                 if next_retry_job and next_retry_job.next_eligible_at
                 else None
             )
-            forger_quota = ai_gateway.quota.get_workload_status(AIWorkload.FORGER.value)
+            bg_provider = (settings.BACKGROUND_AGENT_PROVIDER or "ollama").strip().lower()
+            if bg_provider == "ollama":
+                from app.ai.inference_scheduler import inference_scheduler
+                ol_adapter = ai_gateway._adapters.get("ollama")
+                ol_health = ol_adapter.health_check() if ol_adapter else {"healthy": False}
+                sched_stat = inference_scheduler.get_status()
+                forger_quota = {
+                    "provider": "ollama",
+                    "workload": "FORGER",
+                    "quota_scope": "ollama:FORGER (Self-Hosted Unlimited)",
+                    "live_eligible": forger_readiness.get("live_eligible", False),
+                    "ready": forger_readiness.get("ready", False),
+                    "model": settings.OLLAMA_PRIMARY_MODEL,
+                    "alternative_model": settings.OLLAMA_LIGHT_MODEL,
+                    "ollama_health": ol_health,
+                    "scheduler": sched_stat,
+                    "usage_estimates": {"requests_last_24h": 0, "tokens_last_24h": 0, "effective_caps": None},
+                    "recent_errors": [],
+                }
+            else:
+                forger_quota = ai_gateway.quota.get_workload_status(AIWorkload.FORGER.value)
+
             recent_history = [
                 {
                     "id": h.id,
@@ -719,7 +749,7 @@ class MasterOrchestrator:
                     "started_at": h.started_at.isoformat() if h.started_at else None,
                     "completed_at": h.completed_at.isoformat() if h.completed_at else None,
                 }
-                for h in db.query(ResearchHistoryModel).order_by(ResearchHistoryModel.id.desc()).limit(10).all()
+                for h in db.query(ResearchHistoryModel).order_by(ResearchHistoryModel.started_at.desc()).limit(10).all()
             ]
             domains = domain_manager.list_domains(db)
             discovered_count = db.query(DiscoveredTechnologyModel).count()
@@ -732,8 +762,16 @@ class MasterOrchestrator:
 
         bg_provider = (settings.BACKGROUND_AGENT_PROVIDER or "ollama").strip().lower()
         bg_model = settings.OLLAMA_PRIMARY_MODEL if bg_provider == "ollama" else settings.GEMINI_FORGER_MODEL
+        next_cycle_at = None
+        if state.get("mode") == "RUNNING" and state.get("last_cycle_at"):
+            try:
+                last_dt = datetime.datetime.fromisoformat(state["last_cycle_at"])
+                next_cycle_at = (last_dt + datetime.timedelta(minutes=int(state.get("research_interval_minutes", 30)))).isoformat()
+            except Exception:
+                pass
         return {
             "orchestrator": state,
+            "next_cycle_at": next_cycle_at,
             "cycle_running": self._cycle_running,
             "agents": self._agent_statuses,
             "background_agents_enabled": settings.BACKGROUND_AGENTS_ENABLED,

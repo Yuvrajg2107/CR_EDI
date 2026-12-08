@@ -55,8 +55,9 @@ class AutonomousTechnologyDiscoveryAgent:
         queries = [f"{kw} engineering" for kw in keywords[:2]] or [target_domain.name]
         categories = [
             SourceCategory.CATEGORY_1_PAPERS.value,
-            SourceCategory.CATEGORY_2_PATENTS.value,
+            SourceCategory.CATEGORY_4_REPORTS.value,
             SourceCategory.CATEGORY_5_SCIENTIFIC.value,
+            SourceCategory.CATEGORY_2_PATENTS.value,
         ]
 
         candidates = (
@@ -83,13 +84,25 @@ class AutonomousTechnologyDiscoveryAgent:
         discovered_rows: List[Dict[str, Any]] = []
         used_ai = False
 
-        # Filter to novel source candidates not already tracked
+        # Filter to novel source candidates not already tracked (unwrap SearchResultItem from SourceDiscoveryAgent)
         novel_candidates = []
         for cand in candidates:
-            title = (cand.get("title") or "").strip()
+            item = cand.get("item") if isinstance(cand, dict) and cand.get("item") is not None else cand
+            if isinstance(item, dict):
+                title = (item.get("title") or "").strip()
+                c_dict = item
+            else:
+                title = (getattr(item, "title", None) or "").strip()
+                c_dict = {
+                    "title": title,
+                    "source_name": getattr(item, "source_name", None),
+                    "source_url": getattr(item, "url", None),
+                    "publication_date": str(getattr(item, "year", "")) if getattr(item, "year", None) else None,
+                    "abstract": getattr(item, "abstract", None),
+                }
             if not title or title.lower() in existing_entities or title.lower() in existing_techs:
                 continue
-            novel_candidates.append(cand)
+            novel_candidates.append(c_dict)
 
         # Optional FORGER AI synthesis when readiness & quota allow
         ai_items: List[Dict[str, Any]] = []
@@ -207,6 +220,100 @@ class AutonomousTechnologyDiscoveryAgent:
             "used_ai": used_ai,
             "source_candidates_count": len(candidates),
         }
+
+    def identify_from_collected_documents(
+        self,
+        db: Session,
+        domain_name: str,
+        docs: List[Any],
+        gateway=None,
+        max_candidates: int = 3,
+    ) -> List[Dict[str, Any]]:
+        """Identify and stage real DiscoveredTechnologyModel rows from collected Mode A documents."""
+        if not docs:
+            return []
+        existing_techs = {
+            (t.technology_name or "").strip().lower()
+            for t in db.query(DiscoveredTechnologyModel).all()
+        }
+        gw = gateway or ai_gateway
+        ai_items: List[Dict[str, Any]] = []
+        readiness = settings.evaluate_workload_readiness(AIWorkload.FORGER.value)
+        if readiness.get("ready") or gateway is not None:
+            snippet = "\n".join(
+                f"- {d.title} ({d.source_name}, {d.year or 'n/a'}): {(d.extracted_text_preview or '')[:220]}"
+                for d in docs[:5]
+            )
+            bg_provider = (settings.BACKGROUND_AGENT_PROVIDER or "ollama").strip().lower()
+            bg_model = settings.OLLAMA_PRIMARY_MODEL if bg_provider == "ollama" else settings.GEMINI_FORGER_MODEL
+            req = AIRequest(
+                provider=bg_provider,
+                workload=AIWorkload.FORGER.value,
+                model=bg_model,
+                agent_role=self.role,
+                request_type=AITaskType.RESEARCH_PLANNING,
+                request_purpose=f"mode_a_doc_technology_discovery:{domain_name[:40]}",
+                system_prompt=(
+                    "You are an engineering technology scout. Given collected technical document titles and previews, "
+                    "identify up to 3 specific emerging engineering technologies, materials, or architectures actually mentioned. "
+                    "Return strict JSON: {\"technologies\": [{\"name\": str, \"reason\": str, \"priority\": int}]}"
+                ),
+                prompt=f"Domain: {domain_name}\nCollected documents:\n{snippet}",
+                max_output_tokens=600,
+            )
+            resp = gw.execute(req)
+            if resp.status == "OK" and resp.text:
+                ai_items = self._parse_ai_technologies(resp.text)
+
+        created: List[Dict[str, Any]] = []
+        ref_doc = docs[0]
+        if ai_items:
+            for item in ai_items[:max_candidates]:
+                tech_name = str(item.get("name") or "").strip()
+                if not tech_name or tech_name.lower() in existing_techs:
+                    continue
+                row = DiscoveredTechnologyModel(
+                    technology_name=tech_name[:255],
+                    engineering_domain=domain_name,
+                    discovery_source=ref_doc.source_name or "collected_document",
+                    source_url=ref_doc.url,
+                    publication_date=str(ref_doc.year) if ref_doc.year else None,
+                    reason_for_research=str(item.get("reason") or f"Identified from collected Mode A document '{ref_doc.title}'."),
+                    novelty_status="NEW_DISCOVERY",
+                    relevance_score=0.85,
+                    available_evidence=ref_doc.title,
+                    research_priority=int(item.get("priority") or 2),
+                    status="QUEUED",
+                )
+                db.add(row)
+                db.flush()
+                existing_techs.add(tech_name.lower())
+                created.append(self.serialize_technology(row))
+        else:
+            for d in docs[:max_candidates]:
+                title = (d.title or "").strip()
+                if not title or title.lower() in existing_techs:
+                    continue
+                row = DiscoveredTechnologyModel(
+                    technology_name=title[:255],
+                    engineering_domain=domain_name,
+                    discovery_source=d.source_name or "collected_document",
+                    source_url=d.url,
+                    publication_date=str(d.year) if d.year else None,
+                    reason_for_research=f"Collected engineering publication in '{domain_name}'.",
+                    novelty_status="NEW_CANDIDATE",
+                    relevance_score=0.75,
+                    available_evidence=(d.extracted_text_preview or title)[:400],
+                    research_priority=3,
+                    status="QUEUED",
+                )
+                db.add(row)
+                db.flush()
+                existing_techs.add(title.lower())
+                created.append(self.serialize_technology(row))
+        if created:
+            db.commit()
+        return created
 
     def build_cross_domain_objective(self, db: Session) -> Dict[str, Any]:
         """

@@ -20,39 +20,42 @@ class EuropePMCAdapter(BaseSourceAdapter):
     def search(self, query: str, limit: int = 10, offset: int = 0) -> List[SearchResultItem]:
         self._respect_rate_limit()
         results: List[SearchResultItem] = []
-        try:
-            with self.get_client() as client:
-                params = {
-                    "query": query,
-                    "format": "json",
-                    "pageSize": min(limit, 25),
-                    "page": (offset // limit) + 1,
-                    "resultType": "core"
-                }
-                resp = client.get(self.base_url, params=params)
-                if resp.status_code == 200:
-                    data = resp.json().get("resultList", {}).get("result", [])
-                    for item in data:
-                        doi = item.get("doi")
-                        pmcid = item.get("pmcid")
-                        pdf_url = f"https://europepmc.org/backend/ptpmcrender.fcgi?accid={pmcid}&blobtype=pdf" if pmcid else None
-                        
-                        results.append(SearchResultItem(
-                            title=item.get("title", "Untitled Publication").rstrip("."),
-                            authors=item.get("authorString"),
-                            year=int(item.get("pubYear")) if item.get("pubYear") and item.get("pubYear").isdigit() else None,
-                            identifier=doi or pmcid or item.get("id"),
-                            source_name=self.name,
-                            source_category=self.category,
-                            url=f"https://europepmc.org/article/{item.get('source', 'MED')}/{item.get('id')}",
-                            download_url=pdf_url,
-                            abstract=item.get("abstractText"),
-                            open_access=item.get("isOpenAccess") == "Y",
-                            license="Open Access" if item.get("isOpenAccess") == "Y" else "Subscription Metadata",
-                            metadata={"cited_by_count": item.get("citedByCount", 0), "pmcid": pmcid}
-                        ))
-        except Exception as e:
-            logger.warning(f"[{self.name}] Search failed: {e}")
+        for attempt in range(2):
+            try:
+                with self.get_client() as client:
+                    params = {
+                        "query": query,
+                        "format": "json",
+                        "pageSize": min(limit, 25),
+                        "page": (offset // max(1, limit)) + 1,
+                        "resultType": "lite",
+                    }
+                    resp = client.get(self.base_url, params=params, timeout=12.0)
+                    if resp.status_code == 200 and resp.text.strip():
+                        data = resp.json().get("resultList", {}).get("result", [])
+                        for item in data:
+                            doi = item.get("doi")
+                            pmcid = item.get("pmcid")
+                            pdf_url = f"https://europepmc.org/backend/ptpmcrender.fcgi?accid={pmcid}&blobtype=pdf" if pmcid else None
+
+                            results.append(SearchResultItem(
+                                title=item.get("title", "Untitled Publication").rstrip("."),
+                                authors=item.get("authorString"),
+                                year=int(item.get("pubYear")) if item.get("pubYear") and str(item.get("pubYear")).isdigit() else None,
+                                identifier=doi or pmcid or item.get("id"),
+                                source_name=self.name,
+                                source_category=self.category,
+                                url=f"https://europepmc.org/article/{item.get('source', 'MED')}/{item.get('id')}",
+                                download_url=pdf_url,
+                                abstract=item.get("abstractText"),
+                                open_access=item.get("isOpenAccess") == "Y",
+                                license="Open Access" if item.get("isOpenAccess") == "Y" else "Subscription Metadata",
+                                metadata={"cited_by_count": item.get("citedByCount", 0), "pmcid": pmcid},
+                            ))
+                        break
+            except Exception as e:
+                if attempt == 1:
+                    logger.warning(f"[{self.name}] Search failed: {e}")
         return results
 
     def check_health(self) -> Dict[str, Any]:

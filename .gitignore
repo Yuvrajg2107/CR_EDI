@@ -9,7 +9,7 @@ backups/local_ollama_pre/.env.bak
 __pycache__/
 *.pyc
 
-# Local databases & logs
+# Databases & Runtime Logs
 *.db
 *.db-shm
 *.db-wal

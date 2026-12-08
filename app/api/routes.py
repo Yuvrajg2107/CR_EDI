@@ -502,7 +502,7 @@ def list_pending_reviews(
         ev = db.query(EvidenceRecordModel).filter(col == val).first()
         if not ev:
             return None
-        doc = db.query(DocumentModel).filter(DocumentModel.id == ev.document_id).first() if ev.document_id else None
+        doc = db.query(DocumentRecord).filter(DocumentRecord.id == ev.document_id).first() if ev.document_id else None
         return {
             "source_title": ev.source_title,
             "original_url": ev.original_url,

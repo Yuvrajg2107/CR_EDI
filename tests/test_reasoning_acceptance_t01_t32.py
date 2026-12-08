@@ -243,10 +243,68 @@ def test_t15_t16_cycle_termination_and_branch_preservation():
         baseline={"p1": QuantityValue(value=10.0, unit="W")},
     )
     res = reasoning_service.run_forward(req, snapshot=snap)
-    # T15: terminated without loop; T16 & T19: both n1->n2->n4 and n1->n3->n4 retained separately without summing
+    # T15: terminated without loop; T16: both n1->n2->n4 and n1->n3->n4 retained separately
     path_tuples = [tuple(p.entity_ids) for p in res.paths]
     assert ("n1", "n2", "n4") in path_tuples
     assert ("n1", "n3", "n4") in path_tuples
+
+
+def test_t19_converging_paths_no_unjustified_double_counting():
+    """T19: Two distinct quantitative paths converging on the same target parameter must not be summed."""
+    m_a = MathematicalModelSpec(
+        model_id="demo.conv.a",
+        model_name="Branch A Gain",
+        expression="y = 2 * x",
+        lhs_symbol="y",
+        rhs_expression="2 * x",
+        output=ModelVariableSpec(symbol="y", parameter_id="target.y", unit="W"),
+        inputs=[ModelVariableSpec(symbol="x", parameter_id="src.x", unit="W")],
+        review_status="APPROVED",
+        fixture_only=True,
+    )
+    m_b = MathematicalModelSpec(
+        model_id="demo.conv.b",
+        model_name="Branch B Opposing",
+        expression="y = -1 * x",
+        lhs_symbol="y",
+        rhs_expression="-1 * x",
+        output=ModelVariableSpec(symbol="y", parameter_id="target.y", unit="W"),
+        inputs=[ModelVariableSpec(symbol="x", parameter_id="src.x", unit="W")],
+        review_status="APPROVED",
+        fixture_only=True,
+    )
+    entities = {
+        "n1": {"id": "n1", "name": "Source", "layer": "Layer 4: Material", "review_status": "APPROVED"},
+        "n2": {"id": "n2", "name": "Path A", "layer": "Layer 3: Component", "review_status": "APPROVED"},
+        "n3": {"id": "n3", "name": "Path B", "layer": "Layer 3: Component", "review_status": "APPROVED"},
+        "n4": {"id": "n4", "name": "Target", "layer": "Layer 2: Subsystem", "review_status": "APPROVED"},
+    }
+    edges = [
+        SnapshotEdge(id="e12", source_id="n1", source_name="Source", target_id="n2", target_name="Path A", predicate="influences", model_id="demo.conv.a", input_parameter_id="src.x", output_parameter_id="target.y", evidence_ids=["ev1"]),
+        SnapshotEdge(id="e13", source_id="n1", source_name="Source", target_id="n3", target_name="Path B", predicate="influences", model_id="demo.conv.b", input_parameter_id="src.x", output_parameter_id="target.y", evidence_ids=["ev2"]),
+        SnapshotEdge(id="e24", source_id="n2", source_name="Path A", target_id="n4", target_name="Target", predicate="influences", evidence_ids=["ev3"]),
+        SnapshotEdge(id="e34", source_id="n3", source_name="Path B", target_id="n4", target_name="Target", predicate="influences", evidence_ids=["ev4"]),
+    ]
+    snap = KnowledgeSnapshot(
+        snapshot_id=compute_snapshot_id(list(entities.keys()), [e.id for e in edges], ["demo.conv.a", "demo.conv.b"], ["ev1", "ev2", "ev3", "ev4"]),
+        approved_only=True,
+        fixture_only=True,
+        entities_by_id=entities,
+        entity_id_by_name={v["name"]: k for k, v in entities.items()},
+        edges=edges,
+        models={"demo.conv.a": m_a, "demo.conv.b": m_b},
+    )
+    req = ReasoningForwardRequest(
+        scenario_id="t19-conv",
+        start_entity_id="n1",
+        start_parameter_id="src.x",
+        change=ChangeRequest(kind="absolute_value", value=15.0, unit="W"),
+        baseline={"src.x": QuantityValue(value=10.0, unit="W")},
+    )
+    res = reasoning_service.run_forward(req, snapshot=snap)
+    assert len(res.paths) == 2
+    deltas = sorted(p.steps[0].calculation.absolute_delta.value for p in res.paths)
+    assert deltas == [-5.0, 10.0]
 
 
 def test_t17_t18_qualitative_only_and_unresolved_intermediate():

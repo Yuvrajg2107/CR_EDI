@@ -182,7 +182,7 @@ class OllamaProviderAdapter(BaseAIProviderAdapter):
             "options": {
                 "temperature": request.temperature,
                 "num_ctx": settings.OLLAMA_CONTEXT_WINDOW,
-                "num_predict": min(request.max_output_tokens or 1500, 2048),
+                "num_predict": min(request.max_output_tokens or 2048, 3072),
             },
         }
         if "qwen3" in model.lower() and (structured or with_tools):
@@ -318,6 +318,7 @@ class OllamaProviderAdapter(BaseAIProviderAdapter):
         if structured:
             parsed = self._extract_json(raw_text)
             if parsed is None:
+                logger.warning(f"Ollama structured non-JSON [{w}/{model}] eval_count={out_tok} raw_len={len(raw_text)}")
                 return AIResponse(
                     provider=self.provider_name,
                     workload=w,

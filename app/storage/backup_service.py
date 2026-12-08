@@ -85,6 +85,51 @@ class DatabaseBackupService:
         logger.info(f"Created database backup '{filename}' (integrity={integrity}, size={size} bytes)")
         return record
 
+    def export_portable_kg_snapshot(self, db: Session, tag: str = "manual") -> Dict[str, Any]:
+        """Export approved six-layer Knowledge Graph & models as portable JSON and stage to Drive sync folder."""
+        import json
+        from app.models.database import (
+            ExtractedEntityModel,
+            ExtractedPropertyModel,
+            ExtractedRelationshipModel,
+            MathematicalModelModel,
+        )
+
+        ts = utcnow().strftime("%Y%m%d_%H%M%S")
+        filename = f"chainreaction_kg_export_{tag}_{ts}.json"
+        dest_path = self.backup_dir / filename
+
+        ents = db.query(ExtractedEntityModel).filter(ExtractedEntityModel.review_status == "APPROVED").all()
+        rels = db.query(ExtractedRelationshipModel).filter(ExtractedRelationshipModel.review_status == "APPROVED").all()
+        props = db.query(ExtractedPropertyModel).filter(ExtractedPropertyModel.review_status == "APPROVED").all()
+        mods = db.query(MathematicalModelModel).filter(MathematicalModelModel.review_status == "APPROVED").all()
+
+        payload = {
+            "exported_at": utcnow().isoformat(),
+            "approved_only": True,
+            "entities": [{"id": e.id, "name": e.name, "layer": e.layer, "category": e.category} for e in ents],
+            "relationships": [{"id": r.id, "source_id": r.source_entity_id, "predicate": r.predicate, "target_id": r.target_entity_id} for r in rels],
+            "properties": [{"id": p.id, "entity_id": p.entity_id, "name": p.property_name, "value": p.value, "unit": p.unit} for p in props],
+            "mathematical_models": [{"id": m.id, "model_name": m.model_name, "equation": m.equation} for m in mods],
+        }
+        dest_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        archive_rec = archive_manager.archive_file(
+            local_file=dest_path,
+            subdir="07_Database_Backups",
+            artifact_type="KG_JSON_EXPORT",
+            db=db,
+            target_filename=filename,
+        )
+        return {
+            "filename": filename,
+            "local_path": str(dest_path),
+            "archive_path": archive_rec.archive_full_path,
+            "archive_status": archive_rec.status,
+            "entities_count": len(ents),
+            "relationships_count": len(rels),
+            "models_count": len(mods),
+        }
+
     def _enforce_retention(self) -> int:
         cutoff = utcnow() - datetime.timedelta(days=max(1, settings.DATABASE_BACKUP_RETENTION_DAYS))
         removed = 0

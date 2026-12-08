@@ -1,0 +1,327 @@
+{
+  "exported_at": "2026-12-08T17:45:52.838449",
+  "approved_only": true,
+  "entities": [
+    {
+      "id": "c5e3fd8b-6754-4cda-af9f-a3147d836ec3",
+      "name": "LED Television",
+      "layer": "Layer 1: Product",
+      "category": "Consumer Optoelectronics"
+    },
+    {
+      "id": "6d254d31-2e9b-4067-affe-bc0b1ddbe589",
+      "name": "Power Management Subsystem",
+      "layer": "Layer 2: Subsystem",
+      "category": "Switched-Mode Power Conversion"
+    },
+    {
+      "id": "e24f2a66-fd8c-4044-8df3-2c123e9af3c5",
+      "name": "Display & Backlight Subsystem",
+      "layer": "Layer 2: Subsystem",
+      "category": "Optoelectronic Display"
+    },
+    {
+      "id": "ddd402b5-6986-4796-a8a8-bb83a1bbee4f",
+      "name": "Thermal Dissipation Subsystem",
+      "layer": "Layer 2: Subsystem",
+      "category": "Heat Transfer & Enclosure"
+    },
+    {
+      "id": "84a78246-f9f4-4c16-a977-e586b5d90311",
+      "name": "Power MOSFET Switch",
+      "layer": "Layer 3: Component",
+      "category": "Semiconductor Power Switch"
+    },
+    {
+      "id": "bd6a0be6-9d0b-45cf-8f7b-f126bf58851a",
+      "name": "High-Power InGaN LED Chip",
+      "layer": "Layer 3: Component",
+      "category": "Solid-State Emitter"
+    },
+    {
+      "id": "00579f07-a4ed-4ace-bf86-8ec7b7fc6af9",
+      "name": "Extruded Aluminium Heat Sink",
+      "layer": "Layer 3: Component",
+      "category": "Passive Thermal Conductor"
+    },
+    {
+      "id": "a8bd7f69-1b18-4a59-adf4-da2bab1bcbbc",
+      "name": "Gallium Nitride",
+      "layer": "Layer 4: Material",
+      "category": "Wide Bandgap III-V Semiconductor"
+    },
+    {
+      "id": "f6e24b6d-1e8e-4e9f-99f1-6494496ae78f",
+      "name": "Silicon",
+      "layer": "Layer 4: Material",
+      "category": "Group IV Semiconductor"
+    },
+    {
+      "id": "f954250b-170f-41d5-8a6d-8e4f8555bd6c",
+      "name": "Aluminium Alloy 6063",
+      "layer": "Layer 4: Material",
+      "category": "Metallic Thermal Conductor"
+    },
+    {
+      "id": "8eb3943c-8929-487b-be8c-bcd5ee3a750a",
+      "name": "Electroluminescence",
+      "layer": "Layer 5: Physical/Chemical Principle",
+      "category": "Optoelectronic Phenomenon"
+    },
+    {
+      "id": "ee4d6fdc-3505-4add-953e-81e363e2d59d",
+      "name": "Joule Heating",
+      "layer": "Layer 5: Physical/Chemical Principle",
+      "category": "Thermodynamic Loss"
+    },
+    {
+      "id": "7a0ed15c-8cf4-4d06-844b-0873903c42b1",
+      "name": "Fourier Heat Conduction",
+      "layer": "Layer 5: Physical/Chemical Principle",
+      "category": "Thermal Transport"
+    },
+    {
+      "id": "820dbe10-0b25-433a-a77d-9de4bfcc6b48",
+      "name": "Spark plasma sintering technique",
+      "layer": "Layer 3: Component",
+      "category": "Process"
+    },
+    {
+      "id": "5713c9e7-f061-42fd-8b06-eb0c06eac8e6",
+      "name": "Nanodielectric filler",
+      "layer": "Layer 3: Component",
+      "category": "Material"
+    },
+    {
+      "id": "c6524a82-29ab-461a-8acc-67c602a2e670",
+      "name": "Piezoelectric transducer",
+      "layer": "Layer 2: Subsystem",
+      "category": "transducer"
+    },
+    {
+      "id": "c287f9da-aa60-4de2-9c52-f0531b51a17d",
+      "name": "Lead zirconate titanate (PZT)",
+      "layer": "Layer 3: Component",
+      "category": "material"
+    },
+    {
+      "id": "9e3333c3-3815-4658-90c8-1c302d796533",
+      "name": "Quartz",
+      "layer": "Layer 3: Component",
+      "category": "material"
+    },
+    {
+      "id": "ccf4acdd-143b-4e95-a843-356c5e46fdeb",
+      "name": "Electromechanical energy conversion",
+      "layer": "Layer 5: Physical/Chemical Principle",
+      "category": "principle"
+    },
+    {
+      "id": "cf6aab05-d5b5-49c9-ada0-f3fe5f0dbd33",
+      "name": "Flexible Lead-Free Piezoelectric Composite Materials",
+      "layer": "Layer 1: Product",
+      "category": "Product"
+    },
+    {
+      "id": "f8590816-c3a4-4d1f-b06f-c647236f24b1",
+      "name": "Potassium Sodium Lithium Niobate (KNLN) Ceramic Fibers",
+      "layer": "Layer 3: Component",
+      "category": "Component"
+    },
+    {
+      "id": "d1078cf7-351d-40aa-b176-741ad3c20123",
+      "name": "Polydimethylsiloxane (PDMS) Matrix",
+      "layer": "Layer 3: Component",
+      "category": "Component"
+    },
+    {
+      "id": "096b353e-61f8-448b-8901-21ea07fa63e9",
+      "name": "Lead Zirconium Titanate (PZT)",
+      "layer": "Layer 3: Component",
+      "category": "Component"
+    },
+    {
+      "id": "dc229785-b654-40bf-90f2-ed2b3091b979",
+      "name": "Piezoelectric materials",
+      "layer": "Layer 1: Product",
+      "category": "Product"
+    },
+    {
+      "id": "72095d6a-3d48-48be-9798-a0f9e8132f9e",
+      "name": "Pyroelectric materials",
+      "layer": "Layer 1: Product",
+      "category": "Product"
+    },
+    {
+      "id": "8846fec8-cca4-48cf-b3eb-97253333af1c",
+      "name": "Ferroelectric materials",
+      "layer": "Layer 1: Product",
+      "category": "Product"
+    },
+    {
+      "id": "ae36901d-3c1c-4532-8c74-09f261aef073",
+      "name": "Compliant piezoelectric materials",
+      "layer": "Layer 1: Product",
+      "category": "Product"
+    },
+    {
+      "id": "b8195241-7806-4ef8-b7d2-6ed29902c7bf",
+      "name": "Piezoelectric Energy Harvester",
+      "layer": "Layer 1: Product",
+      "category": "Product"
+    },
+    {
+      "id": "ce6017f8-e420-40b0-8a8d-22b0c177727e",
+      "name": "Piezoelectric harvester",
+      "layer": "Layer 1: Product",
+      "category": "Product"
+    },
+    {
+      "id": "dd3abe99-8f83-4036-95bf-87edbc99fa14",
+      "name": "Cantilever",
+      "layer": "Layer 3: Component",
+      "category": "Component"
+    },
+    {
+      "id": "16eb9cd6-43c1-4493-b817-a4bf14fe9ccb",
+      "name": "Piezoelectric layer",
+      "layer": "Layer 3: Component",
+      "category": "Component"
+    },
+    {
+      "id": "85b5068a-a772-410a-b843-18992027a984",
+      "name": "Dislocation",
+      "layer": "Layer 5: Physical/Chemical Principle",
+      "category": null
+    },
+    {
+      "id": "552bc8cc-9287-41b9-8fa9-d4d9c5bf4631",
+      "name": "Ceramic",
+      "layer": "Layer 1: Product",
+      "category": null
+    },
+    {
+      "id": "56fa2ebe-13c1-4b6b-a2d8-8c35f9f8b95c",
+      "name": "Dislocation engineering",
+      "layer": "Layer 2: Subsystem",
+      "category": null
+    },
+    {
+      "id": "954ecc52-72cf-43bd-98ba-5eb372fc627a",
+      "name": "Strain gradient",
+      "layer": "Layer 5: Physical/Chemical Principle",
+      "category": null
+    },
+    {
+      "id": "5607e1bc-d252-4157-b180-b6f433baf0c3",
+      "name": "Electric field",
+      "layer": "Layer 5: Physical/Chemical Principle",
+      "category": null
+    },
+    {
+      "id": "1fdbbdc5-d69b-4f64-9d03-cf61caf0d586",
+      "name": "Dislocation",
+      "layer": "Layer 1: Product",
+      "category": "product"
+    },
+    {
+      "id": "0c6ac8ac-e42a-457d-aab4-1a0ef50d9469",
+      "name": "Metal",
+      "layer": "Layer 1: Product",
+      "category": "product"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "d4cce336-3f31-48a3-a7eb-9509db2a57a0",
+      "source_id": "c5e3fd8b-6754-4cda-af9f-a3147d836ec3",
+      "predicate": "contains",
+      "target_id": "6d254d31-2e9b-4067-affe-bc0b1ddbe589"
+    },
+    {
+      "id": "b485ba76-d347-4154-9baa-0569d665c6da",
+      "source_id": "c5e3fd8b-6754-4cda-af9f-a3147d836ec3",
+      "predicate": "contains",
+      "target_id": "e24f2a66-fd8c-4044-8df3-2c123e9af3c5"
+    },
+    {
+      "id": "349fa1c7-93da-453c-a945-f2a2c6140fd5",
+      "source_id": "c5e3fd8b-6754-4cda-af9f-a3147d836ec3",
+      "predicate": "contains",
+      "target_id": "ddd402b5-6986-4796-a8a8-bb83a1bbee4f"
+    },
+    {
+      "id": "f74c76c7-2ce2-4163-a9d8-b00934030d9a",
+      "source_id": "6d254d31-2e9b-4067-affe-bc0b1ddbe589",
+      "predicate": "contains",
+      "target_id": "84a78246-f9f4-4c16-a977-e586b5d90311"
+    },
+    {
+      "id": "e7db47fc-0526-4f6b-aac8-6f2d1475e8e3",
+      "source_id": "e24f2a66-fd8c-4044-8df3-2c123e9af3c5",
+      "predicate": "contains",
+      "target_id": "bd6a0be6-9d0b-45cf-8f7b-f126bf58851a"
+    },
+    {
+      "id": "d5915475-858a-4a80-8205-77434fc83ceb",
+      "source_id": "ddd402b5-6986-4796-a8a8-bb83a1bbee4f",
+      "predicate": "contains",
+      "target_id": "00579f07-a4ed-4ace-bf86-8ec7b7fc6af9"
+    },
+    {
+      "id": "63707a52-5085-42f7-97a8-43d739159a6b",
+      "source_id": "84a78246-f9f4-4c16-a977-e586b5d90311",
+      "predicate": "made_of",
+      "target_id": "a8bd7f69-1b18-4a59-adf4-da2bab1bcbbc"
+    },
+    {
+      "id": "5fe6e025-d034-415d-a156-4d7525ecf4c5",
+      "source_id": "84a78246-f9f4-4c16-a977-e586b5d90311",
+      "predicate": "made_of",
+      "target_id": "f6e24b6d-1e8e-4e9f-99f1-6494496ae78f"
+    },
+    {
+      "id": "810bff3c-03c9-4d14-a488-25689be53a36",
+      "source_id": "bd6a0be6-9d0b-45cf-8f7b-f126bf58851a",
+      "predicate": "made_of",
+      "target_id": "a8bd7f69-1b18-4a59-adf4-da2bab1bcbbc"
+    },
+    {
+      "id": "1a49ac1a-2f51-48e4-ad08-2662ad981cbf",
+      "source_id": "00579f07-a4ed-4ace-bf86-8ec7b7fc6af9",
+      "predicate": "made_of",
+      "target_id": "f954250b-170f-41d5-8a6d-8e4f8555bd6c"
+    },
+    {
+      "id": "5b6b2693-9a34-4a23-9965-913d31b7cf02",
+      "source_id": "bd6a0be6-9d0b-45cf-8f7b-f126bf58851a",
+      "predicate": "governed_by",
+      "target_id": "8eb3943c-8929-487b-be8c-bcd5ee3a750a"
+    },
+    {
+      "id": "00a90587-ac4a-4048-921d-3a3dcf1ad56b",
+      "source_id": "84a78246-f9f4-4c16-a977-e586b5d90311",
+      "predicate": "governed_by",
+      "target_id": "ee4d6fdc-3505-4add-953e-81e363e2d59d"
+    },
+    {
+      "id": "3ea799a7-6f89-444d-b83b-676bfab697e6",
+      "source_id": "00579f07-a4ed-4ace-bf86-8ec7b7fc6af9",
+      "predicate": "governed_by",
+      "target_id": "7a0ed15c-8cf4-4d06-844b-0873903c42b1"
+    }
+  ],
+  "properties": [],
+  "mathematical_models": [
+    {
+      "id": "346e739f-eec4-45a9-9c08-d4997d8eead5",
+      "model_name": "Fourier Law of Thermal Conduction",
+      "equation": "q = -k * \\nabla T"
+    },
+    {
+      "id": "a3b51704-f5a3-4814-8897-86bce8b8d779",
+      "model_name": "Shockley Diode Characteristic Equation",
+      "equation": "I = I_s * (e^{\\frac{q V}{n k_B T}} - 1)"
+    }
+  ]
+}

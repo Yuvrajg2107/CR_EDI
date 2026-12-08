@@ -29,8 +29,9 @@ class PatentsViewAdapter(BaseSourceAdapter):
                     "f": ["patent_number", "patent_title", "patent_date", "patent_abstract", "assignee_organization"],
                     "o": {"page": (offset // limit) + 1, "per_page": min(limit, 25)}
                 }
-                resp = client.post(self.base_url, json=payload)
-                if resp.status_code == 200:
+                resp = client.post(self.base_url, json=payload, timeout=10.0)
+                ctype = (resp.headers.get("content-type") or "").lower()
+                if resp.status_code == 200 and resp.text.strip() and "json" in ctype:
                     data = resp.json().get("patents", [])
                     for item in data or []:
                         pat_num = item.get("patent_number")

@@ -28,8 +28,9 @@ class GooglePatentsAdapter(BaseSourceAdapter):
             params = {"url": inner_url}
             
             with self.get_client() as client:
-                resp = client.get(self.base_url, params=params)
-                if resp.status_code == 200:
+                resp = client.get(self.base_url, params=params, timeout=10.0)
+                ctype = (resp.headers.get("content-type") or "").lower()
+                if resp.status_code == 200 and resp.text.strip() and "json" in ctype:
                     data = resp.json().get("results", {})
                     clusters = data.get("cluster", [])
                     for cluster in clusters:

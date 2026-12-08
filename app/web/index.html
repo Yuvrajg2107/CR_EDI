@@ -175,7 +175,7 @@
       <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 flex flex-wrap justify-between items-center gap-3">
         <div>
           <h2 class="text-base font-semibold text-white flex items-center gap-2"><i data-lucide="cpu" class="w-5 h-5 text-indigo-400"></i> Autonomous Forger Control Center</h2>
-          <p class="text-xs text-slate-400">Continuous 4-mode Forger research coordinator powered by dedicated Gemini FORGER quota, with non-AI collection &amp; Google Drive archiving.</p>
+          <p class="text-xs text-slate-400">Continuous 4-mode Forger research coordinator powered by local Ollama (qwen3:4b) or configured provider, with non-AI collection &amp; Google Drive archiving.</p>
         </div>
         <div class="flex flex-wrap gap-2 text-xs">
           <button id="btn-agent-start" onclick="agentAction('start')" class="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white px-3 py-1.5 rounded font-semibold">Start</button>
@@ -660,12 +660,16 @@
         </div>
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2">
           <div class="font-semibold text-white">B. Forger AI &amp; Resource Status</div>
-          <div>Workload / Model: <span class="font-mono text-indigo-300">FORGER / ${escapeHtml(data.primary_model || 'gemini-4-hydrogen')}</span></div>
-          <div>FORGER RPD Used: <span class="font-mono">${est.requests_last_24h ?? 0} / ${(est.effective_caps && est.effective_caps.rpd) ?? 16}</span></div>
-          <div>FORGER TPD Used: <span class="font-mono">${est.tokens_last_24h ?? 0} / ${(est.effective_caps && est.effective_caps.tpd) ?? 1000000}</span></div>
+          <div>Provider / Model: <span class="font-mono text-indigo-300">${escapeHtml(data.background_provider || 'ollama')} / ${escapeHtml(data.primary_model || 'qwen3:4b')}</span></div>
+          ${data.background_provider === 'ollama'
+            ? `<div>Quota Policy: <span class="font-mono text-emerald-400">Unlimited Local Inference (No Commercial RPD/TPD)</span></div>
+               <div>Ollama / Queue / RAM: <span class="font-mono">${(fq.ollama_health && fq.ollama_health.healthy) ? 'ONLINE' : 'OFFLINE'} | Active: ${(fq.scheduler && fq.scheduler.active_requests) || 0}, Waiting: ${((fq.scheduler && fq.scheduler.waiting && fq.scheduler.waiting.forger_background) || 0)} | RAM: ${((fq.scheduler && fq.scheduler.resources && fq.scheduler.resources.ram_used_gb) ?? '?')}/${((fq.scheduler && fq.scheduler.resources && fq.scheduler.resources.ram_total_gb) ?? '?')} GB</span></div>`
+            : `<div>FORGER RPD Used: <span class="font-mono">${est.requests_last_24h ?? 0} / ${(est.effective_caps && est.effective_caps.rpd) ?? 16}</span></div>
+               <div>FORGER TPD Used: <span class="font-mono">${est.tokens_last_24h ?? 0} / ${(est.effective_caps && est.effective_caps.tpd) ?? 1000000}</span></div>`
+          }
           <div>Total Cycles: <span class="font-mono">${orch.total_cycles || 0}</span> | Discovered Techs: <span class="font-mono">${data.discovered_technologies_count || 0}</span></div>
+          <div>Last Cycle: <span class="font-mono">${escapeHtml(orch.last_cycle_at || 'Never')}</span> | Next: <span class="font-mono">${escapeHtml(data.next_cycle_at || 'N/A')}</span></div>
           <div>Scheduler Lease: <span class="font-mono">${lease ? escapeHtml(lease.owner + ' (PID ' + lease.pid + ')') : 'None'}</span></div>
-          <div>Last Cycle: <span class="font-mono">${escapeHtml(orch.last_cycle_at || 'Never')}</span></div>
         </div>
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2">
           <div class="font-semibold text-white">C. Specialized Agent Roles (AI vs Deterministic)</div>

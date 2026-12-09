@@ -1,0 +1,1139 @@
+{
+  "schema_version": "1.0",
+  "snapshot_id": "snap-db12d4609af5b8b6",
+  "created_at": "2026-12-09T03:45:00Z",
+  "approved_only": true,
+  "fixture_only": false,
+  "review_gate_note": "Student 2 curated & verified snapshot; external domain-expert review status is PENDING_EXPERT_REVIEW (see reviews.jsonl).",
+  "entities_by_id": {
+    "c5e3fd8b-6754-4cda-af9f-a3147d836ec3": {
+      "id": "c5e3fd8b-6754-4cda-af9f-a3147d836ec3",
+      "name": "LED Television",
+      "layer": "Layer 1: Product",
+      "category": "Consumer Optoelectronics",
+      "review_status": "APPROVED"
+    },
+    "6d254d31-2e9b-4067-affe-bc0b1ddbe589": {
+      "id": "6d254d31-2e9b-4067-affe-bc0b1ddbe589",
+      "name": "Power Management Subsystem",
+      "layer": "Layer 2: Subsystem",
+      "category": "Switched-Mode Power Conversion",
+      "review_status": "APPROVED"
+    },
+    "e24f2a66-fd8c-4044-8df3-2c123e9af3c5": {
+      "id": "e24f2a66-fd8c-4044-8df3-2c123e9af3c5",
+      "name": "Display & Backlight Subsystem",
+      "layer": "Layer 2: Subsystem",
+      "category": "Optoelectronic Display",
+      "review_status": "APPROVED"
+    },
+    "ddd402b5-6986-4796-a8a8-bb83a1bbee4f": {
+      "id": "ddd402b5-6986-4796-a8a8-bb83a1bbee4f",
+      "name": "Thermal Dissipation Subsystem",
+      "layer": "Layer 2: Subsystem",
+      "category": "Heat Transfer & Enclosure",
+      "review_status": "APPROVED"
+    },
+    "84a78246-f9f4-4c16-a977-e586b5d90311": {
+      "id": "84a78246-f9f4-4c16-a977-e586b5d90311",
+      "name": "Power MOSFET Switch",
+      "layer": "Layer 3: Component",
+      "category": "Semiconductor Power Switch",
+      "review_status": "APPROVED"
+    },
+    "bd6a0be6-9d0b-45cf-8f7b-f126bf58851a": {
+      "id": "bd6a0be6-9d0b-45cf-8f7b-f126bf58851a",
+      "name": "High-Power InGaN LED Chip",
+      "layer": "Layer 3: Component",
+      "category": "Solid-State Emitter",
+      "review_status": "APPROVED"
+    },
+    "00579f07-a4ed-4ace-bf86-8ec7b7fc6af9": {
+      "id": "00579f07-a4ed-4ace-bf86-8ec7b7fc6af9",
+      "name": "Extruded Aluminium Heat Sink",
+      "layer": "Layer 3: Component",
+      "category": "Passive Thermal Conductor",
+      "review_status": "APPROVED"
+    },
+    "a8bd7f69-1b18-4a59-adf4-da2bab1bcbbc": {
+      "id": "a8bd7f69-1b18-4a59-adf4-da2bab1bcbbc",
+      "name": "Gallium Nitride",
+      "layer": "Layer 4: Material",
+      "category": "Wide Bandgap III-V Semiconductor",
+      "review_status": "APPROVED"
+    },
+    "f6e24b6d-1e8e-4e9f-99f1-6494496ae78f": {
+      "id": "f6e24b6d-1e8e-4e9f-99f1-6494496ae78f",
+      "name": "Silicon",
+      "layer": "Layer 4: Material",
+      "category": "Group IV Semiconductor",
+      "review_status": "APPROVED"
+    },
+    "f954250b-170f-41d5-8a6d-8e4f8555bd6c": {
+      "id": "f954250b-170f-41d5-8a6d-8e4f8555bd6c",
+      "name": "Aluminium Alloy 6063",
+      "layer": "Layer 4: Material",
+      "category": "Metallic Thermal Conductor",
+      "review_status": "APPROVED"
+    },
+    "8eb3943c-8929-487b-be8c-bcd5ee3a750a": {
+      "id": "8eb3943c-8929-487b-be8c-bcd5ee3a750a",
+      "name": "Electroluminescence",
+      "layer": "Layer 5: Physical/Chemical Principle",
+      "category": "Optoelectronic Phenomenon",
+      "review_status": "APPROVED"
+    },
+    "ee4d6fdc-3505-4add-953e-81e363e2d59d": {
+      "id": "ee4d6fdc-3505-4add-953e-81e363e2d59d",
+      "name": "Joule Heating",
+      "layer": "Layer 5: Physical/Chemical Principle",
+      "category": "Thermodynamic Loss",
+      "review_status": "APPROVED"
+    },
+    "7a0ed15c-8cf4-4d06-844b-0873903c42b1": {
+      "id": "7a0ed15c-8cf4-4d06-844b-0873903c42b1",
+      "name": "Fourier Heat Conduction",
+      "layer": "Layer 5: Physical/Chemical Principle",
+      "category": "Thermal Transport",
+      "review_status": "APPROVED"
+    },
+    "ent-led-solid-state-white-lighting": {
+      "id": "ent-led-solid-state-white-lighting",
+      "name": "Solid-State White Lighting",
+      "layer": "Layer 1: Product",
+      "category": "General Illumination",
+      "review_status": "APPROVED"
+    },
+    "ent-led-white-pcled-package": {
+      "id": "ent-led-white-pcled-package",
+      "name": "White Phosphor-Converted LED Package",
+      "layer": "Layer 2: Subsystem",
+      "category": "Optoelectronic Emitter Package",
+      "review_status": "APPROVED"
+    },
+    "ent-led-mqw-active-region": {
+      "id": "ent-led-mqw-active-region",
+      "name": "InGaN/GaN Multiple Quantum Well Active Region",
+      "layer": "Layer 3: Component",
+      "category": "Heterostructure Active Layer",
+      "review_status": "APPROVED"
+    },
+    "ent-led-p-gan-mg": {
+      "id": "ent-led-p-gan-mg",
+      "name": "p-Type GaN Mg-Doped Layer",
+      "layer": "Layer 4: Material",
+      "category": "p-Doped III-V Semiconductor",
+      "review_status": "APPROVED"
+    },
+    "ent-led-ingan-material": {
+      "id": "ent-led-ingan-material",
+      "name": "Indium Gallium Nitride (InGaN)",
+      "layer": "Layer 4: Material",
+      "category": "Ternary III-V Semiconductor Alloy",
+      "review_status": "APPROVED"
+    },
+    "ent-led-yag-ce-phosphor": {
+      "id": "ent-led-yag-ce-phosphor",
+      "name": "YAG:Ce Phosphor",
+      "layer": "Layer 4: Material",
+      "category": "Luminescent Converter Material",
+      "review_status": "APPROVED"
+    },
+    "ent-led-sapphire-substrate": {
+      "id": "ent-led-sapphire-substrate",
+      "name": "Sapphire Substrate",
+      "layer": "Layer 4: Material",
+      "category": "Epitaxial Growth Substrate",
+      "review_status": "APPROVED"
+    },
+    "ent-led-radiative-recombination": {
+      "id": "ent-led-radiative-recombination",
+      "name": "Radiative Band-to-Band Recombination",
+      "layer": "Layer 5: Physical/Chemical Principle",
+      "category": "Quantum Optoelectronic Process",
+      "review_status": "APPROVED"
+    },
+    "ent-led-photon-emission": {
+      "id": "ent-led-photon-emission",
+      "name": "Blue Photon Emission",
+      "layer": "Layer 5: Physical/Chemical Principle",
+      "category": "Quantum Optical Radiation",
+      "review_status": "APPROVED"
+    },
+    "ent-led-stokes-shift": {
+      "id": "ent-led-stokes-shift",
+      "name": "Stokes Shift Wavelength Down-Conversion",
+      "layer": "Layer 5: Physical/Chemical Principle",
+      "category": "Photoluminescence Conversion",
+      "review_status": "APPROVED"
+    },
+    "ent-led-mocvd-growth": {
+      "id": "ent-led-mocvd-growth",
+      "name": "MOCVD Epitaxial Growth",
+      "layer": "Layer 6: Manufacturing/Process",
+      "category": "Epitaxial Deposition Process",
+      "review_status": "APPROVED"
+    }
+  },
+  "entity_id_by_name": {
+    "LED Television": "c5e3fd8b-6754-4cda-af9f-a3147d836ec3",
+    "Power Management Subsystem": "6d254d31-2e9b-4067-affe-bc0b1ddbe589",
+    "Display & Backlight Subsystem": "e24f2a66-fd8c-4044-8df3-2c123e9af3c5",
+    "Thermal Dissipation Subsystem": "ddd402b5-6986-4796-a8a8-bb83a1bbee4f",
+    "Power MOSFET Switch": "84a78246-f9f4-4c16-a977-e586b5d90311",
+    "High-Power InGaN LED Chip": "bd6a0be6-9d0b-45cf-8f7b-f126bf58851a",
+    "Extruded Aluminium Heat Sink": "00579f07-a4ed-4ace-bf86-8ec7b7fc6af9",
+    "Gallium Nitride": "a8bd7f69-1b18-4a59-adf4-da2bab1bcbbc",
+    "Silicon": "f6e24b6d-1e8e-4e9f-99f1-6494496ae78f",
+    "Aluminium Alloy 6063": "f954250b-170f-41d5-8a6d-8e4f8555bd6c",
+    "Electroluminescence": "8eb3943c-8929-487b-be8c-bcd5ee3a750a",
+    "Joule Heating": "ee4d6fdc-3505-4add-953e-81e363e2d59d",
+    "Fourier Heat Conduction": "7a0ed15c-8cf4-4d06-844b-0873903c42b1",
+    "Solid-State White Lighting": "ent-led-solid-state-white-lighting",
+    "White Phosphor-Converted LED Package": "ent-led-white-pcled-package",
+    "InGaN/GaN Multiple Quantum Well Active Region": "ent-led-mqw-active-region",
+    "p-Type GaN Mg-Doped Layer": "ent-led-p-gan-mg",
+    "Indium Gallium Nitride (InGaN)": "ent-led-ingan-material",
+    "YAG:Ce Phosphor": "ent-led-yag-ce-phosphor",
+    "Sapphire Substrate": "ent-led-sapphire-substrate",
+    "Radiative Band-to-Band Recombination": "ent-led-radiative-recombination",
+    "Blue Photon Emission": "ent-led-photon-emission",
+    "Stokes Shift Wavelength Down-Conversion": "ent-led-stokes-shift",
+    "MOCVD Epitaxial Growth": "ent-led-mocvd-growth"
+  },
+  "edges": [
+    {
+      "id": "d4cce336-3f31-48a3-a7eb-9509db2a57a0",
+      "source_id": "c5e3fd8b-6754-4cda-af9f-a3147d836ec3",
+      "source_name": "LED Television",
+      "target_id": "6d254d31-2e9b-4067-affe-bc0b1ddbe589",
+      "target_name": "Power Management Subsystem",
+      "predicate": "contains",
+      "explanation": "LED Television contains Power Management Subsystem.",
+      "relationship_type": "STRUCTURAL",
+      "review_status": "APPROVED",
+      "effect_sign": "unknown",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-forger-001"
+      ],
+      "review_ids": [
+        "rev-s2-007"
+      ],
+      "source_references": [
+        "src-forger-verified-export-20261208"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "b485ba76-d347-4154-9baa-0569d665c6da",
+      "source_id": "c5e3fd8b-6754-4cda-af9f-a3147d836ec3",
+      "source_name": "LED Television",
+      "target_id": "e24f2a66-fd8c-4044-8df3-2c123e9af3c5",
+      "target_name": "Display & Backlight Subsystem",
+      "predicate": "contains",
+      "explanation": "LED Television contains Display & Backlight Subsystem.",
+      "relationship_type": "STRUCTURAL",
+      "review_status": "APPROVED",
+      "effect_sign": "unknown",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-forger-001"
+      ],
+      "review_ids": [
+        "rev-s2-007"
+      ],
+      "source_references": [
+        "src-forger-verified-export-20261208"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "349fa1c7-93da-453c-a945-f2a2c6140fd5",
+      "source_id": "c5e3fd8b-6754-4cda-af9f-a3147d836ec3",
+      "source_name": "LED Television",
+      "target_id": "ddd402b5-6986-4796-a8a8-bb83a1bbee4f",
+      "target_name": "Thermal Dissipation Subsystem",
+      "predicate": "contains",
+      "explanation": "LED Television contains Thermal Dissipation Subsystem.",
+      "relationship_type": "STRUCTURAL",
+      "review_status": "APPROVED",
+      "effect_sign": "unknown",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-forger-001"
+      ],
+      "review_ids": [
+        "rev-s2-007"
+      ],
+      "source_references": [
+        "src-forger-verified-export-20261208"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "f74c76c7-2ce2-4163-a9d8-b00934030d9a",
+      "source_id": "6d254d31-2e9b-4067-affe-bc0b1ddbe589",
+      "source_name": "Power Management Subsystem",
+      "target_id": "84a78246-f9f4-4c16-a977-e586b5d90311",
+      "target_name": "Power MOSFET Switch",
+      "predicate": "contains",
+      "explanation": "Power Management Subsystem contains Power MOSFET Switch.",
+      "relationship_type": "STRUCTURAL",
+      "review_status": "APPROVED",
+      "effect_sign": "unknown",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-forger-001"
+      ],
+      "review_ids": [
+        "rev-s2-007"
+      ],
+      "source_references": [
+        "src-forger-verified-export-20261208"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "e7db47fc-0526-4f6b-aac8-6f2d1475e8e3",
+      "source_id": "e24f2a66-fd8c-4044-8df3-2c123e9af3c5",
+      "source_name": "Display & Backlight Subsystem",
+      "target_id": "bd6a0be6-9d0b-45cf-8f7b-f126bf58851a",
+      "target_name": "High-Power InGaN LED Chip",
+      "predicate": "contains",
+      "explanation": "Display & Backlight Subsystem contains High-Power InGaN LED Chip.",
+      "relationship_type": "STRUCTURAL",
+      "review_status": "APPROVED",
+      "effect_sign": "unknown",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-forger-001"
+      ],
+      "review_ids": [
+        "rev-s2-007"
+      ],
+      "source_references": [
+        "src-forger-verified-export-20261208"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "d5915475-858a-4a80-8205-77434fc83ceb",
+      "source_id": "ddd402b5-6986-4796-a8a8-bb83a1bbee4f",
+      "source_name": "Thermal Dissipation Subsystem",
+      "target_id": "00579f07-a4ed-4ace-bf86-8ec7b7fc6af9",
+      "target_name": "Extruded Aluminium Heat Sink",
+      "predicate": "contains",
+      "explanation": "Thermal Dissipation Subsystem contains Extruded Aluminium Heat Sink.",
+      "relationship_type": "STRUCTURAL",
+      "review_status": "APPROVED",
+      "effect_sign": "unknown",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-forger-001"
+      ],
+      "review_ids": [
+        "rev-s2-007"
+      ],
+      "source_references": [
+        "src-forger-verified-export-20261208"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "63707a52-5085-42f7-97a8-43d739159a6b",
+      "source_id": "84a78246-f9f4-4c16-a977-e586b5d90311",
+      "source_name": "Power MOSFET Switch",
+      "target_id": "a8bd7f69-1b18-4a59-adf4-da2bab1bcbbc",
+      "target_name": "Gallium Nitride",
+      "predicate": "made_of",
+      "explanation": "Power MOSFET Switch can be made of Gallium Nitride.",
+      "relationship_type": "STRUCTURAL",
+      "review_status": "APPROVED",
+      "effect_sign": "unknown",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-forger-001"
+      ],
+      "review_ids": [
+        "rev-s2-007"
+      ],
+      "source_references": [
+        "src-forger-verified-export-20261208"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "5fe6e025-d034-415d-a156-4d7525ecf4c5",
+      "source_id": "84a78246-f9f4-4c16-a977-e586b5d90311",
+      "source_name": "Power MOSFET Switch",
+      "target_id": "f6e24b6d-1e8e-4e9f-99f1-6494496ae78f",
+      "target_name": "Silicon",
+      "predicate": "made_of",
+      "explanation": "Power MOSFET Switch can be made of Silicon.",
+      "relationship_type": "STRUCTURAL",
+      "review_status": "APPROVED",
+      "effect_sign": "unknown",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-forger-001"
+      ],
+      "review_ids": [
+        "rev-s2-007"
+      ],
+      "source_references": [
+        "src-forger-verified-export-20261208"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "810bff3c-03c9-4d14-a488-25689be53a36",
+      "source_id": "bd6a0be6-9d0b-45cf-8f7b-f126bf58851a",
+      "source_name": "High-Power InGaN LED Chip",
+      "target_id": "a8bd7f69-1b18-4a59-adf4-da2bab1bcbbc",
+      "target_name": "Gallium Nitride",
+      "predicate": "made_of",
+      "explanation": "High-Power InGaN LED Chip is made of Gallium Nitride.",
+      "relationship_type": "STRUCTURAL",
+      "review_status": "APPROVED",
+      "effect_sign": "unknown",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-forger-001"
+      ],
+      "review_ids": [
+        "rev-s2-007"
+      ],
+      "source_references": [
+        "src-forger-verified-export-20261208"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "1a49ac1a-2f51-48e4-ad08-2662ad981cbf",
+      "source_id": "00579f07-a4ed-4ace-bf86-8ec7b7fc6af9",
+      "source_name": "Extruded Aluminium Heat Sink",
+      "target_id": "f954250b-170f-41d5-8a6d-8e4f8555bd6c",
+      "target_name": "Aluminium Alloy 6063",
+      "predicate": "made_of",
+      "explanation": "Extruded Aluminium Heat Sink is made of Aluminium Alloy 6063.",
+      "relationship_type": "STRUCTURAL",
+      "review_status": "APPROVED",
+      "effect_sign": "unknown",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-forger-001"
+      ],
+      "review_ids": [
+        "rev-s2-007"
+      ],
+      "source_references": [
+        "src-forger-verified-export-20261208"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "5b6b2693-9a34-4a23-9965-913d31b7cf02",
+      "source_id": "bd6a0be6-9d0b-45cf-8f7b-f126bf58851a",
+      "source_name": "High-Power InGaN LED Chip",
+      "target_id": "8eb3943c-8929-487b-be8c-bcd5ee3a750a",
+      "target_name": "Electroluminescence",
+      "predicate": "governed_by",
+      "explanation": "High-Power InGaN LED Chip is governed by Electroluminescence.",
+      "relationship_type": "PRINCIPLE",
+      "review_status": "APPROVED",
+      "effect_sign": "unknown",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-forger-001"
+      ],
+      "review_ids": [
+        "rev-s2-007"
+      ],
+      "source_references": [
+        "src-forger-verified-export-20261208"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "00a90587-ac4a-4048-921d-3a3dcf1ad56b",
+      "source_id": "84a78246-f9f4-4c16-a977-e586b5d90311",
+      "source_name": "Power MOSFET Switch",
+      "target_id": "ee4d6fdc-3505-4add-953e-81e363e2d59d",
+      "target_name": "Joule Heating",
+      "predicate": "governed_by",
+      "explanation": "Power MOSFET Switch is governed by Joule Heating.",
+      "relationship_type": "PRINCIPLE",
+      "review_status": "APPROVED",
+      "effect_sign": "unknown",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-forger-001"
+      ],
+      "review_ids": [
+        "rev-s2-007"
+      ],
+      "source_references": [
+        "src-forger-verified-export-20261208"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "3ea799a7-6f89-444d-b83b-676bfab697e6",
+      "source_id": "00579f07-a4ed-4ace-bf86-8ec7b7fc6af9",
+      "source_name": "Extruded Aluminium Heat Sink",
+      "target_id": "7a0ed15c-8cf4-4d06-844b-0873903c42b1",
+      "target_name": "Fourier Heat Conduction",
+      "predicate": "governed_by",
+      "explanation": "Extruded Aluminium Heat Sink is governed by Fourier Heat Conduction.",
+      "relationship_type": "PRINCIPLE",
+      "review_status": "APPROVED",
+      "effect_sign": "unknown",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-forger-001"
+      ],
+      "review_ids": [
+        "rev-s2-007"
+      ],
+      "source_references": [
+        "src-forger-verified-export-20261208"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "edge-led-struct-01",
+      "source_id": "ent-led-mocvd-growth",
+      "source_name": "MOCVD Epitaxial Growth",
+      "target_id": "ent-led-mqw-active-region",
+      "target_name": "InGaN/GaN Multiple Quantum Well Active Region",
+      "predicate": "enables",
+      "explanation": "MOCVD epitaxial growth enables fabrication of low-defect InGaN/GaN Multiple Quantum Well Active Region.",
+      "relationship_type": "CAUSAL",
+      "review_status": "APPROVED",
+      "effect_sign": "positive",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-led-001",
+        "ev-led-002"
+      ],
+      "review_ids": [
+        "rev-s2-001",
+        "rev-s2-002"
+      ],
+      "source_references": [
+        "src-nakamura-1994-apl",
+        "src-akasaki-amano-1997-jjap"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "edge-led-struct-02",
+      "source_id": "ent-led-sapphire-substrate",
+      "source_name": "Sapphire Substrate",
+      "target_id": "ent-led-mqw-active-region",
+      "target_name": "InGaN/GaN Multiple Quantum Well Active Region",
+      "predicate": "part_of",
+      "explanation": "Sapphire Substrate serves as structural epitaxial base for InGaN/GaN heterostructure (structural only).",
+      "relationship_type": "STRUCTURAL",
+      "review_status": "APPROVED",
+      "effect_sign": "unknown",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-led-001"
+      ],
+      "review_ids": [
+        "rev-s2-001"
+      ],
+      "source_references": [
+        "src-nakamura-1994-apl"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "edge-led-struct-03",
+      "source_id": "ent-led-p-gan-mg",
+      "source_name": "p-Type GaN Mg-Doped Layer",
+      "target_id": "ent-led-radiative-recombination",
+      "target_name": "Radiative Band-to-Band Recombination",
+      "predicate": "enables",
+      "explanation": "p-Type GaN Mg-Doped Layer enables hole injection for Radiative Band-to-Band Recombination.",
+      "relationship_type": "CAUSAL",
+      "review_status": "APPROVED",
+      "effect_sign": "positive",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-led-002"
+      ],
+      "review_ids": [
+        "rev-s2-002"
+      ],
+      "source_references": [
+        "src-akasaki-amano-1997-jjap"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "edge-led-causal-01",
+      "source_id": "ent-led-mqw-active-region",
+      "source_name": "InGaN/GaN Multiple Quantum Well Active Region",
+      "target_id": "ent-led-photon-emission",
+      "target_name": "Blue Photon Emission",
+      "predicate": "emits",
+      "explanation": "InGaN/GaN Multiple Quantum Well Active Region emits blue photons whose energy follows E = h*c/lambda.",
+      "relationship_type": "CAUSAL",
+      "review_status": "APPROVED",
+      "effect_sign": "negative",
+      "model_id": "phys.photon_energy.v1",
+      "input_parameter_id": "led.emission_wavelength",
+      "output_parameter_id": "led.photon_energy",
+      "evidence_ids": [
+        "ev-led-001",
+        "ev-led-004"
+      ],
+      "review_ids": [
+        "rev-s2-001",
+        "rev-s2-004"
+      ],
+      "source_references": [
+        "src-nakamura-1994-apl",
+        "src-nist-codata-si-2019"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "edge-led-causal-02",
+      "source_id": "bd6a0be6-9d0b-45cf-8f7b-f126bf58851a",
+      "source_name": "High-Power InGaN LED Chip",
+      "target_id": "ent-led-photon-emission",
+      "target_name": "Blue Photon Emission",
+      "predicate": "emits",
+      "explanation": "High-Power InGaN LED Chip emits narrow-band blue photons quantified by E = h*c/lambda.",
+      "relationship_type": "CAUSAL",
+      "review_status": "APPROVED",
+      "effect_sign": "negative",
+      "model_id": "phys.photon_energy.v1",
+      "input_parameter_id": "led.emission_wavelength",
+      "output_parameter_id": "led.photon_energy",
+      "evidence_ids": [
+        "ev-led-001",
+        "ev-led-004"
+      ],
+      "review_ids": [
+        "rev-s2-001",
+        "rev-s2-004"
+      ],
+      "source_references": [
+        "src-nakamura-1994-apl",
+        "src-nist-codata-si-2019"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "edge-led-causal-03",
+      "source_id": "ent-led-photon-emission",
+      "source_name": "Blue Photon Emission",
+      "target_id": "ent-led-stokes-shift",
+      "target_name": "Stokes Shift Wavelength Down-Conversion",
+      "predicate": "drives",
+      "explanation": "Blue Photon Emission drives Stokes Shift Wavelength Down-Conversion in YAG:Ce Phosphor.",
+      "relationship_type": "CAUSAL",
+      "review_status": "APPROVED",
+      "effect_sign": "positive",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-led-003"
+      ],
+      "review_ids": [
+        "rev-s2-003"
+      ],
+      "source_references": [
+        "src-nakamura-fasol-1997-book"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "edge-led-causal-04",
+      "source_id": "ent-led-stokes-shift",
+      "source_name": "Stokes Shift Wavelength Down-Conversion",
+      "target_id": "ent-led-white-pcled-package",
+      "target_name": "White Phosphor-Converted LED Package",
+      "predicate": "produces",
+      "explanation": "Stokes Shift Wavelength Down-Conversion mixed with transmitted blue light produces broadband white emission in White Phosphor-Converted LED Package.",
+      "relationship_type": "CAUSAL",
+      "review_status": "APPROVED",
+      "effect_sign": "positive",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-led-003"
+      ],
+      "review_ids": [
+        "rev-s2-003"
+      ],
+      "source_references": [
+        "src-nakamura-fasol-1997-book"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "edge-led-causal-05",
+      "source_id": "ent-led-white-pcled-package",
+      "source_name": "White Phosphor-Converted LED Package",
+      "target_id": "e24f2a66-fd8c-4044-8df3-2c123e9af3c5",
+      "target_name": "Display & Backlight Subsystem",
+      "predicate": "enables",
+      "explanation": "White Phosphor-Converted LED Package enables high-efficiency Display & Backlight Subsystem.",
+      "relationship_type": "CAUSAL",
+      "review_status": "APPROVED",
+      "effect_sign": "positive",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-led-003"
+      ],
+      "review_ids": [
+        "rev-s2-003"
+      ],
+      "source_references": [
+        "src-nakamura-fasol-1997-book"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "edge-led-causal-06",
+      "source_id": "ent-led-white-pcled-package",
+      "source_name": "White Phosphor-Converted LED Package",
+      "target_id": "ent-led-solid-state-white-lighting",
+      "target_name": "Solid-State White Lighting",
+      "predicate": "enables",
+      "explanation": "White Phosphor-Converted LED Package enables Solid-State White Lighting.",
+      "relationship_type": "CAUSAL",
+      "review_status": "APPROVED",
+      "effect_sign": "positive",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-led-003"
+      ],
+      "review_ids": [
+        "rev-s2-003"
+      ],
+      "source_references": [
+        "src-nakamura-fasol-1997-book"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "edge-led-causal-07",
+      "source_id": "e24f2a66-fd8c-4044-8df3-2c123e9af3c5",
+      "source_name": "Display & Backlight Subsystem",
+      "target_id": "c5e3fd8b-6754-4cda-af9f-a3147d836ec3",
+      "target_name": "LED Television",
+      "predicate": "enables",
+      "explanation": "Display & Backlight Subsystem enables slim LED Television illumination.",
+      "relationship_type": "CAUSAL",
+      "review_status": "APPROVED",
+      "effect_sign": "positive",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-led-003"
+      ],
+      "review_ids": [
+        "rev-s2-003"
+      ],
+      "source_references": [
+        "src-nakamura-fasol-1997-book"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "edge-therm-causal-01",
+      "source_id": "f954250b-170f-41d5-8a6d-8e4f8555bd6c",
+      "source_name": "Aluminium Alloy 6063",
+      "target_id": "00579f07-a4ed-4ace-bf86-8ec7b7fc6af9",
+      "target_name": "Extruded Aluminium Heat Sink",
+      "predicate": "influences",
+      "explanation": "Aluminium Alloy 6063 thermal conductivity k directly governs 1D steady-state heat flow Q_dot through Extruded Aluminium Heat Sink.",
+      "relationship_type": "CAUSAL",
+      "review_status": "APPROVED",
+      "effect_sign": "positive",
+      "model_id": "phys.fourier_conduction_1d.v1",
+      "input_parameter_id": "thermal.conductivity",
+      "output_parameter_id": "thermal.heat_flow",
+      "evidence_ids": [
+        "ev-therm-001"
+      ],
+      "review_ids": [
+        "rev-s2-005"
+      ],
+      "source_references": [
+        "src-incropera-heat-transfer"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "edge-therm-causal-02",
+      "source_id": "00579f07-a4ed-4ace-bf86-8ec7b7fc6af9",
+      "source_name": "Extruded Aluminium Heat Sink",
+      "target_id": "ddd402b5-6986-4796-a8a8-bb83a1bbee4f",
+      "target_name": "Thermal Dissipation Subsystem",
+      "predicate": "dissipates_heat",
+      "explanation": "Extruded Aluminium Heat Sink dissipates heat for Thermal Dissipation Subsystem.",
+      "relationship_type": "CAUSAL",
+      "review_status": "APPROVED",
+      "effect_sign": "positive",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-therm-001"
+      ],
+      "review_ids": [
+        "rev-s2-005"
+      ],
+      "source_references": [
+        "src-incropera-heat-transfer"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "edge-elec-causal-01",
+      "source_id": "84a78246-f9f4-4c16-a977-e586b5d90311",
+      "source_name": "Power MOSFET Switch",
+      "target_id": "ee4d6fdc-3505-4add-953e-81e363e2d59d",
+      "target_name": "Joule Heating",
+      "predicate": "produces",
+      "explanation": "Current I through on-state resistance R of Power MOSFET Switch produces Joule Heating power loss P_loss = I^2 * R.",
+      "relationship_type": "CAUSAL",
+      "review_status": "APPROVED",
+      "effect_sign": "positive",
+      "model_id": "phys.joule_heating.v1",
+      "input_parameter_id": "elec.current",
+      "output_parameter_id": "elec.power_loss",
+      "evidence_ids": [
+        "ev-elec-001"
+      ],
+      "review_ids": [
+        "rev-s2-006"
+      ],
+      "source_references": [
+        "src-circuit-theory-joule"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    },
+    {
+      "id": "edge-elec-causal-02",
+      "source_id": "ee4d6fdc-3505-4add-953e-81e363e2d59d",
+      "source_name": "Joule Heating",
+      "target_id": "ddd402b5-6986-4796-a8a8-bb83a1bbee4f",
+      "target_name": "Thermal Dissipation Subsystem",
+      "predicate": "drives",
+      "explanation": "Joule Heating heat load drives thermal demand on Thermal Dissipation Subsystem.",
+      "relationship_type": "CAUSAL",
+      "review_status": "APPROVED",
+      "effect_sign": "positive",
+      "model_id": null,
+      "input_parameter_id": null,
+      "output_parameter_id": null,
+      "evidence_ids": [
+        "ev-elec-001",
+        "ev-therm-001"
+      ],
+      "review_ids": [
+        "rev-s2-006",
+        "rev-s2-005"
+      ],
+      "source_references": [
+        "src-circuit-theory-joule",
+        "src-incropera-heat-transfer"
+      ],
+      "supporting_passages": [],
+      "has_conflict": false
+    }
+  ],
+  "models": {
+    "phys.photon_energy.v1": {
+      "model_id": "phys.photon_energy.v1",
+      "version": "1.0",
+      "model_name": "Planck-Einstein Photon Energy Relation",
+      "expression": "E = h * c / wavelength",
+      "lhs_symbol": "E",
+      "rhs_expression": "h * c / wavelength",
+      "output": {
+        "symbol": "E",
+        "parameter_id": "led.photon_energy",
+        "unit": "J",
+        "quantity_kind": "energy",
+        "description": "Single-photon energy emitted by LED active region"
+      },
+      "inputs": [
+        {
+          "symbol": "wavelength",
+          "parameter_id": "led.emission_wavelength",
+          "unit": "m",
+          "quantity_kind": "length",
+          "description": "Peak emission wavelength in vacuum reference",
+          "domain_min": 0.0,
+          "domain_min_inclusive": false,
+          "validity_min": 3.8e-07,
+          "validity_min_inclusive": true,
+          "validity_max": 7.8e-07,
+          "validity_max_inclusive": true
+        }
+      ],
+      "constants": {
+        "h": {
+          "value": 6.62607015e-34,
+          "unit": "J*s"
+        },
+        "c": {
+          "value": 299792458.0,
+          "unit": "m/s"
+        }
+      },
+      "assumptions": [
+        "vacuum_reference_wavelength",
+        "monochromatic_peak_approximation",
+        "non_relativistic_single_photon"
+      ],
+      "required_context": {
+        "vacuum_reference": true,
+        "monochromatic_peak": true
+      },
+      "boundary_conditions": [
+        "wavelength > 0",
+        "380 nm <= wavelength <= 780 nm for visible LED regime"
+      ],
+      "constraints": [
+        "wavelength > 0"
+      ],
+      "evidence_ids": [
+        "ev-led-004"
+      ],
+      "review_status": "APPROVED",
+      "fixture_only": false
+    },
+    "phys.fourier_conduction_1d.v1": {
+      "model_id": "phys.fourier_conduction_1d.v1",
+      "version": "1.0",
+      "model_name": "1D Steady-State Fourier Thermal Conduction",
+      "expression": "Q_dot = k * A * delta_T / L",
+      "lhs_symbol": "Q_dot",
+      "rhs_expression": "k * A * delta_T / L",
+      "output": {
+        "symbol": "Q_dot",
+        "parameter_id": "thermal.heat_flow",
+        "unit": "W",
+        "quantity_kind": "power",
+        "description": "Steady-state conductive heat transfer rate"
+      },
+      "inputs": [
+        {
+          "symbol": "k",
+          "parameter_id": "thermal.conductivity",
+          "unit": "W/(m*K)",
+          "quantity_kind": "thermal_conductivity",
+          "description": "Material thermal conductivity",
+          "domain_min": 0.0,
+          "domain_min_inclusive": false,
+          "validity_min": 0.1,
+          "validity_max": 500.0
+        },
+        {
+          "symbol": "A",
+          "parameter_id": "thermal.area",
+          "unit": "m**2",
+          "quantity_kind": "area",
+          "description": "Cross-sectional conduction area",
+          "domain_min": 0.0,
+          "domain_min_inclusive": false
+        },
+        {
+          "symbol": "delta_T",
+          "parameter_id": "thermal.temperature_difference",
+          "unit": "K",
+          "quantity_kind": "temperature_difference",
+          "description": "Temperature difference across conduction path"
+        },
+        {
+          "symbol": "L",
+          "parameter_id": "thermal.thickness",
+          "unit": "m",
+          "quantity_kind": "length",
+          "description": "Conduction path length",
+          "domain_min": 0.0,
+          "domain_min_inclusive": false
+        }
+      ],
+      "constants": {},
+      "assumptions": [
+        "steady state",
+        "one-dimensional conduction",
+        "constant conductivity",
+        "negligible contact resistance"
+      ],
+      "required_context": {
+        "steady_state": true,
+        "one_dimensional": true,
+        "constant_conductivity": true,
+        "negligible_contact_resistance": true
+      },
+      "boundary_conditions": [
+        "k > 0",
+        "A > 0",
+        "L > 0"
+      ],
+      "constraints": [
+        "k > 0",
+        "A > 0",
+        "L > 0"
+      ],
+      "evidence_ids": [
+        "ev-therm-001"
+      ],
+      "review_status": "APPROVED",
+      "fixture_only": false
+    },
+    "phys.joule_heating.v1": {
+      "model_id": "phys.joule_heating.v1",
+      "version": "1.0",
+      "model_name": "Joule Resistive Power Dissipation",
+      "expression": "P_loss = I**2 * R",
+      "lhs_symbol": "P_loss",
+      "rhs_expression": "I**2 * R",
+      "output": {
+        "symbol": "P_loss",
+        "parameter_id": "elec.power_loss",
+        "unit": "W",
+        "quantity_kind": "power",
+        "description": "Resistive power dissipated as heat"
+      },
+      "inputs": [
+        {
+          "symbol": "I",
+          "parameter_id": "elec.current",
+          "unit": "A",
+          "quantity_kind": "electric_current",
+          "description": "Steady or RMS electric current",
+          "domain_min": 0.0,
+          "domain_min_inclusive": true
+        },
+        {
+          "symbol": "R",
+          "parameter_id": "elec.resistance",
+          "unit": "ohm",
+          "quantity_kind": "electric_resistance",
+          "description": "Effective ohmic resistance",
+          "domain_min": 0.0,
+          "domain_min_inclusive": false
+        }
+      ],
+      "constants": {},
+      "assumptions": [
+        "ohmic_regime",
+        "steady_or_rms_current"
+      ],
+      "required_context": {
+        "ohmic_regime": true,
+        "steady_or_rms_current": true
+      },
+      "boundary_conditions": [
+        "I >= 0",
+        "R > 0"
+      ],
+      "constraints": [
+        "I >= 0",
+        "R > 0"
+      ],
+      "evidence_ids": [
+        "ev-elec-001"
+      ],
+      "review_status": "APPROVED",
+      "fixture_only": false
+    }
+  },
+  "evidence_ids": [
+    "ev-led-001",
+    "ev-led-002",
+    "ev-led-003",
+    "ev-led-004",
+    "ev-therm-001",
+    "ev-elec-001",
+    "ev-forger-001"
+  ],
+  "review_ids": [
+    "rev-s2-001",
+    "rev-s2-002",
+    "rev-s2-003",
+    "rev-s2-004",
+    "rev-s2-005",
+    "rev-s2-006",
+    "rev-s2-007"
+  ]
+}

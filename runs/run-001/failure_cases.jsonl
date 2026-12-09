@@ -1,0 +1,5 @@
+{"direction": "forward", "error_detail": null, "failure_categories": ["unresolved"], "method_id": "chainreaction", "run_id": "run-20261209T034932Z-9046ad27", "scenario_id": "LED-N01", "status": "unresolved"}
+{"direction": "backward", "error_detail": null, "failure_categories": ["unresolved"], "method_id": "chainreaction", "run_id": "run-20261209T034932Z-9046ad27", "scenario_id": "ELEC-B01", "status": "unresolved"}
+{"direction": "backward", "error_detail": null, "failure_categories": ["truncated"], "method_id": "network_search", "run_id": "run-20261209T034932Z-9046ad27", "scenario_id": "THERM-B02-INFEASIBLE", "status": "completed"}
+{"direction": "forward", "error_detail": null, "failure_categories": ["truncated"], "method_id": "network_search", "run_id": "run-20261209T034932Z-9046ad27", "scenario_id": "LED-F02", "status": "completed"}
+{"direction": "backward", "error_detail": null, "failure_categories": ["truncated"], "method_id": "network_search", "run_id": "run-20261209T034932Z-9046ad27", "scenario_id": "THERM-B01", "status": "completed"}

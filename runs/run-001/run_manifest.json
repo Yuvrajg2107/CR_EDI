@@ -1,0 +1,22 @@
+{
+  "fixture_only": false,
+  "k_values": [
+    1,
+    3,
+    5
+  ],
+  "label_leakage_isolated": true,
+  "locked": true,
+  "manifest_path": "datasets\\evaluation\\manifest.json",
+  "methods": [
+    "chainreaction",
+    "patent_similarity",
+    "network_search",
+    "link_prediction"
+  ],
+  "prediction_count": 48,
+  "run_id": "run-20261209T034932Z-9046ad27",
+  "scenario_count": 12,
+  "snapshot_id": "snap-db12d4609af5b8b6",
+  "timestamp_utc": "2026-12-09T03:49:32.405041+00:00"
+}

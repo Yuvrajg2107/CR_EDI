@@ -13,7 +13,13 @@ try {
 } catch {
     Write-Host "Starting Ollama daemon (loopback 127.0.0.1:11434)..."
     $env:OLLAMA_HOST = "127.0.0.1:11434"
-    $env:OLLAMA_MODELS = "E:\Ollama_Models"
+    if (-not $env:OLLAMA_MODELS) {
+        if (Test-Path "D:\Ollama_Models") {
+            $env:OLLAMA_MODELS = "D:\Ollama_Models"
+        } elseif (Test-Path "E:\Ollama_Models") {
+            $env:OLLAMA_MODELS = "E:\Ollama_Models"
+        }
+    }
     Start-Process -FilePath $OllamaExe -ArgumentList "serve" -WindowStyle Hidden
     Start-Sleep -Seconds 3
 }

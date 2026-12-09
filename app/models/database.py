@@ -75,12 +75,25 @@ class DocumentRecord(Base):
     revision = Column(String(50), nullable=True)
     external_id = Column(String(150), nullable=True)
     retrieval_date = Column(DateTime, nullable=True)
-    archive_status = Column(String(50), default="LOCAL_ONLY")
+    archive_status = Column(String(50), default="TEMP_PENDING")
     archive_path = Column(String(500), nullable=True)
     extraction_model = Column(String(120), nullable=True)
     extraction_method = Column(String(60), nullable=True)
     validation_status = Column(String(50), default="PENDING")
     full_text_path = Column(String(500), nullable=True)
+
+    # Temporary Supabase Storage lifecycle & safety-gate fields
+    temp_storage_bucket = Column(String(120), nullable=True)
+    temp_storage_key = Column(String(500), nullable=True)
+    lifecycle_status = Column(String(60), default="DISCOVERED", index=True)
+    source_review_released = Column(Boolean, default=False)
+    source_review_released_by = Column(String(120), nullable=True)
+    source_review_released_at = Column(DateTime, nullable=True)
+    temp_uploaded_at = Column(DateTime, nullable=True)
+    temp_deleted_at = Column(DateTime, nullable=True)
+    local_deleted_at = Column(DateTime, nullable=True)
+    cleanup_error = Column(Text, nullable=True)
+    cleanup_attempts = Column(Integer, default=0)
 
     entities = relationship("ExtractedEntityModel", back_populates="document", cascade="all, delete-orphan")
     evidence_records = relationship("EvidenceRecordModel", back_populates="document", cascade="all, delete-orphan")
@@ -604,3 +617,72 @@ class ExtractionCacheModel(Base):
     result_json = Column(Text, nullable=False)
     tokens_used = Column(Integer, default=0)
     created_at = Column(DateTime, default=utcnow)
+
+
+# --- Supabase Temporary Document Lifecycle, Worker Coordination & Graph Revisions ---
+
+class DocumentCleanupJobModel(Base):
+    """Database-backed cleanup outbox for verified temporary document deletion."""
+    __tablename__ = "document_cleanup_jobs"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    document_id = Column(String(36), ForeignKey("documents.id", ondelete="CASCADE"), nullable=False, index=True)
+    bucket_name = Column(String(120), nullable=False)
+    object_key = Column(String(500), nullable=False)
+    local_file_path = Column(String(500), nullable=True)
+    status = Column(String(40), nullable=False, default="CLEANUP_PENDING", index=True)
+    attempt_count = Column(Integer, nullable=False, default=0)
+    max_attempts = Column(Integer, nullable=False, default=5)
+    next_retry_at = Column(DateTime, nullable=True)
+    last_error = Column(Text, nullable=True)
+    worker_id = Column(String(120), nullable=True)
+    bytes_reclaimed_remote = Column(Integer, default=0)
+    bytes_reclaimed_local = Column(Integer, default=0)
+    created_at = Column(DateTime, default=utcnow)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
+    completed_at = Column(DateTime, nullable=True)
+
+
+class WorkerRegistrationModel(Base):
+    """Shared multi-laptop worker registry and heartbeat state."""
+    __tablename__ = "worker_registrations"
+
+    worker_id = Column(String(120), primary_key=True)
+    hostname = Column(String(200), nullable=True)
+    platform = Column(String(100), nullable=True)
+    ollama_model = Column(String(120), nullable=True)
+    status = Column(String(40), default="ONLINE")
+    is_scheduler_owner = Column(Boolean, default=False)
+    current_job_id = Column(String(36), nullable=True)
+    last_heartbeat_at = Column(DateTime, default=utcnow)
+    registered_at = Column(DateTime, default=utcnow)
+    metadata_json = Column(Text, nullable=True)
+
+
+class GraphRevisionModel(Base):
+    """Authoritative graph revision tracker for multi-laptop cache invalidation."""
+    __tablename__ = "graph_revisions"
+
+    id = Column(Integer, primary_key=True, default=1)
+    revision = Column(Integer, nullable=False, default=1)
+    graph_snapshot_id = Column(String(128), nullable=True)
+    approved_entities_count = Column(Integer, default=0)
+    approved_relationships_count = Column(Integer, default=0)
+    approved_properties_count = Column(Integer, default=0)
+    approved_models_count = Column(Integer, default=0)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
+    updated_by = Column(String(120), nullable=True)
+
+
+class StorageUsageEventModel(Base):
+    """Tracks Supabase Storage uploads, deletions, and reclaimed bytes."""
+    __tablename__ = "storage_usage_events"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    document_id = Column(String(36), nullable=True)
+    worker_id = Column(String(120), nullable=True)
+    event_type = Column(String(40), nullable=False)
+    bucket_name = Column(String(120), nullable=True)
+    object_key = Column(String(500), nullable=True)
+    bytes_delta = Column(Integer, default=0)
+    created_at = Column(DateTime, default=utcnow, index=True)

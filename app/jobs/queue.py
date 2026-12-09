@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.core.config import settings
 from app.core.logging_config import logger
 from app.database.session import SessionLocal
-from app.models.database import ProcessingJobModel, utcnow
+from app.models.database import ProcessingJobModel, WorkerRegistrationModel, utcnow
 
 JOB_STATES = {
     "PENDING",
@@ -200,15 +200,16 @@ class PersistentJobQueue:
         now = self._now()
         dispatched = 0
         with self._session_factory() as db:
-            candidates = (
+            q = (
                 db.query(ProcessingJobModel)
                 .filter(
                     ProcessingJobModel.status.in_(["PENDING", "WAITING_FOR_QUOTA", "WAITING_FOR_RESOURCES", "WAITING_FOR_MODEL", "WAITING_FOR_NETWORK"]),
                 )
                 .order_by(ProcessingJobModel.priority.asc(), ProcessingJobModel.created_at.asc())
-                .limit(limit * 3)
-                .all()
             )
+            if db.bind and db.bind.dialect.name == "postgresql":
+                q = q.with_for_update(skip_locked=True)
+            candidates = q.limit(limit * 3).all()
             for job in candidates:
                 if dispatched >= limit:
                     break
@@ -225,12 +226,18 @@ class PersistentJobQueue:
                     if job.id in self._active_flags:
                         continue
                     self._active_flags[job.id] = "RUN"
+                # Claim atomically before releasing row lock
+                job.status = "RUNNING"
+                job.worker_id = f"{settings.get_persistent_worker_id()}:{threading.current_thread().name}"
+                job.heartbeat_at = now
+                job.lease_expires_at = now + datetime.timedelta(seconds=self.LEASE_SECONDS)
+                db.commit()
                 self.executor.submit(self._execute_wrapper, job.id, handler)
                 dispatched += 1
         return dispatched
 
     def _execute_wrapper(self, job_id: str, worker_func: Callable) -> None:
-        worker_id = f"{threading.current_thread().name}:{uuid.uuid4().hex[:6]}"
+        worker_id = f"{settings.get_persistent_worker_id()}:{threading.current_thread().name}"
         with self._session_factory() as db:
             job = db.query(ProcessingJobModel).filter(ProcessingJobModel.id == job_id).first()
             if not job or job.status in {"CANCELLED", "COMPLETED", "PAUSED"}:
@@ -245,6 +252,11 @@ class PersistentJobQueue:
             job.attempt_count = (job.attempt_count or 0) + 1
             if job.progress_pct < 5:
                 job.progress_pct = 5
+            reg = db.query(WorkerRegistrationModel).filter(WorkerRegistrationModel.worker_id == settings.get_persistent_worker_id()).first()
+            if reg:
+                reg.current_job_id = job_id
+                reg.last_heartbeat_at = now
+                reg.status = "WORKING"
             db.commit()
 
         def progress_updater(pct: int, msg: str = "", stage: Optional[str] = None, checkpoint: Optional[Dict[str, Any]] = None):

@@ -21,7 +21,6 @@ from app.models.database import (
 )
 from app.reasoning.backward_constraint import backward_constraint_engine
 from app.reasoning.forward_impact import forward_impact_engine
-from app.storage.archive_manager import archive_manager
 
 
 SUPPORTED_REPORT_TYPES = {
@@ -145,14 +144,6 @@ class InnovationReportGenerator:
         html_doc = self._render_html(payload)
         html_file = safe_file_path(str(self.report_dir), f"report_{report_id[:12]}.html")
         html_file.write_text(html_doc, encoding="utf-8")
-
-        archive_manager.archive_file(
-            local_file=html_file,
-            subdir="08_Innovation_Reports",
-            artifact_type="INNOVATION_REPORT",
-            db=db,
-            target_filename=html_file.name,
-        )
 
         row = InnovationReportModel(
             id=report_id,

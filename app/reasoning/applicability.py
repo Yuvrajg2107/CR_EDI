@@ -158,6 +158,8 @@ def validate_model_applicability(
     normalized_values: Dict[str, float] = {}
     conversion_traces: List[str] = []
     symbol_units: Dict[str, str] = {spec.output.symbol: spec.output.unit}
+    for const_sym, const_q in spec.constants.items():
+        symbol_units[const_sym] = const_q.unit
     for inp in spec.inputs:
         symbol_units[inp.symbol] = inp.unit
         if inp.symbol in skip:

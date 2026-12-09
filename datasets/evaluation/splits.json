@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "dev": [
+    "LED-F01",
+    "LED-B01",
+    "LED-N01",
+    "THERM-F01",
+    "THERM-B02-INFEASIBLE",
+    "ELEC-F01"
+  ],
+  "test": [
+    "LED-F02",
+    "LED-B02",
+    "THERM-B01",
+    "THERM-N01",
+    "ELEC-B01",
+    "ELEC-N01"
+  ],
+  "split_policy": "Balanced 50/50 stratified split across Blue LED, Thermal Conduction, and Resistive Loss, covering forward, backward, infeasible, structural-only, and domain/applicability failure cases."
+}

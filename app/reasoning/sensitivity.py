@@ -35,20 +35,23 @@ def compute_local_sensitivity(
     norm_inputs, _, _ = validate_model_applicability(
         spec, operating_point, context=context, approved_only=approved_only
     )
+    eval_inputs = dict(norm_inputs)
+    for const_sym, const_q in spec.constants.items():
+        eval_inputs.setdefault(const_sym, const_q.value)
     allowed_syms = {spec.output.symbol} | {i.symbol for i in spec.inputs} | set(spec.constants.keys())
     expr = validate_and_compile_expression(spec.rhs_expression, allowed_syms)
 
     x_sym = sp.Symbol(inp_spec.symbol, real=True)
     x_val = norm_inputs[inp_spec.symbol]
-    y_val = _eval_compiled(expr, norm_inputs)
+    y_val = _eval_compiled(expr, eval_inputs)
 
     deriv_expr = sp.diff(expr, x_sym)
-    dy_dx_val = _eval_compiled(deriv_expr, norm_inputs)
+    dy_dx_val = _eval_compiled(deriv_expr, eval_inputs)
 
     # Central finite difference verification
     h = max(abs(x_val) * rel_step, 1e-8)
-    plus_inputs = dict(norm_inputs)
-    minus_inputs = dict(norm_inputs)
+    plus_inputs = dict(eval_inputs)
+    minus_inputs = dict(eval_inputs)
     plus_inputs[inp_spec.symbol] = x_val + h
     minus_inputs[inp_spec.symbol] = x_val - h
     fd_val: Optional[float] = None

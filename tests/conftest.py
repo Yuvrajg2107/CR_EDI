@@ -1,4 +1,13 @@
-"""Global pytest isolation fixtures: ensure default test suite never consumes live AI tokens."""
+"""Global pytest isolation fixtures: ensure default test suite never hits production DB/AI."""
+
+import os
+import tempfile
+from pathlib import Path
+
+_TEST_DB = Path(tempfile.gettempdir()) / "chainreaction_pytest_isolated.db"
+os.environ["DATABASE_BACKEND"] = "sqlite"
+os.environ["DATABASE_URL"] = f"sqlite:///{_TEST_DB.as_posix()}"
+os.environ["SUPABASE_TEMP_STORAGE_ENABLED"] = "false"
 
 import pytest
 from app.core import config
@@ -16,4 +25,3 @@ def _force_offline_ai_in_tests(monkeypatch):
     monkeypatch.setattr(config.settings, "BACKGROUND_AGENT_PROVIDER", "gemini")
     monkeypatch.setattr(config.settings, "BACKGROUND_AGENTS_ENABLED", False)
     monkeypatch.setattr(config.settings, "BACKGROUND_AUTO_START", False)
-

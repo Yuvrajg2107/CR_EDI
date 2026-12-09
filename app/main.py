@@ -25,7 +25,7 @@ from app.models.database import (
     MathematicalModelModel,
     ResearchHistoryModel,
 )
-from app.storage.archive_manager import archive_manager
+from app.storage.cleanup_manager import cleanup_manager
 from app.validation.data_quality import quarantine_unverified_legacy_records
 
 
@@ -280,15 +280,16 @@ async def lifespan(_app: FastAPI):
     job_queue.recover_stale_jobs()
     job_queue.start_dispatcher(interval_seconds=15.0)
 
-    if settings.GOOGLE_DRIVE_ARCHIVE_ENABLED and archive_manager.get_drive_root() is not None:
-        def _startup_archive_recovery():
-            try:
-                with SessionLocal() as adb:
-                    res = archive_manager.archive_pending_documents(adb)
-                    logger.info(f"Startup archive recovery completed: {res}")
-            except Exception as exc:
-                logger.warning(f"Startup archive recovery error: {exc}")
-        threading.Thread(target=_startup_archive_recovery, name="CR-ArchiveRecovery", daemon=True).start()
+    def _startup_cleanup_recovery():
+        try:
+            with SessionLocal() as cdb:
+                res = cleanup_manager.run_cleanup(cdb, dry_run=False)
+                if res.get("deleted_count") or res.get("failed_count"):
+                    logger.info(f"Startup temporary document cleanup recovery: {res}")
+        except Exception as exc:
+            logger.warning(f"Startup temporary cleanup recovery error: {exc}")
+
+    threading.Thread(target=_startup_cleanup_recovery, name="CR-TempCleanupRecovery", daemon=True).start()
 
     if settings.BACKGROUND_AGENTS_ENABLED and settings.BACKGROUND_AUTO_START:
         master_orchestrator.start(owner="web_server")

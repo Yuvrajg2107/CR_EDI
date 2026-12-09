@@ -48,8 +48,9 @@ from app.reasoning.math_engine import safe_math_engine
 from app.reports.report_generator import report_generator
 from app.sources.registry import source_registry
 from app.sources.universal_discovery import discovery_engine
-from app.storage.archive_manager import archive_manager
 from app.storage.backup_service import database_backup_service
+from app.storage.cleanup_manager import cleanup_manager
+from app.storage.temp_storage import temp_storage
 from app.validation.data_quality import (
     generate_data_quality_report,
     quarantine_unverified_legacy_records,
@@ -139,7 +140,7 @@ def get_overview_statistics(db: Session = Depends(get_db)):
             "gemini_status": gemini_client.get_status(),
             "ai_diagnostics": ai_gateway.get_diagnostics(),
             "orchestrator": master_orchestrator.get_status()["orchestrator"],
-            "storage": archive_manager.get_storage_usage(),
+            "storage": temp_storage.get_storage_usage(db),
         },
     }
 
@@ -174,7 +175,10 @@ def start_discovery_job(
 def get_discovery_stage_summary(db: Session = Depends(get_db)):
     docs_total = db.query(DocumentRecord).count()
     docs_downloaded = db.query(DocumentRecord).filter(DocumentRecord.download_status == "DOWNLOADED").count()
-    docs_archived = db.query(DocumentRecord).filter(DocumentRecord.archive_status.in_(["STAGED_IN_SYNC_FOLDER", "CLOUD_CONFIRMED"])).count()
+    docs_temp_stored = db.query(DocumentRecord).filter(
+        DocumentRecord.temp_storage_key.isnot(None), DocumentRecord.temp_deleted_at.is_(None)
+    ).count()
+    docs_temp_deleted = db.query(DocumentRecord).filter(DocumentRecord.temp_deleted_at.isnot(None)).count()
     docs_preprocessed = db.query(DocumentRecord).filter(DocumentRecord.processing_status == "PROCESSED").count()
     docs_awaiting_ext = db.query(DocumentRecord).filter(DocumentRecord.extraction_status == "PENDING").count()
     docs_extracted = db.query(DocumentRecord).filter(DocumentRecord.extraction_status == "EXTRACTED").count()
@@ -206,7 +210,8 @@ def get_discovery_stage_summary(db: Session = Depends(get_db)):
         "source_discovery_status": "RUNNING" if any(j.current_stage == "DISCOVERY" for j in running_jobs) else "IDLE",
         "documents_discovered": docs_total,
         "documents_downloaded": docs_downloaded,
-        "documents_archived": docs_archived,
+        "documents_temp_stored": docs_temp_stored,
+        "documents_temp_deleted": docs_temp_deleted,
         "documents_preprocessed": docs_preprocessed,
         "documents_awaiting_extraction": docs_awaiting_ext,
         "documents_currently_extracting": extracting_now,
@@ -968,12 +973,13 @@ def download_saved_report_html(report_id: str, db: Session = Depends(get_db)):
     return FileResponse(row.html_path, media_type="text/html", filename=f"chainreaction_report_{report_id[:8]}.html")
 
 
-# --- Storage, Google Drive Archive & DB Backups (Phase 8 & 14.5) ---
+# --- Temporary Supabase Storage, Cleanup & DB Backups ---
 
 @router.get("/storage/status")
 def get_storage_and_archive_status(db: Session = Depends(get_db)):
     return {
-        "archive": archive_manager.get_archive_summary(db),
+        "temp_storage": temp_storage.get_storage_usage(db),
+        "cleanup_preview": cleanup_manager.run_cleanup(db, dry_run=True),
         "backups": database_backup_service.list_backups(db, limit=10),
     }
 
@@ -984,8 +990,6 @@ def get_cloud_infrastructure_status(db: Session = Depends(get_db)):
     from app.ai.inference_scheduler import inference_scheduler
     from app.core.config import BASE_DIR
     from app.providers.ollama_client import OllamaProviderAdapter
-    from app.storage.cleanup_manager import cleanup_manager
-    from app.storage.google_drive_client import GoogleDriveAPIClient
     from infrastructure.recover import inspect_resources
 
     ollama_adapter = OllamaProviderAdapter()
@@ -1004,9 +1008,6 @@ def get_cloud_infrastructure_status(db: Session = Depends(get_db)):
     except ImportError:
         pass
 
-    drive_backend = settings.GOOGLE_DRIVE_STORAGE_BACKEND
-    drive_api_status = GoogleDriveAPIClient().get_auth_status() if drive_backend == "api" else {"authorized": True, "mode": "desktop_sync"}
-
     return {
         "background_provider": settings.BACKGROUND_AGENT_PROVIDER,
         "conversational_provider": settings.CONVERSATIONAL_AGENT_PROVIDER,
@@ -1020,19 +1021,87 @@ def get_cloud_infrastructure_status(db: Session = Depends(get_db)):
             "scheduler": inference_scheduler.get_status(),
         },
         "infrastructure": inspect_resources(),
-        "google_drive": {
-            "backend": drive_backend,
-            "auth": drive_api_status,
-            "archive_summary": archive_manager.get_archive_summary(db),
-        },
+        "temp_storage": temp_storage.get_storage_usage(db),
         "cleanup_preview": cleanup_manager.run_cleanup(db, dry_run=True),
         "system_resources": sys_resources,
     }
 
 
-@router.post("/storage/archive-pending")
-def archive_pending_documents_now(db: Session = Depends(get_db)):
-    return archive_manager.archive_pending_documents(db)
+@router.post("/storage/cleanup-pending")
+def cleanup_pending_documents_now(dry_run: bool = False, db: Session = Depends(get_db)):
+    return cleanup_manager.run_cleanup(db, dry_run=dry_run)
+
+
+@router.post("/documents/{doc_id}/release-source")
+def release_document_source_for_cleanup(
+    doc_id: str,
+    reviewer: str = Query("human_expert"),
+    db: Session = Depends(get_db),
+):
+    doc = db.query(DocumentRecord).filter(DocumentRecord.id == doc_id).first()
+    if not doc:
+        raise HTTPException(status_code=404, detail=f"Document '{doc_id}' not found.")
+    doc.source_review_released = True
+    doc.source_review_released_by = reviewer
+    doc.source_review_released_at = utcnow()
+    db.commit()
+    return {
+        "document_id": doc.id,
+        "source_review_released": True,
+        "released_by": reviewer,
+        "cleanup_evaluation": cleanup_manager.evaluate_document_cleanup(db, doc),
+    }
+
+
+@router.get("/documents/{doc_id}/temp-source-url")
+def get_document_temp_source_url(doc_id: str, db: Session = Depends(get_db)):
+    doc = db.query(DocumentRecord).filter(DocumentRecord.id == doc_id).first()
+    if not doc:
+        raise HTTPException(status_code=404, detail=f"Document '{doc_id}' not found.")
+    if doc.temp_deleted_at is not None or not doc.temp_storage_key:
+        return {
+            "document_id": doc.id,
+            "available": False,
+            "status": "SOURCE_FILE_REMOVED_AFTER_PROCESSING" if doc.temp_deleted_at else doc.lifecycle_status,
+            "external_url": doc.url,
+            "signed_url": None,
+        }
+    signed = temp_storage.create_signed_url(
+        doc.temp_storage_bucket or settings.SUPABASE_TEMP_STORAGE_BUCKET,
+        doc.temp_storage_key,
+        expires_in=300,
+    )
+    return {
+        "document_id": doc.id,
+        "available": bool(signed),
+        "status": doc.lifecycle_status,
+        "external_url": doc.url,
+        "signed_url": signed,
+    }
+
+
+@router.get("/workers/status")
+def get_shared_workers_status(db: Session = Depends(get_db)):
+    from app.models.database import WorkerRegistrationModel
+    workers = db.query(WorkerRegistrationModel).order_by(WorkerRegistrationModel.last_heartbeat_at.desc()).all()
+    lease = master_orchestrator.get_scheduler_lease()
+    return {
+        "local_worker_id": settings.get_persistent_worker_id(),
+        "scheduler_lease": lease,
+        "workers": [
+            {
+                "worker_id": w.worker_id,
+                "hostname": w.hostname,
+                "platform": w.platform,
+                "ollama_model": w.ollama_model,
+                "status": w.status,
+                "is_scheduler_owner": w.is_scheduler_owner,
+                "current_job_id": w.current_job_id,
+                "last_heartbeat_at": w.last_heartbeat_at.isoformat() if w.last_heartbeat_at else None,
+            }
+            for w in workers
+        ],
+    }
 
 
 @router.get("/backups")
@@ -1092,7 +1161,8 @@ def get_system_settings():
     return {
         "project_name": settings.APP_NAME,
         "version": settings.VERSION,
-        "database_url": settings.DATABASE_URL.split("///")[-1],
+        "database_backend": "postgresql" if settings.is_postgresql else "sqlite",
+        "database_schema": settings.DATABASE_SCHEMA if settings.is_postgresql else "main",
         "neo4j_enabled": settings.NEO4J_ENABLED,
         "max_worker_concurrency": settings.MAX_BACKGROUND_WORKERS,
         "gemini_chat_model": settings.GEMINI_CHAT_MODEL,
@@ -1115,7 +1185,9 @@ def get_system_settings():
         "gemini_forger_free_tier_confirmed": settings.GEMINI_FORGER_FREE_TIER_CONFIRMED,
         "allow_paid_fallback": settings.ALLOW_PAID_FALLBACK,
         "document_storage": settings.DOCUMENT_STORAGE_PATH,
-        "google_drive_archive_enabled": settings.GOOGLE_DRIVE_ARCHIVE_ENABLED,
-        "google_drive_archive_path": settings.GOOGLE_DRIVE_ARCHIVE_PATH,
+        "temp_storage_path": settings.TEMP_STORAGE_PATH,
+        "supabase_temp_storage_bucket": settings.SUPABASE_TEMP_STORAGE_BUCKET,
+        "supabase_temp_storage_enabled": settings.SUPABASE_TEMP_STORAGE_ENABLED,
+        "document_retention_mode": settings.DOCUMENT_RETENTION_MODE,
         "rate_limit_delay_sec": settings.SOURCE_RATE_LIMIT_DELAY_SECONDS,
     }

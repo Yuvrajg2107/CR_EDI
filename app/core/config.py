@@ -1,6 +1,8 @@
 """Application Configuration and Fail-Closed Dual-Gemini Settings Management."""
 
 import os
+import socket
+import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from pydantic import Field, field_validator
@@ -80,8 +82,8 @@ class Settings(BaseSettings):
     GROQ_TOKENS_PER_DAY: Optional[int] = Field(default=160000, validation_alias="GROQ_TOKENS_PER_DAY")
 
     # Provider Assignment
-    CONVERSATIONAL_AGENT_PROVIDER: str = Field(default="gemini", validation_alias="CONVERSATIONAL_AGENT_PROVIDER")
-    BACKGROUND_AGENT_PROVIDER: str = Field(default="gemini", validation_alias="BACKGROUND_AGENT_PROVIDER")
+    CONVERSATIONAL_AGENT_PROVIDER: str = Field(default="ollama", validation_alias="CONVERSATIONAL_AGENT_PROVIDER")
+    BACKGROUND_AGENT_PROVIDER: str = Field(default="ollama", validation_alias="BACKGROUND_AGENT_PROVIDER")
 
     # Security and Expenditure (Fail-Closed Defaults)
     LIVE_AI_ENABLED: bool = Field(default=False, validation_alias="LIVE_AI_ENABLED")
@@ -112,8 +114,8 @@ class Settings(BaseSettings):
     MAX_PENDING_DOCUMENTS: int = Field(default=50, validation_alias="MAX_PENDING_DOCUMENTS")
     MAX_WORKER_CONCURRENCY: int = Field(default=2, validation_alias="MAX_WORKER_CONCURRENCY")
 
-    # Self-Hosted Ollama Inference (Oracle Cloud ARM64 Forger Runtime)
-    OLLAMA_ENABLED: bool = Field(default=False, validation_alias="OLLAMA_ENABLED")
+    # Self-Hosted Ollama Inference (Local Laptop Runtime)
+    OLLAMA_ENABLED: bool = Field(default=True, validation_alias="OLLAMA_ENABLED")
     OLLAMA_BASE_URL: str = Field(default="http://127.0.0.1:11434", validation_alias="OLLAMA_BASE_URL")
     OLLAMA_CHAT_MODEL: str = Field(default="qwen3:4b", validation_alias="OLLAMA_CHAT_MODEL")
     OLLAMA_PRIMARY_MODEL: str = Field(default="qwen3:4b", validation_alias="OLLAMA_PRIMARY_MODEL")
@@ -128,8 +130,16 @@ class Settings(BaseSettings):
     ALLOW_PAID_INFRASTRUCTURE: bool = Field(default=False, validation_alias="ALLOW_PAID_INFRASTRUCTURE")
     INFRASTRUCTURE_AUTO_RECOVERY_ENABLED: bool = Field(default=False, validation_alias="INFRASTRUCTURE_AUTO_RECOVERY_ENABLED")
 
-    # Relational Database (Keep local on E: drive)
+    # Relational Database (Supabase PostgreSQL authoritative; SQLite for isolated tests only)
+    DATABASE_BACKEND: str = Field(default="sqlite", validation_alias="DATABASE_BACKEND")
     DATABASE_URL: str = Field(default=f"sqlite:///{BASE_DIR / 'chainreaction.db'}", validation_alias="DATABASE_URL")
+    DATABASE_SCHEMA: str = Field(default="chainreaction", validation_alias="DATABASE_SCHEMA")
+    DATABASE_ALLOW_SILENT_SQLITE_FALLBACK: bool = Field(
+        default=False, validation_alias="DATABASE_ALLOW_SILENT_SQLITE_FALLBACK"
+    )
+
+    # Worker Identity (unique & persistent per laptop installation)
+    WORKER_ID: Optional[str] = Field(default=None, validation_alias="WORKER_ID")
 
     # Graph Database
     NEO4J_URI: str = Field(default="bolt://localhost:7687", validation_alias="NEO4J_URI")
@@ -137,30 +147,37 @@ class Settings(BaseSettings):
     NEO4J_PASSWORD: str = Field(default="", validation_alias="NEO4J_PASSWORD")
     NEO4J_ENABLED: bool = Field(default=False, validation_alias="NEO4J_ENABLED")
 
-    # Document & Cache Storage
-    DOCUMENT_STORAGE_PATH: str = Field(default=str(BASE_DIR / "storage" / "documents"), validation_alias="DOCUMENT_STORAGE_PATH")
+    # Document & Temporary Processing Storage
+    TEMP_STORAGE_PATH: str = Field(default=str(BASE_DIR / "storage" / "temp"), validation_alias="TEMP_STORAGE_PATH")
+    DOCUMENT_STORAGE_PATH: str = Field(default=str(BASE_DIR / "storage" / "temp" / "documents"), validation_alias="DOCUMENT_STORAGE_PATH")
     CACHE_STORAGE_PATH: str = Field(default=str(BASE_DIR / "storage" / "cache"), validation_alias="CACHE_STORAGE_PATH")
     LOG_STORAGE_PATH: str = Field(default=str(BASE_DIR / "storage" / "logs"), validation_alias="LOG_STORAGE_PATH")
     REPORT_STORAGE_PATH: str = Field(default=str(BASE_DIR / "storage" / "reports"), validation_alias="REPORT_STORAGE_PATH")
     MAX_LOCAL_CACHE_GB: float = Field(default=10.0, validation_alias="MAX_LOCAL_CACHE_GB")
-    MAX_DOCUMENT_SIZE_MB: int = Field(default=50, validation_alias="MAX_DOCUMENT_SIZE_MB")
-    PROJECT_STORAGE_BUDGET_GB: float = Field(default=50.0, validation_alias="PROJECT_STORAGE_BUDGET_GB")
+    MAX_DOCUMENT_SIZE_MB: int = Field(default=25, validation_alias="MAX_DOCUMENT_SIZE_MB")
+    PROJECT_STORAGE_BUDGET_GB: float = Field(default=1.0, validation_alias="PROJECT_STORAGE_BUDGET_GB")
 
-    # Google Drive Archive (Desktop Sync on Windows or Drive API OAuth 2.0 on Cloud)
-    GOOGLE_DRIVE_ARCHIVE_ENABLED: bool = Field(default=False, validation_alias="GOOGLE_DRIVE_ARCHIVE_ENABLED")
-    GOOGLE_DRIVE_STORAGE_BACKEND: str = Field(default="desktop_sync", validation_alias="GOOGLE_DRIVE_STORAGE_BACKEND")
-    GOOGLE_DRIVE_ARCHIVE_PATH: Optional[str] = Field(default=None, validation_alias="GOOGLE_DRIVE_ARCHIVE_PATH")
-    GOOGLE_DRIVE_FOLDER_ID: Optional[str] = Field(default=None, validation_alias="GOOGLE_DRIVE_FOLDER_ID")
-    GOOGLE_DRIVE_OAUTH_CREDENTIALS_PATH: Optional[str] = Field(default=None, validation_alias="GOOGLE_DRIVE_OAUTH_CREDENTIALS_PATH")
-    GOOGLE_DRIVE_OAUTH_TOKEN_PATH: Optional[str] = Field(default=None, validation_alias="GOOGLE_DRIVE_OAUTH_TOKEN_PATH")
-    GOOGLE_DRIVE_STORAGE_ENTITLEMENT_GB: float = Field(default=5000.0, validation_alias="GOOGLE_DRIVE_STORAGE_ENTITLEMENT_GB")
-    ARCHIVE_DELETE_LOCAL_AFTER_UPLOAD: bool = Field(default=False, validation_alias="ARCHIVE_DELETE_LOCAL_AFTER_UPLOAD")
+    # Supabase Temporary Document Storage & Lifecycle
+    SUPABASE_URL: Optional[str] = Field(default=None, validation_alias="SUPABASE_URL")
+    SUPABASE_PUBLISHABLE_KEY: Optional[str] = Field(default=None, validation_alias="SUPABASE_PUBLISHABLE_KEY")
+    SUPABASE_SERVICE_ROLE_KEY: Optional[str] = Field(default=None, validation_alias="SUPABASE_SERVICE_ROLE_KEY")
+    SUPABASE_TEMP_STORAGE_BUCKET: str = Field(default="chainreaction-temp-documents", validation_alias="SUPABASE_TEMP_STORAGE_BUCKET")
+    SUPABASE_TEMP_STORAGE_ENABLED: bool = Field(default=True, validation_alias="SUPABASE_TEMP_STORAGE_ENABLED")
+    SUPABASE_STORAGE_FREE_QUOTA_BYTES: int = Field(default=1024 * 1024 * 1024, validation_alias="SUPABASE_STORAGE_FREE_QUOTA_BYTES")
+    SUPABASE_DB_FREE_QUOTA_BYTES: int = Field(default=500 * 1024 * 1024, validation_alias="SUPABASE_DB_FREE_QUOTA_BYTES")
+    SUPABASE_STORAGE_WARN_PCT: float = Field(default=70.0, validation_alias="SUPABASE_STORAGE_WARN_PCT")
+    SUPABASE_STORAGE_STOP_UPLOAD_PCT: float = Field(default=85.0, validation_alias="SUPABASE_STORAGE_STOP_UPLOAD_PCT")
+    DOCUMENT_RETENTION_MODE: str = Field(default="delete_after_verified_extraction", validation_alias="DOCUMENT_RETENTION_MODE")
+    DELETE_TEMP_DOCUMENTS_AFTER_VERIFICATION: bool = Field(default=True, validation_alias="DELETE_TEMP_DOCUMENTS_AFTER_VERIFICATION")
+    DELETE_LOCAL_TEMP_FILES: bool = Field(default=True, validation_alias="DELETE_LOCAL_TEMP_FILES")
+    REQUIRE_EVIDENCE_PERSISTENCE_BEFORE_DELETE: bool = Field(default=True, validation_alias="REQUIRE_EVIDENCE_PERSISTENCE_BEFORE_DELETE")
+    REQUIRE_SOURCE_REVIEW_RELEASE_BEFORE_DELETE: bool = Field(default=True, validation_alias="REQUIRE_SOURCE_REVIEW_RELEASE_BEFORE_DELETE")
 
-    # Database Backup
+    # Database Backup (Local PostgreSQL pg_dump & Portable KG Exports)
     DATABASE_BACKUP_ENABLED: bool = Field(default=True, validation_alias="DATABASE_BACKUP_ENABLED")
     DATABASE_BACKUP_INTERVAL_HOURS: int = Field(default=24, validation_alias="DATABASE_BACKUP_INTERVAL_HOURS")
     DATABASE_BACKUP_RETENTION_DAYS: int = Field(default=14, validation_alias="DATABASE_BACKUP_RETENTION_DAYS")
-    DATABASE_BACKUP_PATH: str = Field(default=str(BASE_DIR / "backups" / "db"), validation_alias="DATABASE_BACKUP_PATH")
+    DATABASE_BACKUP_PATH: str = Field(default=str(BASE_DIR / "backups" / "postgresql"), validation_alias="DATABASE_BACKUP_PATH")
 
     # Validation & Scientific Integrity
     REQUIRE_HUMAN_APPROVAL: bool = Field(default=True, validation_alias="REQUIRE_HUMAN_APPROVAL")
@@ -184,7 +201,10 @@ class Settings(BaseSettings):
         "GEMINI_FORGER_API_KEY",
         "GEMINI_API_KEY",
         "GROQ_API_KEY",
-        "GOOGLE_DRIVE_ARCHIVE_PATH",
+        "SUPABASE_URL",
+        "SUPABASE_PUBLISHABLE_KEY",
+        "SUPABASE_SERVICE_ROLE_KEY",
+        "WORKER_ID",
         "MATERIALS_PROJECT_API_KEY",
         "SEMANTIC_SCHOLAR_API_KEY",
         mode="before",
@@ -394,15 +414,38 @@ class Settings(BaseSettings):
             "warnings": [],
         }
 
+    @property
+    def is_postgresql(self) -> bool:
+        return self.DATABASE_URL.strip().lower().startswith("postgresql")
+
+    def get_persistent_worker_id(self) -> str:
+        if self.WORKER_ID and self.WORKER_ID.strip():
+            return self.WORKER_ID.strip()
+        id_file = BASE_DIR / "storage" / ".worker_id"
+        id_file.parent.mkdir(parents=True, exist_ok=True)
+        if id_file.exists():
+            val = id_file.read_text(encoding="utf-8").strip()
+            if val:
+                return val
+        host = socket.gethostname().lower().replace(" ", "-")[:24]
+        wid = f"{host}-{uuid.uuid4().hex[:8]}"
+        id_file.write_text(wid, encoding="utf-8")
+        return wid
+
     def get_configuration_diagnostics(self) -> Dict[str, Any]:
-        drive_path = self.GOOGLE_DRIVE_ARCHIVE_PATH
-        drive_path_exists = bool(drive_path and Path(drive_path).exists())
         return {
             "app_name": self.APP_NAME,
             "app_env": self.APP_ENV,
             "version": self.VERSION,
             "host": self.HOST,
             "port": self.PORT,
+            "worker_id": self.get_persistent_worker_id(),
+            "database": {
+                "configured_backend": self.DATABASE_BACKEND,
+                "active_dialect": "postgresql" if self.is_postgresql else "sqlite",
+                "schema": self.DATABASE_SCHEMA if self.is_postgresql else "main",
+                "allow_silent_sqlite_fallback": self.DATABASE_ALLOW_SILENT_SQLITE_FALLBACK,
+            },
             "live_ai_enabled": self.LIVE_AI_ENABLED,
             "free_tier_confirmed": self.FREE_TIER_CONFIRMED,
             "allow_paid_fallback": self.ALLOW_PAID_FALLBACK,
@@ -429,14 +472,19 @@ class Settings(BaseSettings):
                 "max_pending_documents": self.MAX_PENDING_DOCUMENTS,
             },
             "storage": {
+                "temp_storage_path": self.TEMP_STORAGE_PATH,
                 "document_storage_path": self.DOCUMENT_STORAGE_PATH,
                 "cache_storage_path": self.CACHE_STORAGE_PATH,
                 "project_storage_budget_gb": self.PROJECT_STORAGE_BUDGET_GB,
                 "max_document_size_mb": self.MAX_DOCUMENT_SIZE_MB,
-                "google_drive_archive_enabled": self.GOOGLE_DRIVE_ARCHIVE_ENABLED,
-                "google_drive_path_configured": bool(drive_path),
-                "google_drive_path_accessible": drive_path_exists,
-                "archive_delete_local_after_upload": self.ARCHIVE_DELETE_LOCAL_AFTER_UPLOAD,
+                "supabase_url_configured": bool(self.SUPABASE_URL),
+                "supabase_temp_storage_enabled": self.SUPABASE_TEMP_STORAGE_ENABLED,
+                "supabase_temp_storage_bucket": self.SUPABASE_TEMP_STORAGE_BUCKET,
+                "document_retention_mode": self.DOCUMENT_RETENTION_MODE,
+                "delete_temp_documents_after_verification": self.DELETE_TEMP_DOCUMENTS_AFTER_VERIFICATION,
+                "delete_local_temp_files": self.DELETE_LOCAL_TEMP_FILES,
+                "require_evidence_persistence_before_delete": self.REQUIRE_EVIDENCE_PERSISTENCE_BEFORE_DELETE,
+                "require_source_review_release_before_delete": self.REQUIRE_SOURCE_REVIEW_RELEASE_BEFORE_DELETE,
             },
             "validation": {
                 "require_human_approval": self.REQUIRE_HUMAN_APPROVAL,
@@ -449,6 +497,7 @@ class Settings(BaseSettings):
 settings = Settings()
 
 for _dir in [
+    settings.TEMP_STORAGE_PATH,
     settings.DOCUMENT_STORAGE_PATH,
     settings.CACHE_STORAGE_PATH,
     settings.LOG_STORAGE_PATH,

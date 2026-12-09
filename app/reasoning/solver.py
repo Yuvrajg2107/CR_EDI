@@ -59,7 +59,8 @@ def evaluate_model_spec(
         norm_base, conv_base, checks = validate_model_applicability(
             spec, baseline_inputs, context=context, approved_only=approved_only
         )
-        base_out = _eval_compiled(expr, norm_base)
+        const_vals = {k: q.value for k, q in spec.constants.items()}
+        base_out = _eval_compiled(expr, {**const_vals, **norm_base})
         base_qty = QuantityValue(value=base_out, unit=spec.output.unit)
         norm_qty_map = {
             inp.symbol: QuantityValue(value=norm_base[inp.symbol], unit=inp.unit)
@@ -76,7 +77,7 @@ def evaluate_model_spec(
             norm_chg, conv_chg, checks_chg = validate_model_applicability(
                 spec, changed_inputs, context=context, approved_only=approved_only
             )
-            chg_out = _eval_compiled(expr, norm_chg)
+            chg_out = _eval_compiled(expr, {**const_vals, **norm_chg})
             changed_qty = QuantityValue(value=chg_out, unit=spec.output.unit)
             delta_val = chg_out - base_out
             delta_qty = QuantityValue(value=delta_val, unit=spec.output.unit)
@@ -174,7 +175,8 @@ def solve_for_unknown(
     # 3. Compile expression and substitute knowns
     allowed_syms = {spec.output.symbol} | {i.symbol for i in spec.inputs} | set(spec.constants.keys())
     rhs_expr = validate_and_compile_expression(spec.rhs_expression, allowed_syms)
-    sym_subs = {sp.Symbol(k, real=True): float(v) for k, v in norm_known.items()}
+    sym_subs = {sp.Symbol(k, real=True): float(q.value) for k, q in spec.constants.items()}
+    sym_subs.update({sp.Symbol(k, real=True): float(v) for k, v in norm_known.items()})
     rhs_1d = rhs_expr.subs(sym_subs)
     x_sym = sp.Symbol(unknown_spec.symbol, real=True)
 

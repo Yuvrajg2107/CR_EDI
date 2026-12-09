@@ -25,7 +25,6 @@ from app.models.database import (
     ResearchHistoryModel,
 )
 from app.models.schemas import EngineeringLayer
-from app.storage.archive_manager import archive_manager
 
 
 class SimClock:
@@ -268,20 +267,14 @@ def test_no_duplicate_scheduler_lease(sim_db):
 
 
 def test_simulated_24h_continuous_scheduler(sim_db, tmp_path, monkeypatch):
-    """Simulate 24 hours (48 x 30-minute cycles) under 16 effective RPD + Google Drive archiving."""
+    """Simulate 24 hours (48 x 30-minute cycles) under 16 effective RPD + temporary storage lifecycle."""
     clock = SimClock(datetime.datetime(2026, 12, 3, 0, 0, 0))
     monkeypatch.setattr(config.settings, "GEMINI_FORGER_REQUESTS_PER_MINUTE", 5)
     monkeypatch.setattr(config.settings, "GEMINI_FORGER_REQUESTS_PER_DAY", 20)
     monkeypatch.setattr(config.settings, "API_QUOTA_SAFETY_RESERVE_PERCENT", 20)  # 16 effective RPD
     monkeypatch.setattr(config.settings, "BACKGROUND_AGENT_PROVIDER", "gemini")
 
-    # Configure isolated Google Drive sync folder for archiving during quota exhaustion
-    drive_dir = tmp_path / "gdrive_sim"
-    drive_dir.mkdir()
-    monkeypatch.setattr(config.settings, "GOOGLE_DRIVE_ARCHIVE_ENABLED", True)
-    monkeypatch.setattr(config.settings, "GOOGLE_DRIVE_ARCHIVE_PATH", str(drive_dir))
-
-    # Seed one local PDF/text document ready for archiving + extraction
+    # Seed one local PDF/text document ready for temporary upload + extraction
     local_doc = tmp_path / "gan_sim.txt"
     local_doc.write_text("Gallium Nitride exhibits a wide bandgap of 3.4 eV.", encoding="utf-8")
     with sim_db() as db:
@@ -292,11 +285,12 @@ def test_simulated_24h_continuous_scheduler(sim_db, tmp_path, monkeypatch):
                 source_category="category1_papers",
                 source_name="arXiv",
                 file_path=str(local_doc),
+                file_size=local_doc.stat().st_size,
                 checksum="simhash1",
                 download_status="DOWNLOADED",
                 processing_status="PROCESSED",
                 extraction_status="PENDING",
-                archive_status="LOCAL_ONLY",
+                archive_status="TEMP_PENDING",
                 extracted_text_preview="Gallium Nitride exhibits a wide bandgap of 3.4 eV.",
             )
         )
@@ -342,9 +336,9 @@ def test_simulated_24h_continuous_scheduler(sim_db, tmp_path, monkeypatch):
 
     assert cycles_run == 48
     with sim_db() as db:
-        # Google Drive archiving succeeded independently of AI quota
+        # Temp upload succeeded independently of AI quota
         doc = db.query(DocumentRecord).filter(DocumentRecord.id == "sim-doc-1").first()
-        assert doc.archive_status == "STAGED_IN_SYNC_FOLDER"
+        assert doc.temp_storage_key is not None
         # Daily FORGER reservations never exceeded 16 effective RPD
         assert db.query(QuotaReservationModel).count() <= 16
         assert db.query(ResearchHistoryModel).count() == 48

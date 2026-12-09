@@ -14,7 +14,7 @@ from app.document_processing.extractors import (
     compute_sha256,
 )
 from app.models.database import DocumentRecord, utcnow
-from app.storage.archive_manager import archive_manager
+from app.storage.temp_storage import temp_storage
 
 
 class DocumentPipeline:
@@ -135,7 +135,6 @@ class DocumentPipeline:
             if existing:
                 logger.info(f"Duplicate document detected (SHA-256: {checksum[:10]}). Reusing existing record.")
                 local_path.unlink(missing_ok=True)
-                archive_manager.ensure_document_archived(existing, db)
                 return existing
 
             extracted = self.process_file(local_path)
@@ -164,7 +163,8 @@ class DocumentPipeline:
                 processing_status="PROCESSED" if extracted and extracted.text else "NEEDS_REVIEW",
                 extraction_status="PENDING",
                 validation_status="PENDING",
-                archive_status="LOCAL_ONLY",
+                archive_status="TEMP_PENDING",
+                lifecycle_status="DOWNLOADED",
                 retrieval_date=utcnow(),
                 full_text_path=str(full_text_path) if full_text_path.exists() else None,
                 extracted_text_preview=extracted.text[:2000] if extracted else None,
@@ -172,7 +172,12 @@ class DocumentPipeline:
             db.add(doc_record)
             db.commit()
             db.refresh(doc_record)
-            archive_manager.ensure_document_archived(doc_record, db)
+            try:
+                temp_storage.upload_temp_document(doc_record, local_path, db)
+            except Exception as upload_exc:
+                logger.warning(f"Temporary Supabase upload deferred for {doc_record.id}: {upload_exc}")
+                doc_record.lifecycle_status = "TEMP_UPLOAD_PENDING"
+                db.commit()
             return doc_record
 
         except Exception as exc:

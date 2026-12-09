@@ -31,6 +31,8 @@ def quota_env(tmp_path):
 def test_fail_closed_blank_keys_and_disabled_live_mode():
     s = Settings(
         _env_file=None,
+        CONVERSATIONAL_AGENT_PROVIDER="gemini",
+        BACKGROUND_AGENT_PROVIDER="gemini",
         GEMINI_API_KEY="",
         GEMINI_CHAT_API_KEY="",
         GEMINI_FORGER_API_KEY="",
@@ -56,6 +58,7 @@ def test_fail_closed_blank_keys_and_disabled_live_mode():
 def test_gemini_blocked_without_verified_quota_limits():
     s = Settings(
         _env_file=None,
+        BACKGROUND_AGENT_PROVIDER="gemini",
         GEMINI_FORGER_API_KEY="AIzaFakeKey1234567890",
         LIVE_AI_ENABLED=True,
         GEMINI_FORGER_FREE_TIER_CONFIRMED=True,

@@ -19,6 +19,17 @@ ADDITIVE_COLUMN_MIGRATIONS: Dict[str, List[Tuple[str, str]]] = {
         ("extraction_method", "VARCHAR(60)"),
         ("validation_status", "VARCHAR(50) DEFAULT 'PENDING'"),
         ("full_text_path", "VARCHAR(500)"),
+        ("temp_storage_bucket", "VARCHAR(120)"),
+        ("temp_storage_key", "VARCHAR(500)"),
+        ("lifecycle_status", "VARCHAR(60) DEFAULT 'DISCOVERED'"),
+        ("source_review_released", "BOOLEAN DEFAULT FALSE"),
+        ("source_review_released_by", "VARCHAR(120)"),
+        ("source_review_released_at", "DATETIME"),
+        ("temp_uploaded_at", "DATETIME"),
+        ("temp_deleted_at", "DATETIME"),
+        ("local_deleted_at", "DATETIME"),
+        ("cleanup_error", "TEXT"),
+        ("cleanup_attempts", "INTEGER DEFAULT 0"),
     ],
     "processing_jobs": [
         ("agent_role", "VARCHAR(80)"),
@@ -100,18 +111,25 @@ def run_safe_migrations(engine: Engine) -> List[str]:
     Apply additive non-destructive migrations on existing tables without touching existing rows.
     Returns list of applied migration descriptions.
     """
+    from app.core.config import settings
+
     applied: List[str] = []
     inspector = inspect(engine)
-    existing_tables = set(inspector.get_table_names())
+    is_pg = engine.dialect.name == "postgresql"
+    pg_schema = (settings.DATABASE_SCHEMA or "chainreaction") if is_pg else None
+    existing_tables = set(inspector.get_table_names(schema=pg_schema))
 
     with engine.begin() as conn:
         for table_name, columns in ADDITIVE_COLUMN_MIGRATIONS.items():
             if table_name not in existing_tables:
                 continue
-            existing_cols = {c["name"] for c in inspector.get_columns(table_name)}
+            existing_cols = {c["name"] for c in inspector.get_columns(table_name, schema=pg_schema)}
             for col_name, col_ddl in columns:
                 if col_name not in existing_cols:
-                    stmt = f'ALTER TABLE "{table_name}" ADD COLUMN "{col_name}" {col_ddl}'
+                    ddl = col_ddl
+                    if is_pg:
+                        ddl = ddl.replace("DATETIME", "TIMESTAMP").replace("BOOLEAN DEFAULT 0", "BOOLEAN DEFAULT FALSE")
+                    stmt = f'ALTER TABLE "{table_name}" ADD COLUMN "{col_name}" {ddl}'
                     conn.execute(text(stmt))
                     msg = f"{table_name}.{col_name}"
                     applied.append(msg)

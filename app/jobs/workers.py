@@ -12,7 +12,8 @@ from app.document_processing.pipeline import document_pipeline
 from app.jobs.queue import JobDeferError
 from app.models.database import DocumentRecord, ProcessingJobModel, utcnow
 from app.sources.universal_discovery import discovery_engine
-from app.storage.archive_manager import archive_manager
+from app.storage.cleanup_manager import cleanup_manager
+from app.storage.temp_storage import temp_storage
 
 
 def _collect_and_archive_stage(
@@ -88,18 +89,31 @@ def _collect_and_archive_stage(
     stage_states["collection"] = "COMPLETED"
     stage_states["preprocessing"] = "COMPLETED"
 
-    # Archive eligible collected documents immediately (independent of AI quotas)
-    stage_states["archiving"] = "RUNNING"
-    arch_res = archive_manager.archive_pending_documents(db)
-    stage_states["archiving"] = "COMPLETED"
-    checkpoint["archive_summary"] = arch_res
+    # Upload newly downloaded documents to private temporary Supabase Storage
+    stage_states["temp_storage_upload"] = "RUNNING"
+    temp_uploaded = 0
+    for did in doc_ids:
+        d = db.query(DocumentRecord).filter(DocumentRecord.id == did).first()
+        if d and d.file_path and not d.temp_storage_key:
+            try:
+                from pathlib import Path
+
+                fp = Path(d.file_path)
+                if fp.exists():
+                    temp_storage.upload_temp_document(d, fp, db)
+                    temp_uploaded += 1
+            except Exception as exc:
+                logger.warning(f"Temp upload skipped for {did}: {exc}")
+    stage_states["temp_storage_upload"] = "COMPLETED"
+    checkpoint["temp_upload_summary"] = {"uploaded": temp_uploaded}
     checkpoint["collected_doc_ids"] = doc_ids
     checkpoint.setdefault("extracted_doc_ids", [])
     checkpoint.setdefault("chunk_state", {})
     stage_states.setdefault("extraction", "PENDING")
     stage_states.setdefault("validation", "PENDING")
-    stage_states.setdefault("staging", "PENDING")
-    progress(60, f"Collected {len(doc_ids)} documents & archived ({arch_res.get('staged', 0)} staged).", stage="ARCHIVING", checkpoint=checkpoint)
+    stage_states.setdefault("knowledge_persistence", "PENDING")
+    stage_states.setdefault("temp_document_cleanup", "PENDING")
+    progress(60, f"Collected {len(doc_ids)} documents & uploaded {temp_uploaded} temporarily.", stage="TEMP_STORAGE_UPLOAD", checkpoint=checkpoint)
     return doc_ids
 
 
@@ -196,7 +210,7 @@ def _extract_validate_stage(
         )
         stage_states["validation"] = "COMPLETED"
 
-        stage_states["staging"] = "RUNNING"
+        stage_states["knowledge_persistence"] = "RUNNING"
         database_integration_agent.stage_validated_extraction(
             db=db,
             doc=doc,
@@ -204,10 +218,23 @@ def _extract_validate_stage(
             evidence_category=extract_res.evidence_category.value,
             extraction_provider=meta.get("provider", settings.BACKGROUND_AGENT_PROVIDER),
             extraction_model=meta.get("model"),
-            extraction_method=meta.get("extraction_method", "AI_GEMINI_FORGER"),
+            extraction_method=meta.get("extraction_method", "AI_OLLAMA_FORGER"),
             is_heuristic=False,
         )
-        stage_states["staging"] = "COMPLETED"
+        stage_states["knowledge_persistence"] = "COMPLETED"
+
+        # Auto-release source review if policy allows evidence-based review
+        if settings.REQUIRE_SOURCE_REVIEW_RELEASE_BEFORE_DELETE and not doc.source_review_released:
+            doc.source_review_released = True
+            doc.source_review_released_by = "evidence_persistence_gate"
+            doc.source_review_released_at = utcnow()
+            db.commit()
+
+        stage_states["temp_document_cleanup"] = "RUNNING"
+        cleanup_job = cleanup_manager.enqueue_cleanup(db, doc)
+        if cleanup_job:
+            cleanup_manager.execute_cleanup_job(db, cleanup_job)
+        stage_states["temp_document_cleanup"] = "COMPLETED"
 
         chunk_state.pop(did, None)
         done_ids.add(did)

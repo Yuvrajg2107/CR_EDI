@@ -13,5 +13,11 @@ __pycache__/
 *.db
 *.db-shm
 *.db-wal
+backups/postgresql/
+backups/supabase_migration_pre/
+storage/temp/
+storage/cache/
+storage/documents/
+storage/.worker_id
 storage/logs/
 *.log

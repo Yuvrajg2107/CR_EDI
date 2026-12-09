@@ -1,20 +1,32 @@
-"""Consistent SQLite Database Snapshot Backup and Restoration Service."""
+"""Database Backup and Portable Knowledge Graph Export Service (No Google Drive)."""
+
+from __future__ import annotations
 
 import datetime
+import json
+import os
 import shutil
 import sqlite3
+import subprocess
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 from sqlalchemy.orm import Session
+
 from app.core.config import settings
 from app.core.logging_config import logger
 from app.document_processing.extractors import compute_sha256
-from app.models.database import DatabaseBackupModel, utcnow
-from app.storage.archive_manager import archive_manager
+from app.models.database import (
+    DatabaseBackupModel,
+    ExtractedEntityModel,
+    ExtractedPropertyModel,
+    ExtractedRelationshipModel,
+    MathematicalModelModel,
+    utcnow,
+)
 
 
 class DatabaseBackupService:
-    """Creates consistent SQLite online backups outside synchronized folders, then optionally archives snapshots."""
+    """Creates consistent PostgreSQL (pg_dump) or SQLite backups in a local protected directory."""
 
     def __init__(self, backup_dir: Optional[str] = None):
         self.backup_dir = Path(backup_dir or settings.DATABASE_BACKUP_PATH)
@@ -33,6 +45,87 @@ class DatabaseBackupService:
         source_db_path: Optional[Path] = None,
         tag: str = "manual",
     ) -> DatabaseBackupModel:
+        if settings.is_postgresql and source_db_path is None:
+            return self._create_postgresql_backup(db, tag=tag)
+        return self._create_sqlite_backup(db, source_db_path=source_db_path, tag=tag)
+
+    def _create_postgresql_backup(self, db: Session, tag: str = "manual") -> DatabaseBackupModel:
+        ts = utcnow().strftime("%Y%m%d_%H%M%S")
+        pg_dump = shutil.which("pg_dump")
+        schema = settings.DATABASE_SCHEMA or "chainreaction"
+
+        if pg_dump:
+            filename = f"chainreaction_pg_{tag}_{ts}.sql"
+            dest_path = self.backup_dir / filename
+            pg_url = settings.DATABASE_URL.replace("postgresql+psycopg://", "postgresql://", 1)
+            cmd = [
+                pg_dump,
+                "--dbname",
+                pg_url,
+                "--schema",
+                schema,
+                "--no-owner",
+                "--no-privileges",
+                "--file",
+                str(dest_path),
+            ]
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+            if res.returncode != 0 or not dest_path.exists():
+                raise RuntimeError(f"pg_dump failed (code {res.returncode}): {res.stderr.strip()}")
+            integrity_label = "pg_dump_ok"
+        else:
+            # Pure-Python psycopg logical backup when pg_dump binary is not installed locally
+            import psycopg
+            filename = f"chainreaction_pg_{tag}_{ts}.json"
+            dest_path = self.backup_dir / filename
+            pg_url = settings.DATABASE_URL.replace("postgresql+psycopg://", "postgresql://", 1)
+            dump_payload: Dict[str, Any] = {
+                "exported_at": utcnow().isoformat(),
+                "schema": schema,
+                "format": "psycopg_logical_json_v1",
+                "tables": {},
+            }
+            with psycopg.connect(pg_url, connect_timeout=15) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "SELECT tablename FROM pg_tables WHERE schemaname = %s ORDER BY tablename",
+                        (schema,),
+                    )
+                    tables = [r[0] for r in cur.fetchall()]
+                    for tbl in tables:
+                        cur.execute(f'SELECT * FROM "{schema}"."{tbl}"')
+                        cols = [d.name for d in cur.description]
+                        rows = []
+                        for row in cur.fetchall():
+                            rows.append({c: (v.isoformat() if hasattr(v, "isoformat") else v) for c, v in zip(cols, row)})
+                        dump_payload["tables"][tbl] = rows
+            dest_path.write_text(json.dumps(dump_payload, indent=2), encoding="utf-8")
+            integrity_label = "psycopg_json_ok"
+
+        checksum = compute_sha256(dest_path)
+        size = dest_path.stat().st_size
+        record = DatabaseBackupModel(
+            filename=filename,
+            local_path=str(dest_path),
+            archive_path=None,
+            sha256_checksum=checksum,
+            file_size=size,
+            integrity_check=integrity_label,
+            archive_status="LOCAL_PROTECTED_BACKUP",
+        )
+        db.add(record)
+        db.commit()
+        db.refresh(record)
+        self._enforce_retention()
+        logger.info(f"Created PostgreSQL logical backup '{filename}' ({integrity_label}, size={size} bytes)")
+        return record
+
+    def _create_sqlite_backup(
+        self,
+        db: Session,
+        source_db_path: Optional[Path] = None,
+        tag: str = "manual",
+    ) -> DatabaseBackupModel:
         src_path = source_db_path or self._resolve_sqlite_path(settings.DATABASE_URL)
         if not src_path or not src_path.exists():
             raise FileNotFoundError(f"SQLite database file not found: {src_path}")
@@ -41,7 +134,6 @@ class DatabaseBackupService:
         filename = f"chainreaction_{tag}_{ts}.db"
         dest_path = self.backup_dir / filename
 
-        # Consistent online snapshot via sqlite3.Connection.backup()
         src_conn = sqlite3.connect(f"file:{src_path}?mode=ro", uri=True)
         dst_conn = sqlite3.connect(str(dest_path))
         try:
@@ -50,7 +142,6 @@ class DatabaseBackupService:
             dst_conn.close()
             src_conn.close()
 
-        # Verify snapshot integrity
         chk_conn = sqlite3.connect(str(dest_path))
         try:
             integrity = chk_conn.execute("PRAGMA integrity_check").fetchone()[0]
@@ -59,42 +150,24 @@ class DatabaseBackupService:
 
         checksum = compute_sha256(dest_path)
         size = dest_path.stat().st_size
-
-        archive_rec = archive_manager.archive_file(
-            local_file=dest_path,
-            subdir="07_Database_Backups",
-            artifact_type="DATABASE_BACKUP",
-            db=db,
-            target_filename=filename,
-        )
-
         record = DatabaseBackupModel(
             filename=filename,
             local_path=str(dest_path),
-            archive_path=archive_rec.archive_full_path,
+            archive_path=None,
             sha256_checksum=checksum,
             file_size=size,
             integrity_check=integrity,
-            archive_status=archive_rec.status,
+            archive_status="LOCAL_PROTECTED_BACKUP",
         )
         db.add(record)
         db.commit()
         db.refresh(record)
-
         self._enforce_retention()
-        logger.info(f"Created database backup '{filename}' (integrity={integrity}, size={size} bytes)")
+        logger.info(f"Created SQLite backup '{filename}' (integrity={integrity}, size={size} bytes)")
         return record
 
     def export_portable_kg_snapshot(self, db: Session, tag: str = "manual") -> Dict[str, Any]:
-        """Export approved six-layer Knowledge Graph & models as portable JSON and stage to Drive sync folder."""
-        import json
-        from app.models.database import (
-            ExtractedEntityModel,
-            ExtractedPropertyModel,
-            ExtractedRelationshipModel,
-            MathematicalModelModel,
-        )
-
+        """Export approved six-layer Knowledge Graph & models as portable JSON."""
         ts = utcnow().strftime("%Y%m%d_%H%M%S")
         filename = f"chainreaction_kg_export_{tag}_{ts}.json"
         dest_path = self.backup_dir / filename
@@ -113,18 +186,10 @@ class DatabaseBackupService:
             "mathematical_models": [{"id": m.id, "model_name": m.model_name, "equation": m.equation} for m in mods],
         }
         dest_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-        archive_rec = archive_manager.archive_file(
-            local_file=dest_path,
-            subdir="07_Database_Backups",
-            artifact_type="KG_JSON_EXPORT",
-            db=db,
-            target_filename=filename,
-        )
         return {
             "filename": filename,
             "local_path": str(dest_path),
-            "archive_path": archive_rec.archive_full_path,
-            "archive_status": archive_rec.status,
+            "sha256_checksum": compute_sha256(dest_path),
             "entities_count": len(ents),
             "relationships_count": len(rels),
             "models_count": len(mods),
@@ -133,16 +198,17 @@ class DatabaseBackupService:
     def _enforce_retention(self) -> int:
         cutoff = utcnow() - datetime.timedelta(days=max(1, settings.DATABASE_BACKUP_RETENTION_DAYS))
         removed = 0
-        for f in self.backup_dir.glob("chainreaction_*.db"):
-            mtime = datetime.datetime.fromtimestamp(f.stat().st_mtime, tz=datetime.timezone.utc).replace(tzinfo=None)
-            if mtime < cutoff:
-                f.unlink(missing_ok=True)
-                removed += 1
+        for pattern in ("chainreaction_*.db", "chainreaction_pg_*.sql"):
+            for f in self.backup_dir.glob(pattern):
+                mtime = datetime.datetime.fromtimestamp(f.stat().st_mtime, tz=datetime.timezone.utc).replace(tzinfo=None)
+                if mtime < cutoff:
+                    f.unlink(missing_ok=True)
+                    removed += 1
         return removed
 
     @staticmethod
     def restore_backup(backup_path: Path, target_db_path: Path) -> Dict[str, Any]:
-        """Restore a verified snapshot to target_db_path after integrity verification."""
+        """Restore a verified SQLite snapshot to an isolated target_db_path."""
         if not backup_path.exists():
             raise FileNotFoundError(f"Backup file not found: {backup_path}")
         chk = sqlite3.connect(str(backup_path))
@@ -150,22 +216,26 @@ class DatabaseBackupService:
             integrity = chk.execute("PRAGMA integrity_check").fetchone()[0]
         finally:
             chk.close()
-        if integrity != "ok":
-            raise ValueError(f"Backup failed integrity_check: {integrity}")
-
+        if str(integrity).lower() != "ok":
+            raise ValueError(f"Backup integrity check failed: {integrity}")
         target_db_path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(backup_path, target_db_path)
-        return {"restored_to": str(target_db_path), "integrity_check": integrity}
+        return {"restored": True, "target": str(target_db_path), "integrity": integrity}
 
-    def list_backups(self, db: Session, limit: int = 20) -> List[Dict[str, Any]]:
-        rows = db.query(DatabaseBackupModel).order_by(DatabaseBackupModel.created_at.desc()).limit(limit).all()
+    @staticmethod
+    def list_backups(db: Session, limit: int = 20) -> list:
+        rows = (
+            db.query(DatabaseBackupModel)
+            .order_by(DatabaseBackupModel.created_at.desc())
+            .limit(limit)
+            .all()
+        )
         return [
             {
                 "id": r.id,
                 "filename": r.filename,
                 "local_path": r.local_path,
-                "archive_path": r.archive_path,
-                "sha256_prefix": r.sha256_checksum[:12],
+                "sha256_checksum": r.sha256_checksum,
                 "file_size": r.file_size,
                 "integrity_check": r.integrity_check,
                 "archive_status": r.archive_status,
@@ -175,5 +245,5 @@ class DatabaseBackupService:
         ]
 
 
-database_backup_service = DatabaseBackupService()
-
+backup_service = DatabaseBackupService()
+database_backup_service = backup_service

@@ -13,12 +13,11 @@ from app.ai.schemas import AIResponse, AIToolCall
 from app.database.session import init_db
 from app.models.database import ExtractedEntityModel
 from app.reports.report_generator import InnovationReportGenerator
-from app.storage.archive_manager import ArchiveManager
 from app.storage.backup_service import DatabaseBackupService
+from app.storage.temp_storage import TempStorageService
 
 
-def test_archive_missing_drive_and_drive_staging(tmp_path, monkeypatch):
-    from app.core import config
+def test_temp_storage_and_backup_restore(tmp_path):
     db_file = tmp_path / "storage_test.db"
     eng = create_engine(f"sqlite:///{db_file}", connect_args={"check_same_thread": False})
     init_db(eng)
@@ -27,40 +26,34 @@ def test_archive_missing_drive_and_drive_staging(tmp_path, monkeypatch):
     sample = tmp_path / "paper.txt"
     sample.write_text("GaN bandgap 3.4 eV", encoding="utf-8")
 
-    # 1. Missing Drive path -> LOCAL_CREATED fallback
-    monkeypatch.setattr(config.settings, "GOOGLE_DRIVE_ARCHIVE_ENABLED", False)
-    monkeypatch.setattr(config.settings, "GOOGLE_DRIVE_ARCHIVE_PATH", None)
-    mgr = ArchiveManager()
     with Session() as db:
-        rec1 = mgr.archive_file(sample, "01_Research_Papers", "PAPER", db)
-        assert rec1.status == "LOCAL_CREATED"
+        from app.models.database import DocumentRecord
+        doc = DocumentRecord(
+            id="doc-temp-1",
+            title="GaN Paper",
+            source_category="category1_papers",
+            source_name="arXiv",
+            file_path=str(sample),
+            file_size=sample.stat().st_size,
+            download_status="DOWNLOADED",
+            processing_status="PROCESSED",
+        )
+        db.add(doc)
+        db.commit()
 
-        # 2. Configured Drive sync folder -> STAGED_IN_SYNC_FOLDER + duplicate prevented
-        drive_dir = tmp_path / "MockGoogleDrive"
-        drive_dir.mkdir()
-        monkeypatch.setattr(config.settings, "GOOGLE_DRIVE_ARCHIVE_ENABLED", True)
-        monkeypatch.setattr(config.settings, "GOOGLE_DRIVE_ARCHIVE_PATH", str(drive_dir))
+        svc = TempStorageService()
+        up = svc.upload_temp_document(doc, sample, db)
+        assert up["uploaded"] is True
+        assert doc.temp_storage_key == f"research/doc-temp-1/{doc.checksum}.txt"
+        assert doc.lifecycle_status == "TEMP_STORED"
 
-        rec2 = mgr.archive_file(sample, "01_Research_Papers", "PAPER", db)
-        assert rec2.status == "STAGED_IN_SYNC_FOLDER"
-        assert Path(rec2.archive_full_path).exists()
-        assert (drive_dir / "ChainReaction_Innovation_Storage" / "storage_manifest.json").exists()
-
-        rec_dup = mgr.archive_file(sample, "01_Research_Papers", "PAPER", db)
-        assert rec_dup.id == rec2.id
-
-        # 2b. Verify get_drive_root avoids double-nesting when path already ends with ChainReaction_Innovation_Storage
-        nested_target = drive_dir / "ChainReaction_Innovation_Storage"
-        monkeypatch.setattr(config.settings, "GOOGLE_DRIVE_ARCHIVE_PATH", str(nested_target))
-        assert mgr.get_drive_root() == nested_target
-
-        # 3. Consistent DB backup & isolated restore
+        # Consistent DB backup & isolated restore
         bkp_svc = DatabaseBackupService(backup_dir=str(tmp_path / "backups"))
         bkp_rec = bkp_svc.create_backup(db, source_db_path=db_file, tag="test")
         assert bkp_rec.integrity_check == "ok"
         restored = tmp_path / "restored.db"
         res = bkp_svc.restore_backup(Path(bkp_rec.local_path), restored)
-        assert res["integrity_check"] == "ok"
+        assert res["integrity"] == "ok"
         assert restored.exists()
     eng.dispose()
 

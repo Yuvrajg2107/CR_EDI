@@ -1,2 +1,1 @@
-"""Storage, Google Drive Archive, and Consistent Database Backup Services."""
-
+"""Temporary Supabase Storage, Safe Cleanup, and Database Backup Services."""

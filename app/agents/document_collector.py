@@ -8,7 +8,6 @@ from app.core.logging_config import logger
 from app.document_processing.pipeline import document_pipeline
 from app.models.database import DocumentRecord, utcnow
 from app.sources.base import SearchResultItem
-from app.storage.archive_manager import archive_manager
 
 
 class DocumentCollectionAgent:
@@ -85,7 +84,6 @@ class DocumentCollectionAgent:
                     existing = db.query(DocumentRecord).filter(DocumentRecord.url == item.url).first()
                 if existing:
                     doc_record = existing
-                    archive_manager.ensure_document_archived(doc_record, db)
                 else:
                     doc_record = DocumentRecord(
                         title=item.title[:500],

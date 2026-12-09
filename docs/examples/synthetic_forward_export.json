@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "request_id": "5a164966-716e-4bf2-b8c3-cc254df9d58e",
+  "request_id": "af0dcc82-d4fb-4642-b6be-d24005ad79c8",
   "scenario_id": "fixture-forward-01",
   "graph_snapshot_id": "snap-77b45373c0963e20",
   "direction": "forward",
@@ -301,7 +301,7 @@
     "max_hops": 6,
     "max_paths": 10,
     "max_frontier": 200,
-    "elapsed_ms": 47.0,
+    "elapsed_ms": 31.0,
     "structural_links_excluded": 1
   }
 }

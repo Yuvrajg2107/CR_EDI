@@ -451,16 +451,16 @@
       <div id="reviews-container" class="space-y-3"></div>
     </section>
 
-    <!-- 13. GOOGLE DRIVE & STORAGE TAB -->
+    <!-- 13. SUPABASE STORAGE & BACKUPS TAB -->
     <section id="view-storage" class="view-panel hidden space-y-4">
       <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h2 class="text-base font-semibold text-white">Google Drive Archive &amp; Database Backup Status</h2>
-          <p class="text-xs text-slate-400">Live SQLite DB remains outside synchronized folders; consistent snapshots are archived safely.</p>
+          <h2 class="text-base font-semibold text-white">Temporary Supabase Storage &amp; Database Backup Status</h2>
+          <p class="text-xs text-slate-400">Authoritative knowledge is stored in Supabase PostgreSQL; source documents are temporary and auto-deleted after verified extraction.</p>
         </div>
         <div class="flex gap-2 text-xs">
           <button onclick="createBackupNow()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded font-semibold">Create DB Backup</button>
-          <button onclick="archivePendingNow()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded font-semibold">Archive Pending Docs</button>
+          <button onclick="cleanupPendingNow()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded font-semibold">Run Temp Cleanup</button>
         </div>
       </div>
       <div id="storage-status-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"></div>
@@ -875,7 +875,8 @@
           ['Source Discovery', s.source_discovery_status],
           ['Discovered Docs', s.documents_discovered],
           ['Downloaded', s.documents_downloaded],
-          ['Archived (Drive)', s.documents_archived],
+          ['Temp Stored', s.documents_temp_stored],
+          ['Temp Deleted', s.documents_temp_deleted],
           ['Preprocessed', s.documents_preprocessed],
           ['Awaiting Extraction', s.documents_awaiting_extraction],
           ['Extracting Now', s.documents_currently_extracting],
@@ -1290,34 +1291,33 @@
     }
 
     async function loadStorage() {
-      const res = await fetch('/api/v1/storage/status');
+      const [res, wRes] = await Promise.all([
+        fetch('/api/v1/storage/status'),
+        fetch('/api/v1/workers/status'),
+      ]);
       const data = await res.json();
-      const a = data.archive;
-      const s = a.storage;
+      const wData = wRes.ok ? await wRes.json() : { workers: [] };
+      const s = data.temp_storage || {};
+      const c = data.cleanup_preview || {};
       const box = document.getElementById('storage-status-container');
-      const errHtml = (a.recent_errors && a.recent_errors.length)
-        ? `<div class="bg-rose-950/60 border border-rose-700/40 p-2 rounded text-rose-300 mt-2"><strong>Recent Archive Errors:</strong><br>${a.recent_errors.map(e => `${escapeHtml(e.local_path)}: ${escapeHtml(e.error_message)}`).join('<br>')}</div>`
-        : '';
-      const recHtml = (a.recent_records && a.recent_records.length)
-        ? a.recent_records.slice(0, 6).map(r => `<div class="bg-slate-900 p-1.5 rounded flex justify-between text-[11px]"><span class="truncate max-w-xs">${escapeHtml(r.archive_relative_path)}</span><span class="text-cyan-300 font-mono">${escapeHtml(r.status)} (${escapeHtml(r.sha256_prefix)})</span></div>`).join('')
-        : '<div class="text-slate-400">No archive records yet.</div>';
+      const workersHtml = (wData.workers && wData.workers.length)
+        ? wData.workers.map(w => `<div class="bg-slate-900 p-1.5 rounded flex justify-between text-[11px]"><span class="font-mono text-cyan-300">${escapeHtml(w.worker_id)}</span><span>${escapeHtml(w.status)} (${escapeHtml(w.ollama_model || 'ollama')})</span></div>`).join('')
+        : `<div class="text-slate-400">Local worker: <span class="font-mono">${escapeHtml(wData.local_worker_id || 'local')}</span></div>`;
       box.innerHTML = `
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2">
-          <h3 class="text-sm font-semibold text-white">Local &amp; Google Drive Archive Status</h3>
-          <div>Local Storage: <span class="font-mono text-cyan-300">${s.local_mb} MB (${s.local_files} files)</span></div>
-          <div>Archive Folder: <span class="font-mono text-slate-300">${escapeHtml(s.archive_root_path || 'Not configured')}</span></div>
-          <div>Archive Enabled: <span class="font-mono">${s.archive_enabled}</span> | Drive Accessible: <span class="font-mono ${s.archive_accessible ? 'text-emerald-400' : 'text-amber-400'}">${s.archive_accessible}</span></div>
-          <div>Eligible Docs: <span class="font-mono">${a.documents_eligible}</span> | Staged in Sync Folder: <span class="font-mono text-emerald-400">${a.documents_staged}</span> | Pending: <span class="font-mono text-amber-300">${a.documents_pending_archive}</span></div>
-          <div>Archive Size: <span class="font-mono">${s.archive_mb} MB (${s.archive_files} files)</span> | Budget: <span class="font-mono">${s.project_storage_budget_gb} GB (${s.budget_used_pct}%)</span></div>
-          <div>Last Archived: <span class="font-mono">${escapeHtml(a.last_successful_archive || 'Never')}</span></div>
-          <div class="text-slate-400 text-[11px]">${escapeHtml(s.entitlement_gb_note)}</div>
-          ${errHtml}
+          <h3 class="text-sm font-semibold text-white">Temporary Supabase Storage Status</h3>
+          <div>Bucket: <span class="font-mono text-cyan-300">${escapeHtml(s.supabase_temp_bucket || 'chainreaction-temp-documents')}</span> (${s.supabase_storage_configured ? '<span class="text-emerald-400">Connected</span>' : '<span class="text-amber-400">Offline/Test</span>'})</div>
+          <div>Occupied Remote: <span class="font-mono text-cyan-300">${s.occupied_mb ?? 0} MB (${s.occupied_pct ?? 0}%)</span> | Local Temp: <span class="font-mono">${s.local_temp_mb ?? 0} MB (${s.local_temp_files ?? 0} files)</span></div>
+          <div>Active Temp Docs: <span class="font-mono">${s.active_temp_documents ?? 0}</span> | Awaiting Release: <span class="font-mono text-amber-300">${s.awaiting_source_release ?? 0}</span></div>
+          <div>Cleanup Pending: <span class="font-mono">${s.cleanup_pending ?? 0}</span> | Failed: <span class="font-mono text-rose-400">${s.cleanup_failed ?? 0}</span> | Deleted: <span class="font-mono text-emerald-400">${s.documents_deleted ?? 0}</span></div>
+          <div>Total Bytes Reclaimed: <span class="font-mono text-emerald-300">${s.total_bytes_reclaimed ?? 0} bytes</span> | Eligible Now: <span class="font-mono">${c.eligible_count ?? 0}</span></div>
+          <div>Retention Mode: <span class="font-mono text-slate-300">${escapeHtml(s.retention_mode || 'delete_after_verified_extraction')}</span></div>
         </div>
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2">
-          <h3 class="text-sm font-semibold text-white">Recent Archive Records &amp; DB Backups (${data.backups.length})</h3>
-          ${recHtml}
-          <div class="pt-2 text-slate-300 font-semibold">Database Backups</div>
-          ${data.backups.length ? data.backups.map(b => `<div class="bg-slate-900 p-2 rounded flex justify-between"><span class="font-mono">${escapeHtml(b.filename)}</span><span class="text-emerald-400">${escapeHtml(b.integrity_check)} (${escapeHtml(b.archive_status)})</span></div>`).join('') : '<div class="text-slate-400">No backups recorded yet.</div>'}
+          <h3 class="text-sm font-semibold text-white">Shared Workers &amp; DB Backups (${(data.backups || []).length})</h3>
+          ${workersHtml}
+          <div class="pt-2 text-slate-300 font-semibold">Protected Database Backups</div>
+          ${(data.backups || []).length ? data.backups.map(b => `<div class="bg-slate-900 p-2 rounded flex justify-between"><span class="font-mono">${escapeHtml(b.filename)}</span><span class="text-emerald-400">${escapeHtml(b.integrity_check)} (${escapeHtml(b.archive_status)})</span></div>`).join('') : '<div class="text-slate-400">No backups recorded yet.</div>'}
         </div>`;
     }
 
@@ -1328,10 +1328,10 @@
       loadStorage();
     }
 
-    async function archivePendingNow() {
-      const res = await fetch('/api/v1/storage/archive-pending', { method: 'POST' });
+    async function cleanupPendingNow() {
+      const res = await fetch('/api/v1/storage/cleanup-pending?dry_run=false', { method: 'POST' });
       const data = await res.json();
-      alert(`Archive result: ${JSON.stringify(data)}`);
+      alert(`Cleanup result: ${JSON.stringify(data)}`);
       loadStorage();
     }
 

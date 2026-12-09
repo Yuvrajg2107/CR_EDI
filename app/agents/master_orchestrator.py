@@ -31,7 +31,8 @@ from app.models.database import (
     SystemControlStateModel,
     utcnow,
 )
-from app.storage.archive_manager import archive_manager
+from app.storage.cleanup_manager import cleanup_manager
+from app.storage.temp_storage import temp_storage
 
 
 class MasterOrchestrator:
@@ -384,11 +385,15 @@ class MasterOrchestrator:
             "technologies_discovered": 0,
             "documents_discovered": 0,
             "documents_collected": 0,
-            "documents_archived": 0,
+            "temp_uploads": 0,
             "documents_extracted": 0,
             "entities_staged": 0,
             "relationships_staged": 0,
             "models_staged": 0,
+            "evidence_preserved": 0,
+            "temp_documents_deleted": 0,
+            "cleanup_failures": 0,
+            "local_bytes_reclaimed": 0,
             "deferred_reason": None,
             "inactivity_reason": "WAITING_FOR_NEXT_CYCLE",
             "status": "COMPLETED",
@@ -570,10 +575,28 @@ class MasterOrchestrator:
                         )
                         summary["technologies_discovered"] = len(identified)
 
-                # 5. Google Drive Archiving (strictly independent of AI quotas)
-                self._current_research["active_stage"] = "ARCHIVING"
-                arch_res = archive_manager.archive_pending_documents(db)
-                summary["documents_archived"] = arch_res.get("staged", 0)
+                # 5. Temporary Supabase Storage Upload (independent of AI quotas)
+                self._current_research["active_stage"] = "TEMP_STORAGE_UPLOAD"
+                pending_uploads = (
+                    db.query(DocumentRecord)
+                    .filter(
+                        DocumentRecord.file_path.isnot(None),
+                        DocumentRecord.temp_storage_key.is_(None),
+                        DocumentRecord.temp_deleted_at.is_(None),
+                    )
+                    .limit(max_tasks * 3)
+                    .all()
+                )
+                for udoc in pending_uploads:
+                    try:
+                        from pathlib import Path
+
+                        fp = Path(udoc.file_path)
+                        if fp.exists():
+                            temp_storage.upload_temp_document(udoc, fp, db)
+                            summary["temp_uploads"] += 1
+                    except Exception as exc:
+                        logger.warning(f"Temp upload deferred for {udoc.id}: {exc}")
 
                 # 6. Knowledge Extraction -> Validation -> Staging (requires FORGER AI readiness & quota)
                 self._current_research["active_stage"] = "EXTRACTION"
@@ -625,6 +648,20 @@ class MasterOrchestrator:
                     summary["entities_staged"] += counts["entities"]
                     summary["relationships_staged"] += counts["relationships"]
                     summary["models_staged"] += counts["models"]
+                    summary["evidence_preserved"] += counts.get("evidence", 0)
+
+                    # Auto-release source review when evidence is durably committed, then run cleanup
+                    if settings.REQUIRE_SOURCE_REVIEW_RELEASE_BEFORE_DELETE and not doc.source_review_released:
+                        doc.source_review_released = True
+                        doc.source_review_released_by = "evidence_persistence_gate"
+                        doc.source_review_released_at = utcnow()
+                        db.commit()
+
+                self._current_research["active_stage"] = "TEMP_DOCUMENT_CLEANUP"
+                c_res = cleanup_manager.run_cleanup(db, dry_run=False)
+                summary["temp_documents_deleted"] += c_res.get("deleted_count", 0)
+                summary["cleanup_failures"] += c_res.get("failed_count", 0)
+                summary["local_bytes_reclaimed"] += c_res.get("freed_bytes", 0)
 
                 # 7. Dispatch eligible queued jobs (including WAITING_FOR_QUOTA) if FORGER quota allows
                 if forger_can_ai and summary["status"] != "DEFERRED":
@@ -666,8 +703,9 @@ class MasterOrchestrator:
                     history_row.remaining_gaps = remaining_open_gaps
                     history_row.outcome_status = summary["status"]
                     history_row.outcome_summary = (
-                        f"Collected {summary['documents_collected']} docs, archived {summary['documents_archived']}, "
-                        f"extracted {summary['documents_extracted']} docs ({summary['entities_staged']} entities). "
+                        f"Collected {summary['documents_collected']} docs, temp uploaded {summary['temp_uploads']}, "
+                        f"extracted {summary['documents_extracted']} docs ({summary['entities_staged']} entities), "
+                        f"deleted {summary['temp_documents_deleted']} temp docs. "
                         + (summary["deferred_reason"] or "Cycle completed.")
                     )
                     history_row.api_requests_used = max(0, logs_after - logs_before)

@@ -1,4 +1,4 @@
-"""Database engine, sessionmaker, SQLite concurrency settings, and migration runner."""
+"""Database engine, sessionmaker, dialect-aware concurrency settings, and migration runner."""
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker, Session
@@ -6,17 +6,39 @@ from app.core.config import settings
 from app.models.database import Base
 from app.database.migrations import run_safe_migrations
 
+
+def _validate_database_configuration() -> str:
+    url = (settings.DATABASE_URL or "").strip()
+    backend = (settings.DATABASE_BACKEND or "sqlite").strip().lower()
+    if backend == "postgresql" and not url.startswith("postgresql"):
+        if not settings.DATABASE_ALLOW_SILENT_SQLITE_FALLBACK:
+            raise RuntimeError(
+                "DATABASE_BACKEND is set to 'postgresql' but DATABASE_URL is not a PostgreSQL URL, "
+                "and DATABASE_ALLOW_SILENT_SQLITE_FALLBACK is false."
+            )
+    return url
+
+
+_db_url = _validate_database_configuration()
+_is_sqlite = _db_url.startswith("sqlite")
+_is_postgres = _db_url.startswith("postgresql")
+
 connect_args = {}
-if settings.DATABASE_URL.startswith("sqlite"):
+engine_kwargs = {"pool_pre_ping": True}
+
+if _is_sqlite:
     connect_args = {"check_same_thread": False, "timeout": 30}
+elif _is_postgres:
+    engine_kwargs["pool_size"] = 5
+    engine_kwargs["max_overflow"] = 10
 
 engine = create_engine(
-    settings.DATABASE_URL,
+    _db_url,
     connect_args=connect_args,
-    pool_pre_ping=True,
+    **engine_kwargs,
 )
 
-if settings.DATABASE_URL.startswith("sqlite"):
+if _is_sqlite:
     @event.listens_for(engine, "connect")
     def _set_sqlite_pragmas(dbapi_conn, _connection_record):
         cursor = dbapi_conn.cursor()
@@ -24,6 +46,15 @@ if settings.DATABASE_URL.startswith("sqlite"):
         cursor.execute("PRAGMA synchronous=NORMAL;")
         cursor.execute("PRAGMA foreign_keys=ON;")
         cursor.close()
+elif _is_postgres:
+    @event.listens_for(engine, "connect")
+    def _set_postgres_search_path(dbapi_conn, _connection_record):
+        schema = settings.DATABASE_SCHEMA or "chainreaction"
+        cursor = dbapi_conn.cursor()
+        cursor.execute(f'SET search_path TO "{schema}", public;')
+        cursor.close()
+        dbapi_conn.commit()
+        dbapi_conn.commit()
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
@@ -31,6 +62,11 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 def init_db(target_engine=None):
     """Create missing tables and apply safe additive schema migrations."""
     eng = target_engine or engine
+    if eng.dialect.name == "postgresql":
+        from sqlalchemy import text
+        schema = settings.DATABASE_SCHEMA or "chainreaction"
+        with eng.begin() as conn:
+            conn.execute(text(f'CREATE SCHEMA IF NOT EXISTS "{schema}"'))
     Base.metadata.create_all(bind=eng)
     run_safe_migrations(eng)
 

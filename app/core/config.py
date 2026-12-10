@@ -5,7 +5,8 @@ import socket
 import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-from pydantic import Field, field_validator
+from urllib.parse import urlsplit
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -15,6 +16,15 @@ def _empty_str_to_none(v: Any) -> Any:
     if isinstance(v, str) and not v.strip():
         return None
     return v
+
+
+def is_loopback_ollama_url(url: str) -> bool:
+    try:
+        parsed = urlsplit(url)
+        return bool(parsed.scheme == "http" and parsed.hostname in {"127.0.0.1", "localhost", "::1"}
+            and parsed.username is None and parsed.password is None and not parsed.query and not parsed.fragment)
+    except ValueError:
+        return False
 
 
 class Settings(BaseSettings):
@@ -32,6 +42,7 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
     HOST: str = Field(default="127.0.0.1", validation_alias="HOST")
     PORT: int = Field(default=8000, validation_alias="PORT")
+    CHAINREACTION_ACCOUNTS: Optional[SecretStr] = None
 
     # --- Client A: Conversational Gemini (CHAT workload) ---
     GEMINI_CHAT_API_KEY: Optional[str] = Field(default=None, validation_alias="GEMINI_CHAT_API_KEY")
@@ -69,8 +80,10 @@ class Settings(BaseSettings):
     GEMINI_TOKENS_PER_DAY: Optional[int] = Field(default=None, validation_alias="GEMINI_TOKENS_PER_DAY")
     GEMINI_DAILY_QUOTA_LIMIT: Optional[int] = Field(default=None, validation_alias="GEMINI_DAILY_QUOTA_LIMIT")
 
-    # Legacy Groq fields (disabled as active provider; historical telemetry preserved)
+    # Optional cloud extraction for documents collected by Research jobs.
     GROQ_ENABLED: bool = Field(default=False, validation_alias="GROQ_ENABLED")
+    GROQ_RESEARCH_EXTRACTION: bool = Field(default=False, validation_alias="GROQ_RESEARCH_EXTRACTION")
+    GROQ_FREE_TIER_CONFIRMED: bool = Field(default=False, validation_alias="GROQ_FREE_TIER_CONFIRMED")
     GROQ_API_KEY: Optional[str] = Field(default=None, validation_alias="GROQ_API_KEY")
     GROQ_MODEL: str = Field(default="openai/gpt-oss-120b", validation_alias="GROQ_MODEL")
     GROQ_LIGHT_MODEL: str = Field(default="openai/gpt-oss-20b", validation_alias="GROQ_LIGHT_MODEL")
@@ -180,7 +193,8 @@ class Settings(BaseSettings):
     DATABASE_BACKUP_PATH: str = Field(default=str(BASE_DIR / "backups" / "postgresql"), validation_alias="DATABASE_BACKUP_PATH")
 
     # Validation & Scientific Integrity
-    REQUIRE_HUMAN_APPROVAL: bool = Field(default=True, validation_alias="REQUIRE_HUMAN_APPROVAL")
+    # Retained to read legacy deployments. Evidence decisions are always automatic.
+    REQUIRE_HUMAN_APPROVAL: bool = Field(default=False, validation_alias="REQUIRE_HUMAN_APPROVAL")
     ALLOW_UNVERIFIED_GRAPH_WRITES: bool = Field(default=False, validation_alias="ALLOW_UNVERIFIED_GRAPH_WRITES")
     ALLOW_HEURISTIC_AS_VERIFIED_KNOWLEDGE: bool = Field(default=False, validation_alias="ALLOW_HEURISTIC_AS_VERIFIED_KNOWLEDGE")
 
@@ -282,9 +296,7 @@ class Settings(BaseSettings):
         blockers: List[str] = []
         if not self.OLLAMA_ENABLED:
             blockers.append("OLLAMA_ENABLED is false.")
-        if not self.OLLAMA_ALLOW_CLOUD_MODELS and not (
-            self.OLLAMA_BASE_URL.startswith("http://127.0.0.1") or self.OLLAMA_BASE_URL.startswith("http://localhost")
-        ):
+        if not self.OLLAMA_ALLOW_CLOUD_MODELS and not is_loopback_ollama_url(self.OLLAMA_BASE_URL):
             blockers.append("OLLAMA_BASE_URL must be loopback (127.0.0.1/localhost) when OLLAMA_ALLOW_CLOUD_MODELS=false.")
         return {
             "workload": "FORGER",
@@ -305,12 +317,19 @@ class Settings(BaseSettings):
     def evaluate_workload_readiness(self, workload: str) -> Dict[str, Any]:
         """Fail-closed readiness check for CHAT or FORGER workload."""
         w = workload.strip().upper()
-        if w == "CHAT" and self.CONVERSATIONAL_AGENT_PROVIDER.strip().lower() == "ollama":
+        assigned = (
+            self.CONVERSATIONAL_AGENT_PROVIDER if w == "CHAT" else self.BACKGROUND_AGENT_PROVIDER
+        ).strip().lower()
+        if assigned == "groq":
+            r = self.evaluate_provider_readiness("groq", workload=w)
+            r["ready"] = r["live_eligible"]
+            return r
+        if w == "CHAT" and assigned == "ollama":
             r = self.evaluate_ollama_readiness()
             r["workload"] = "CHAT"
             r["model"] = self.OLLAMA_CHAT_MODEL
             return r
-        if w == "FORGER" and self.BACKGROUND_AGENT_PROVIDER.strip().lower() == "ollama":
+        if w == "FORGER" and assigned == "ollama":
             return self.evaluate_ollama_readiness()
         blockers: List[str] = []
         warnings: List[str] = []
@@ -381,7 +400,7 @@ class Settings(BaseSettings):
         }
 
     def evaluate_provider_readiness(self, provider: str, workload: Optional[str] = None) -> Dict[str, Any]:
-        """Backward-compatible readiness wrapper routing Ollama, Gemini workloads, and keeping Groq disabled."""
+        """Return readiness for the requested provider and workload."""
         p = provider.strip().lower()
         if p == "ollama":
             return self.evaluate_ollama_readiness()
@@ -392,18 +411,31 @@ class Settings(BaseSettings):
         if p == "gemini":
             return self.evaluate_workload_readiness(workload or "CHAT")
         if p == "groq":
+            key_configured = bool(self.GROQ_API_KEY and self.GROQ_API_KEY.strip())
+            limits = self.get_provider_quota_config(p)
+            quota_configured = all(cap is not None and cap > 0 for cap in limits.values())
+            blockers = [
+                message for enabled, message in (
+                    (self.GROQ_ENABLED, "GROQ_ENABLED is false."),
+                    (key_configured, "GROQ_API_KEY is missing."),
+                    (self.LIVE_AI_ENABLED, "LIVE_AI_ENABLED is false."),
+                    (self.GROQ_FREE_TIER_CONFIRMED, "GROQ_FREE_TIER_CONFIRMED is false."),
+                    (not self.ALLOW_PAID_FALLBACK, "ALLOW_PAID_FALLBACK must be false."),
+                    (quota_configured, "Positive Groq request and token limits are required."),
+                ) if not enabled
+            ]
             return {
                 "provider": "groq",
-                "workload": "DISABLED",
-                "key_configured": bool(self.GROQ_API_KEY and self.GROQ_API_KEY.strip()),
-                "masked_key": get_masked_key(self.GROQ_API_KEY),
-                "quota_configured": True,
-                "quota_limits": self.get_provider_quota_config("groq"),
-                "live_eligible": False,
+                "workload": workload or "FORGER",
+                "key_configured": key_configured,
+                "free_tier_confirmed": self.GROQ_FREE_TIER_CONFIRMED,
+                "quota_configured": quota_configured,
+                "quota_limits": limits,
+                "live_eligible": not blockers,
                 "model": self.GROQ_MODEL,
                 "alternative_model": self.GROQ_LIGHT_MODEL,
-                "blockers": ["Groq is disabled as an active provider (GROQ_ENABLED=false; migrated to Dual Gemini)."],
-                "warnings": ["Historical Groq usage records are preserved in read-only telemetry."],
+                "blockers": blockers,
+                "warnings": [],
             }
         return {
             "provider": p,
@@ -487,7 +519,7 @@ class Settings(BaseSettings):
                 "require_source_review_release_before_delete": self.REQUIRE_SOURCE_REVIEW_RELEASE_BEFORE_DELETE,
             },
             "validation": {
-                "require_human_approval": self.REQUIRE_HUMAN_APPROVAL,
+                "require_human_approval": False,
                 "allow_unverified_graph_writes": self.ALLOW_UNVERIFIED_GRAPH_WRITES,
                 "allow_heuristic_as_verified_knowledge": self.ALLOW_HEURISTIC_AS_VERIFIED_KNOWLEDGE,
             },

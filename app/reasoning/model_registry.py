@@ -8,6 +8,8 @@ from app.models.database import EvidenceRecordModel, MathematicalModelModel
 from app.reasoning.contracts import MathematicalModelSpec, ModelVariableSpec, QuantityValue
 from app.reasoning.errors import ReasoningError, ReasoningStatusCode
 from app.reasoning.expression_validator import validate_and_compile_expression
+from app.validation.evidence_validator import is_reviewable_source_evidence
+from app.validation.automatic_knowledge import ACCEPTED_EVIDENCE_STATES
 
 
 class ModelRegistry:
@@ -63,7 +65,9 @@ class ModelRegistry:
         rhs = re.sub(r"\b([A-Za-z_][A-Za-z0-9_]*)\s+([A-Za-z_][A-Za-z0-9_]*)\b", r"\1*\2", rhs)
         return {"lhs": lhs, "rhs": rhs}
 
-    def load_from_db(self, db: Session, model_id_or_name: str, approved_only: bool = True) -> Optional[MathematicalModelSpec]:
+    def load_from_db(
+        self, db: Session, model_id_or_name: str, approved_only: bool = True, *, require_reviewed_evidence: bool = False,
+    ) -> Optional[MathematicalModelSpec]:
         q = db.query(MathematicalModelModel).filter(
             (MathematicalModelModel.id == model_id_or_name)
             | (MathematicalModelModel.model_name.ilike(f"%{model_id_or_name}%"))
@@ -106,6 +110,12 @@ class ModelRegistry:
             .filter(EvidenceRecordModel.model_id == row.id)
             .all()
         )
+        if require_reviewed_evidence:
+            if row.extraction_method == "BASELINE_SEED" or row.approved_by == "baseline_seed":
+                return None
+            ev_rows = [ev for ev in ev_rows if ev.human_review_status in ACCEPTED_EVIDENCE_STATES and is_reviewable_source_evidence(ev)]
+            if not ev_rows:
+                return None
         ev_ids = [ev.id for ev in ev_rows]
 
         out_unit = units_dict.get(lhs_sym, "dimensionless")

@@ -1,8 +1,9 @@
-"""Phase 16 Storage, Google Drive Staging, Backup, Chat, and Report Tests."""
+"""Temporary storage, backup, chat, and report tests."""
 
 import json
 import sqlite3
 from pathlib import Path
+from unittest.mock import MagicMock
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from app.agents.conversational_agent import ConversationalEngineeringAgent
@@ -17,7 +18,7 @@ from app.storage.backup_service import DatabaseBackupService
 from app.storage.temp_storage import TempStorageService
 
 
-def test_temp_storage_and_backup_restore(tmp_path):
+def test_temp_storage_and_backup_restore(tmp_path, monkeypatch):
     db_file = tmp_path / "storage_test.db"
     eng = create_engine(f"sqlite:///{db_file}", connect_args={"check_same_thread": False})
     init_db(eng)
@@ -42,8 +43,16 @@ def test_temp_storage_and_backup_restore(tmp_path):
         db.commit()
 
         svc = TempStorageService()
-        up = svc.upload_temp_document(doc, sample, db)
-        assert up["uploaded"] is True
+        offline = svc.upload_temp_document(doc, sample, db)
+        assert offline["uploaded"] is False
+        assert doc.temp_storage_key is None
+
+        client = MagicMock()
+        bucket = client.storage.from_.return_value
+        bucket.list.side_effect = lambda **kwargs: [{"name": Path(bucket.upload.call_args.kwargs["path"]).name}]
+        monkeypatch.setattr(svc, "_get_client", lambda: client)
+        upload = svc.upload_temp_document(doc, sample, db)
+        assert upload["uploaded"] and upload["verified"]
         assert doc.temp_storage_key == f"research/doc-temp-1/{doc.checksum}.txt"
         assert doc.lifecycle_status == "TEMP_STORED"
 

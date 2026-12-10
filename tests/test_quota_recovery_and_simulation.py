@@ -137,7 +137,7 @@ def test_gemini_input_only_tpm_vs_groq_combined_tpm(sim_db, monkeypatch):
 
 def test_chunk_resume_and_extraction_cache_prevents_duplicates(sim_db, monkeypatch):
     # Create a 2-chunk document (>12000 chars)
-    chunk0_text = "Gallium Nitride exhibits a wide bandgap of 3.4 eV. " + ("A" * 12200)
+    chunk0_text = "Gallium Nitride exhibits a wide bandgap of 3.4 eV. " + ("A" * 11940)
     chunk1_text = "\n--- PAGE 2 ---\nGallium Nitride exhibits a wide bandgap of 3.4 eV in high-voltage switches."
     full_text = chunk0_text + chunk1_text
 
@@ -336,9 +336,53 @@ def test_simulated_24h_continuous_scheduler(sim_db, tmp_path, monkeypatch):
 
     assert cycles_run == 48
     with sim_db() as db:
-        # Temp upload succeeded independently of AI quota
+        # Offline scheduler cycles preserve local sources without recording a remote upload.
         doc = db.query(DocumentRecord).filter(DocumentRecord.id == "sim-doc-1").first()
-        assert doc.temp_storage_key is not None
+        assert doc.temp_storage_key is None
+        assert local_doc.exists()
         # Daily FORGER reservations never exceeded 16 effective RPD
         assert db.query(QuotaReservationModel).count() <= 16
         assert db.query(ResearchHistoryModel).count() == 48
+
+
+def test_quota_manager_duplicate_or_long_request_id_allocates_fresh_uuid(sim_db):
+    """Fallback/retry calls reusing a request_id or passing >36-char IDs must not collide on PK."""
+    qm = PersistentQuotaManager(session_factory=sim_db)
+    shared_id = "76b80860-1d99-4d81-9a65-cdc35753f55b"
+
+    ok1, res1, _ = qm.check_and_reserve(
+        provider="groq",
+        model="openai/gpt-oss-20b",
+        agent_role="knowledge_extraction_agent",
+        task_type="EXTRACTION",
+        estimated_input_tokens=400,
+        reserved_output_tokens=600,
+        request_id=shared_id,
+        workload="FORGER",
+    )
+    ok2, res2, _ = qm.check_and_reserve(
+        provider="ollama",
+        model="qwen3:4b",
+        agent_role="knowledge_extraction_agent",
+        task_type="EXTRACTION",
+        estimated_input_tokens=400,
+        reserved_output_tokens=600,
+        request_id=shared_id,
+        workload="FORGER",
+    )
+    ok3, res3, _ = qm.check_and_reserve(
+        provider="ollama",
+        model="qwen3:4b",
+        agent_role="knowledge_extraction_agent",
+        task_type="EXTRACTION",
+        estimated_input_tokens=400,
+        reserved_output_tokens=600,
+        request_id=f"{shared_id}:a1",
+        workload="FORGER",
+    )
+
+    assert ok1 and ok2 and ok3
+    assert res1 == shared_id
+    assert res2 is not None and res2 != res1 and len(res2) <= 36
+    assert res3 is not None and len(res3) <= 36
+    assert len({res1, res2, res3}) == 3

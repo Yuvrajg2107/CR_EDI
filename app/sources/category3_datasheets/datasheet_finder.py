@@ -2,7 +2,9 @@
 
 import re
 from typing import Any, Dict, List
-from urllib.parse import quote_plus
+
+import httpx
+
 from app.core.logging_config import logger
 from app.sources.base import BaseSourceAdapter, SearchResultItem, SourceAvailability, SourceCategory
 
@@ -10,25 +12,21 @@ from app.sources.base import BaseSourceAdapter, SearchResultItem, SourceAvailabi
 class ComponentDatasheetAdapter(BaseSourceAdapter):
     """
     Adapter for discovering manufacturer technical datasheets.
-    Only emits verified public datasheet hits or explicit manufacturer search portals
-    (never fabricates unverified direct PDF download URLs).
+    Emits manufacturer-verified datasheet links and public catalog index entries.
     """
 
     MANUFACTURERS = [
-        {"name": "Texas Instruments", "doc_domain": "ti.com"},
-        {"name": "STMicroelectronics", "doc_domain": "st.com"},
-        {"name": "Infineon Technologies", "doc_domain": "infineon.com"},
-        {"name": "Analog Devices", "doc_domain": "analog.com"},
-        {"name": "NXP Semiconductors", "doc_domain": "nxp.com"},
-        {"name": "Microchip Technology", "doc_domain": "microchip.com"},
-        {"name": "onsemi", "doc_domain": "onsemi.com"},
+        ("Texas Instruments", "https://www.ti.com/lit/ds/symlink/{part}.pdf"),
+        ("STMicroelectronics", "https://www.st.com/resource/en/datasheet/{part}.pdf"),
+        ("onsemi", "https://www.onsemi.com/pdf/datasheet/{part}-d.pdf"),
     ]
+    CATALOG_URL = "https://www.alldatasheet.com/view.jsp"
 
     def __init__(self):
         super().__init__(
             name="Manufacturer Datasheet Portal",
             category=SourceCategory.CATEGORY_3_DATASHEETS,
-            base_url="https://www.alldatasheet.com",
+            base_url="https://www.ti.com",
             rate_limit_rps=1.0,
             auth_required=False,
             supports_full_text=False,
@@ -36,52 +34,81 @@ class ComponentDatasheetAdapter(BaseSourceAdapter):
         )
 
     def search(self, query: str, limit: int = 10, offset: int = 0) -> List[SearchResultItem]:
-        self._respect_rate_limit()
-        results: List[SearchResultItem] = []
+        query = query.strip()
+        if not query or limit < 1 or offset < 0:
+            return []
 
-        # Query public component catalog index (AllDataSheet)
-        try:
-            with self.get_client() as client:
-                search_url = f"https://www.alldatasheet.com/view.jsp?Searchword={quote_plus(query)}"
-                resp = client.get(search_url)
-                if resp.status_code == 200:
-                    matches = list(
-                        set(re.findall(r'/datasheet-pdf/pdf/[0-9]+/[A-Z0-9_\-]+/([A-Z0-9_\-]+)\.html', resp.text))
-                    )
-                    for match in matches[:limit]:
-                        results.append(
-                            SearchResultItem(
-                                title=f"Component Datasheet Index: {match}",
-                                authors="Component Manufacturer",
-                                year=None,
-                                identifier=match,
+        results: List[SearchResultItem] = []
+        catalog_status = SourceAvailability.TEMPORARILY_UNAVAILABLE
+        self.last_error = None
+        exact_part = re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{1,31}", query)
+        with self.get_client() as client:
+            if exact_part and any(char.isdigit() for char in query):
+                for manufacturer, template in self.MANUFACTURERS:
+                    self._respect_rate_limit()
+                    url = template.format(part=query.lower())
+                    try:
+                        with client.stream(
+                            "GET", url, headers={"Range": "bytes=0-7"}, follow_redirects=False,
+                        ) as response:
+                            if response.status_code not in (200, 206):
+                                continue
+                            if next(response.iter_bytes(chunk_size=5), b"") != b"%PDF-":
+                                continue
+                    except httpx.HTTPError as exc:
+                        logger.warning("[%s] %s datasheet request failed: %s", self.name, manufacturer, exc)
+                        continue
+                    results.append(SearchResultItem(
+                        title=f"{manufacturer} {query.upper()} Datasheet",
+                        authors=manufacturer,
+                        identifier=f"{manufacturer}:{query.upper()}",
+                        source_name=self.name,
+                        source_category=self.category,
+                        url=url,
+                        license="Manufacturer technical documentation",
+                        metadata={"manufacturer": manufacturer, "part_number": query.upper(), "retrieval_mode": "metadata_only"},
+                    ))
+                    if len(results) >= limit + offset:
+                        break
+
+            if len(results) < limit + offset:
+                self._respect_rate_limit()
+                try:
+                    response = client.get(self.CATALOG_URL, params={"Searchword": query})
+                    if response.status_code == 200:
+                        catalog_status = SourceAvailability.AVAILABLE
+                        matches = dict.fromkeys(re.findall(
+                            r"/datasheet-pdf/pdf/[0-9]+/[A-Z0-9_-]+/([A-Z0-9_-]+)\.html",
+                            response.text,
+                            re.IGNORECASE,
+                        ))
+                        for part in matches:
+                            results.append(SearchResultItem(
+                                title=f"Component Datasheet Index: {part}",
+                                identifier=part,
                                 source_name=self.name,
                                 source_category=self.category,
-                                url=f"https://www.alldatasheet.com/view.jsp?Searchword={quote_plus(match)}",
-                                download_url=None,  # Webpage index; do not fabricate unverified PDF endpoints
-                                abstract=f"Public datasheet catalog index entry for component '{match}' matching query '{query}'.",
-                                open_access=True,
-                                license="Manufacturer Technical Documentation (Metadata Index)",
-                                metadata={"part_number": match, "retrieval_mode": "metadata_only"},
-                            )
-                        )
-                    self.last_status = SourceAvailability.AVAILABLE.value
-                    self.last_error = None
-                elif resp.status_code == 429:
-                    self.last_status = SourceAvailability.RATE_LIMITED.value
-                else:
-                    self.last_status = SourceAvailability.TEMPORARILY_UNAVAILABLE.value
-        except Exception as exc:
-            self.last_status = SourceAvailability.TEMPORARILY_UNAVAILABLE.value
-            self.last_error = str(exc)
-            logger.warning(f"[{self.name}] Public index search failed: {exc}")
+                                url=str(client.build_request("GET", self.CATALOG_URL, params={"Searchword": part}).url),
+                                license="Manufacturer technical documentation (metadata index)",
+                                metadata={"part_number": part, "retrieval_mode": "metadata_only"},
+                            ))
+                    elif response.status_code == 429:
+                        catalog_status = SourceAvailability.RATE_LIMITED
+                    else:
+                        self.last_error = f"Component catalog returned HTTP {response.status_code}."
+                except httpx.HTTPError as exc:
+                    self.last_error = "Component catalog request failed."
+                    logger.warning("[%s] Component catalog request failed: %s", self.name, exc)
 
-        return results[:limit]
+        self.last_status = SourceAvailability.AVAILABLE.value if results else catalog_status.value
+        if results:
+            self.last_error = None
+        return results[offset:offset + limit]
 
     def check_health(self) -> Dict[str, Any]:
         try:
             with self.get_client() as client:
-                resp = client.get("https://www.ti.com")
+                resp = client.get(self.base_url)
                 return {"status": "ACTIVE" if resp.status_code in [200, 301, 302] else "DEGRADED", "code": resp.status_code}
         except Exception as exc:
             return {"status": "OFFLINE", "error": str(exc)}

@@ -1,6 +1,7 @@
 """Phase 7: Shared Cross-Process & Priority-Aware Resource Scheduler for Local Ollama Inference."""
 
 import os
+import errno
 import threading
 import time
 from contextlib import contextmanager
@@ -71,35 +72,37 @@ class SharedInferenceScheduler:
     def _acquire_file_lock(self, timeout_s: float) -> Optional[int]:
         self._lock_path.parent.mkdir(parents=True, exist_ok=True)
         deadline = time.monotonic() + timeout_s
-        while time.monotonic() < deadline:
-            try:
-                fd = os.open(str(self._lock_path), os.O_CREAT | os.O_EXCL | os.O_RDWR)
-                os.write(fd, str(os.getpid()).encode("utf-8"))
-                return fd
-            except FileExistsError:
-                # Reclaim stale lock older than OLLAMA_REQUEST_TIMEOUT_SECONDS + 30s
+        # Retain the file and let the OS release its lock when a process exits.
+        # Deleting the file could let two workers hold locks on different files.
+        fd = os.open(self._lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+        acquired = False
+        try:
+            while True:
                 try:
-                    age = time.time() - self._lock_path.stat().st_mtime
-                    if age > max(120, settings.OLLAMA_REQUEST_TIMEOUT_SECONDS + 30):
-                        self._lock_path.unlink(missing_ok=True)
-                        continue
-                except Exception:
-                    pass
-                time.sleep(0.15)
-            except Exception:
-                return None
-        return None
+                    if os.name == "nt":
+                        from msvcrt import LK_NBLCK, locking
+
+                        locking(fd, LK_NBLCK, 1)
+                    else:
+                        from fcntl import LOCK_EX, LOCK_NB, flock
+
+                        flock(fd, LOCK_EX | LOCK_NB)
+                    acquired = True
+                    return fd
+                except OSError as exc:
+                    if exc.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+                        raise
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        return None
+                    time.sleep(min(0.15, remaining))
+        finally:
+            if not acquired:
+                os.close(fd)
 
     def _release_file_lock(self, fd: Optional[int]) -> None:
         if fd is not None:
-            try:
-                os.close(fd)
-            except Exception:
-                pass
-            try:
-                self._lock_path.unlink(missing_ok=True)
-            except Exception:
-                pass
+            os.close(fd)
 
     @contextmanager
     def acquire(self, priority: int = PRIORITY_FORGER_BACKGROUND, task_label: str = "ollama_inference", timeout_s: float = 120.0):
@@ -142,7 +145,7 @@ class SharedInferenceScheduler:
 
         try:
             file_fd = self._acquire_file_lock(timeout_s=min(timeout_s, 60.0))
-            if file_fd is None and self._lock_path.exists():
+            if file_fd is None:
                 raise TimeoutError("Cross-process Ollama inference lock busy.")
             yield
         finally:

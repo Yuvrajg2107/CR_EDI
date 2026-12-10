@@ -637,9 +637,9 @@ class MasterOrchestrator:
                         doc=doc,
                         validated=validated,
                         evidence_category=extract_res.evidence_category.value,
-                        extraction_provider=meta.get("provider", "gemini"),
-                        extraction_model=meta.get("model", settings.GEMINI_FORGER_MODEL),
-                        extraction_method=meta.get("extraction_method", "AI_GEMINI_FORGER"),
+                        extraction_provider=meta.get("provider", settings.BACKGROUND_AGENT_PROVIDER),
+                        extraction_model=meta.get("model"),
+                        extraction_method=meta.get("extraction_method", "AI_OLLAMA_FORGER"),
                         is_heuristic=False,
                     )
                     self._agent_statuses["database_integration_agent"] = "IDLE"
@@ -649,13 +649,6 @@ class MasterOrchestrator:
                     summary["relationships_staged"] += counts["relationships"]
                     summary["models_staged"] += counts["models"]
                     summary["evidence_preserved"] += counts.get("evidence", 0)
-
-                    # Auto-release source review when evidence is durably committed, then run cleanup
-                    if settings.REQUIRE_SOURCE_REVIEW_RELEASE_BEFORE_DELETE and not doc.source_review_released:
-                        doc.source_review_released = True
-                        doc.source_review_released_by = "evidence_persistence_gate"
-                        doc.source_review_released_at = utcnow()
-                        db.commit()
 
                 self._current_research["active_stage"] = "TEMP_DOCUMENT_CLEANUP"
                 c_res = cleanup_manager.run_cleanup(db, dry_run=False)
@@ -799,7 +792,11 @@ class MasterOrchestrator:
             )
 
         bg_provider = (settings.BACKGROUND_AGENT_PROVIDER or "ollama").strip().lower()
-        bg_model = settings.OLLAMA_PRIMARY_MODEL if bg_provider == "ollama" else settings.GEMINI_FORGER_MODEL
+        bg_model = (
+            settings.OLLAMA_PRIMARY_MODEL if bg_provider == "ollama"
+            else settings.GROQ_LIGHT_MODEL if bg_provider == "groq"
+            else settings.GEMINI_FORGER_MODEL
+        )
         next_cycle_at = None
         if state.get("mode") == "RUNNING" and state.get("last_cycle_at"):
             try:

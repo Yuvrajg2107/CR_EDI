@@ -1,9 +1,10 @@
 """Agent 5.8: Database Integration Agent (deterministic transactional staging & approved graph sync)."""
 
 import json
+import re
 from typing import Any, Dict, Optional
+from sqlalchemy import func
 from sqlalchemy.orm import Session
-from app.core.config import settings
 from app.core.logging_config import logger
 from app.graph.manager import graph_manager
 from app.models.database import (
@@ -17,6 +18,7 @@ from app.models.database import (
     utcnow,
 )
 from app.validation.evidence_validator import evidence_validator
+from app.validation.automatic_knowledge import RULE_REVIEWER, evaluate_document_candidates
 
 
 class DatabaseIntegrationAgent:
@@ -39,9 +41,56 @@ class DatabaseIntegrationAgent:
         extraction_method: str,
         is_heuristic: bool = False,
     ) -> Dict[str, int]:
-        counts = {"entities": 0, "properties": 0, "relationships": 0, "models": 0}
+        counts: Dict[str, Any] = {
+            "entities": 0,
+            "properties": 0,
+            "relationships": 0,
+            "models": 0,
+            "deduplicated_entities": 0,
+            "deduplicated_relationships": 0,
+            "deduplicated_models": 0,
+            "unresolved_relationships": 0,
+            "unresolved_details": [],
+        }
         entity_map: Dict[str, ExtractedEntityModel] = {}
         now = utcnow()
+
+        def refresh_passage(item, evidence):
+            if (item.get("passage_matched") and not is_heuristic
+                    and not item["validation_report"].issues
+                    and evidence.validation_status in {"NEEDS_REVIEW", "UNVERIFIED", "PENDING"}
+                    and evidence.human_review_status != "REJECTED"):
+                evidence.validation_status = "VERIFIED_PASSAGE"
+                evidence.validation_notes = None
+                evidence.original_url = doc.url or evidence.original_url
+                evidence.is_heuristic_generated = False
+
+        def resolve_entity(name, *, approved_only=False):
+            if not name or not name.strip():
+                return None
+            key = name.strip().lower()
+            if key in entity_map:
+                ent = entity_map[key]
+                if not approved_only or ent.review_status == "APPROVED":
+                    return ent
+            stripped = re.sub(r"\s*\([^)]{1,40}\)\s*$", "", name).strip().lower()
+            if stripped and stripped in entity_map:
+                ent = entity_map[stripped]
+                if not approved_only or ent.review_status == "APPROVED":
+                    return ent
+            keys_to_try = [key] + ([stripped] if stripped and stripped != key else [])
+            for candidate_key in keys_to_try:
+                query = db.query(ExtractedEntityModel).filter(
+                    (func.lower(ExtractedEntityModel.normalized_name) == candidate_key)
+                    | (func.lower(ExtractedEntityModel.name) == candidate_key),
+                )
+                if approved_only:
+                    query = query.filter(ExtractedEntityModel.review_status == "APPROVED")
+                matches = query.all()
+                if matches:
+                    matches.sort(key=lambda e: (e.review_status != "APPROVED", e.layer or "", e.created_at or now, e.id))
+                    return matches[0]
+            return None
 
         for item in validated.get("entities", []):
             ent = item["schema"]
@@ -52,12 +101,14 @@ class DatabaseIntegrationAgent:
             db_ent = (
                 db.query(ExtractedEntityModel)
                 .filter(
-                    ExtractedEntityModel.normalized_name == norm_name,
+                    func.lower(ExtractedEntityModel.normalized_name) == norm_name.lower(),
                     ExtractedEntityModel.layer == layer_val,
                 )
                 .first()
             )
-            if not db_ent:
+            if db_ent:
+                counts["deduplicated_entities"] += 1
+            else:
                 db_ent = ExtractedEntityModel(
                     document_id=doc.id,
                     layer=layer_val,
@@ -75,7 +126,31 @@ class DatabaseIntegrationAgent:
                 db.add(db_ent)
                 db.flush()
                 counts["entities"] += 1
-            entity_map[ent.name] = db_ent
+            entity_map[ent.name.strip().lower()] = db_ent
+
+            if ent.evidence_passage:
+                ev_verified = bool(item.get("passage_matched") and not is_heuristic)
+                duplicate_evidence = db.query(EvidenceRecordModel).filter_by(
+                    entity_id=db_ent.id, property_id=None, document_id=doc.id, supporting_passage=ent.evidence_passage,
+                ).first()
+                if duplicate_evidence:
+                    refresh_passage(item, duplicate_evidence)
+                else:
+                    db.add(EvidenceRecordModel(
+                        entity_id=db_ent.id,
+                        document_id=doc.id,
+                        source_title=doc.title,
+                        original_url=doc.url,
+                        supporting_passage=ent.evidence_passage,
+                        evidence_category=evidence_category,
+                        validation_status="VERIFIED_PASSAGE" if ev_verified else "NEEDS_REVIEW",
+                        validation_notes="; ".join(item["validation_report"].issues + item["validation_report"].warnings) or None,
+                        extraction_provider=extraction_provider,
+                        extraction_model=extraction_model,
+                        extraction_timestamp=now,
+                        human_review_status="PENDING" if ev_verified else "NEEDS_REVIEW",
+                        is_heuristic_generated=is_heuristic,
+                    ))
 
             for prop in ent.properties:
                 existing_props = (
@@ -126,7 +201,8 @@ class DatabaseIntegrationAgent:
                         original_url=doc.url,
                         supporting_passage=prop.evidence_passage,
                         evidence_category=evidence_category,
-                        validation_status="CONFLICTING_EVIDENCE" if contradiction else item["evidence_validation_status"],
+                        validation_status=("CONFLICTING_EVIDENCE" if contradiction else "VERIFIED_PASSAGE"
+                            if prop.evidence_passage in item.get("verified_property_passages", set()) else "NEEDS_REVIEW"),
                         validation_notes=contradiction,
                         extraction_provider=extraction_provider,
                         extraction_model=extraction_model,
@@ -138,18 +214,24 @@ class DatabaseIntegrationAgent:
 
         for item in validated.get("relationships", []):
             rel = item["schema"]
-            src_ent = entity_map.get(rel.source_entity) or (
-                db.query(ExtractedEntityModel)
-                .filter(ExtractedEntityModel.normalized_name == rel.source_entity.strip().title())
-                .first()
-            )
-            tgt_ent = entity_map.get(rel.target_entity) or (
-                db.query(ExtractedEntityModel)
-                .filter(ExtractedEntityModel.normalized_name == rel.target_entity.strip().title())
-                .first()
-            )
-            # Do not fabricate random stub layers; skip or require entity resolution
+            src_ent = resolve_entity(rel.source_entity)
+            tgt_ent = resolve_entity(rel.target_entity)
+            # Do not fabricate random stub layers; skip and record unresolved endpoints
             if not src_ent or not tgt_ent:
+                counts["unresolved_relationships"] += 1
+                missing = []
+                if not src_ent:
+                    missing.append(f"source:{rel.source_entity}")
+                if not tgt_ent:
+                    missing.append(f"target:{rel.target_entity}")
+                counts["unresolved_details"].append({
+                    "source": rel.source_entity,
+                    "predicate": rel.predicate.value if hasattr(rel.predicate, "value") else str(rel.predicate),
+                    "target": rel.target_entity,
+                    "explanation": rel.explanation,
+                    "evidence_passage": rel.evidence_passage,
+                    "missing": missing,
+                })
                 continue
 
             pred_val = rel.predicate.value if hasattr(rel.predicate, "value") else str(rel.predicate)
@@ -163,24 +245,33 @@ class DatabaseIntegrationAgent:
                 .first()
             )
             if dup_rel:
-                continue
-
-            db_rel = ExtractedRelationshipModel(
-                source_entity_id=src_ent.id,
-                target_entity_id=tgt_ent.id,
-                predicate=pred_val,
-                direction=rel.direction,
-                explanation=rel.explanation,
-                relationship_type=rel.relationship_type,
-                confidence=round(rel.confidence * item["validation_report"].confidence_score, 4),
-                review_status=item["review_status"],
-                document_id=doc.id,
-                extraction_method=extraction_method,
-                extraction_model=extraction_model,
-            )
-            db.add(db_rel)
-            db.flush()
-            counts["relationships"] += 1
+                counts["deduplicated_relationships"] += 1
+                existing_evidence = db.query(EvidenceRecordModel).filter_by(
+                    relationship_id=dup_rel.id, document_id=doc.id, supporting_passage=rel.evidence_passage,
+                ).first()
+                if existing_evidence:
+                    refresh_passage(item, existing_evidence)
+                    continue
+                if is_heuristic:
+                    continue
+                db_rel = dup_rel
+            else:
+                db_rel = ExtractedRelationshipModel(
+                    source_entity_id=src_ent.id,
+                    target_entity_id=tgt_ent.id,
+                    predicate=pred_val,
+                    direction=rel.direction,
+                    explanation=rel.explanation,
+                    relationship_type=rel.relationship_type,
+                    confidence=round(rel.confidence * item["validation_report"].confidence_score, 4),
+                    review_status=item["review_status"],
+                    document_id=doc.id,
+                    extraction_method=extraction_method,
+                    extraction_model=extraction_model,
+                )
+                db.add(db_rel)
+                db.flush()
+                counts["relationships"] += 1
 
             db.add(
                 EvidenceRecordModel(
@@ -202,37 +293,64 @@ class DatabaseIntegrationAgent:
 
         for item in validated.get("mathematical_models", []):
             mod = item["schema"]
-            dup_mod = (
+            linked_ent = resolve_entity(mod.entity_name) if mod.entity_name else None
+            if linked_ent is None and entity_map:
+                target_text = f"{mod.entity_name or ''} {mod.model_name or ''}".lower()
+                linked_ent = next(
+                    (e for k, e in entity_map.items() if k and k in target_text),
+                    None,
+                )
+            entity_id = linked_ent.id if linked_ent else None
+            candidates = (
                 db.query(MathematicalModelModel)
                 .filter(
                     MathematicalModelModel.model_name == mod.model_name,
                     MathematicalModelModel.equation == mod.equation,
+                    MathematicalModelModel.entity_id == entity_id,
+                    MathematicalModelModel.assumptions == mod.assumptions,
+                    MathematicalModelModel.validity_range == mod.validity_range,
                 )
-                .first()
+                .all()
             )
-            if dup_mod:
-                continue
-            linked_ent = entity_map.get(mod.entity_name) if mod.entity_name else None
-            db_mod = MathematicalModelModel(
-                entity_id=linked_ent.id if linked_ent else None,
-                document_id=doc.id,
-                model_name=mod.model_name,
-                equation=mod.equation,
-                notation=mod.notation,
-                variables_json=json.dumps(mod.variables),
-                units_json=json.dumps(mod.units),
-                parameters_json=json.dumps(mod.parameters),
-                assumptions=mod.assumptions,
-                validity_range=mod.validity_range,
-                model_type=mod.model_type,
-                confidence=round(mod.confidence * item["validation_report"].confidence_score, 4),
-                review_status=item["review_status"],
-                extraction_method=extraction_method,
-                extraction_model=extraction_model,
-            )
-            db.add(db_mod)
-            db.flush()
-            counts["models"] += 1
+            db_mod = None
+            for row in candidates:
+                try:
+                    signature = tuple(json.loads(value or "{}") for value in
+                                      (row.variables_json, row.units_json, row.parameters_json))
+                except ValueError:
+                    continue
+                if signature == (mod.variables, mod.units, mod.parameters):
+                    db_mod = row
+                    break
+            if db_mod:
+                counts["deduplicated_models"] += 1
+                existing_evidence = db.query(EvidenceRecordModel).filter_by(
+                    model_id=db_mod.id, document_id=doc.id, supporting_passage=mod.evidence_passage,
+                ).first()
+                if existing_evidence:
+                    refresh_passage(item, existing_evidence)
+                    continue
+            else:
+                db_mod = MathematicalModelModel(
+                    entity_id=entity_id,
+                    document_id=doc.id,
+                    model_name=mod.model_name,
+                    equation=mod.equation,
+                    notation=mod.notation,
+                    variables_json=json.dumps(mod.variables),
+                    units_json=json.dumps(mod.units),
+                    parameters_json=json.dumps(mod.parameters),
+                    assumptions=mod.assumptions,
+                    validity_range=mod.validity_range,
+                    model_type=mod.model_type,
+                    confidence=round(mod.confidence * item["validation_report"].confidence_score, 4),
+                    review_status=item["review_status"],
+                    extraction_method=extraction_method,
+                    extraction_model=extraction_model,
+                )
+                db.add(db_mod)
+                db.flush()
+                counts["models"] += 1
 
             db.add(
                 EvidenceRecordModel(
@@ -254,7 +372,15 @@ class DatabaseIntegrationAgent:
         doc.extraction_status = "EXTRACTED"
         doc.extraction_method = extraction_method
         doc.extraction_model = extraction_model
-        doc.validation_status = "NEEDS_REVIEW" if settings.REQUIRE_HUMAN_APPROVAL else "VERIFIED"
+        db.flush()
+        source_text = "" if is_heuristic else validated.get("source_text", "")
+        counts.update(evaluate_document_candidates(db, doc, source_text, close_candidates=True))
+        doc.validation_status = "AUTOMATICALLY_EVALUATED"
+        if (counts.get("automatic_entities") or counts.get("automatic_relationships")) and not counts.get("automatically_insufficient"):
+            if not doc.source_review_released:
+                doc.source_review_released = True
+                doc.source_review_released_by = RULE_REVIEWER
+                doc.source_review_released_at = utcnow()
 
         db.add(
             AuditLogModel(
@@ -266,8 +392,7 @@ class DatabaseIntegrationAgent:
         )
         db.commit()
 
-        # Respect ALLOW_UNVERIFIED_GRAPH_WRITES=false (default): never add PENDING/unapproved items to approved graph!
-        if settings.ALLOW_UNVERIFIED_GRAPH_WRITES and not settings.REQUIRE_HUMAN_APPROVAL:
+        if counts.get("automatic_entities") or counts.get("automatic_relationships"):
             self.sync_approved_to_graph(db)
 
         return counts

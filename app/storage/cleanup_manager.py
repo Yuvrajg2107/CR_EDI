@@ -6,6 +6,7 @@ import datetime
 import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import BASE_DIR, settings
@@ -40,7 +41,7 @@ class SafeCleanupManager:
             resolved = file_path.resolve()
             base = BASE_DIR.resolve()
             rel = resolved.relative_to(base).as_posix()
-            return any(rel.startswith(sub) for sub in self.ALLOWED_SUBDIRS)
+            return any(rel.startswith(sub + "/") for sub in self.ALLOWED_SUBDIRS)
         except Exception:
             return False
 
@@ -61,19 +62,33 @@ class SafeCleanupManager:
             reasons.append("Temporary upload timestamp missing; upload verification incomplete.")
 
         # Verify durable knowledge & evidence persistence
-        ent_count = db.query(ExtractedEntityModel).filter(ExtractedEntityModel.document_id == doc.id).count()
-        prop_count = db.query(ExtractedPropertyModel).filter(ExtractedPropertyModel.document_id == doc.id).count()
-        rel_count = db.query(ExtractedRelationshipModel).filter(ExtractedRelationshipModel.document_id == doc.id).count()
-        mod_count = db.query(MathematicalModelModel).filter(MathematicalModelModel.document_id == doc.id).count()
-        total_claims = ent_count + prop_count + rel_count + mod_count
+        evidence = EvidenceRecordModel
+        groups = (
+            (ExtractedEntityModel, evidence.entity_id, "entities"),
+            (ExtractedPropertyModel, evidence.property_id, "properties"),
+            (ExtractedRelationshipModel, evidence.relationship_id, "relationships"),
+            (MathematicalModelModel, evidence.model_id, "models"),
+        )
+        total_claims = 0
+        for model, link, label in groups:
+            claims = db.query(model.id).filter(model.document_id == doc.id)
+            count = claims.count()
+            total_claims += count
+            if not count or not settings.REQUIRE_EVIDENCE_PERSISTENCE_BEFORE_DELETE:
+                continue
+            passage = select(evidence.id).where(
+                link == model.id, evidence.document_id == doc.id,
+                func.length(func.trim(evidence.supporting_passage)) > 0,
+                evidence.is_heuristic_generated.is_not(True),
+            )
+            if model is ExtractedEntityModel:
+                passage = passage.where(evidence.property_id.is_(None))
+            missing = claims.filter(~passage.exists()).count()
+            if missing:
+                reasons.append(f"Supporting evidence passages missing for {missing} of {count} {label}.")
 
         if total_claims == 0 and doc.validation_status != "NO_RELEVANT_CONTENT_REVIEWED":
             reasons.append("No structured knowledge committed and not marked NO_RELEVANT_CONTENT_REVIEWED.")
-
-        if settings.REQUIRE_EVIDENCE_PERSISTENCE_BEFORE_DELETE and total_claims > 0:
-            ev_count = db.query(EvidenceRecordModel).filter(EvidenceRecordModel.document_id == doc.id).count()
-            if ev_count == 0:
-                reasons.append("Supporting evidence passages missing in PostgreSQL.")
 
         if not doc.title or not doc.source_name or not doc.source_category:
             reasons.append("Required source metadata missing.")
@@ -83,7 +98,8 @@ class SafeCleanupManager:
             .filter(
                 ProcessingJobModel.document_id == doc.id,
                 ProcessingJobModel.status.in_(
-                    ["PENDING", "RUNNING", "WAITING_FOR_QUOTA", "WAITING_FOR_NETWORK", "WAITING_FOR_REVIEW"]
+                    ["PENDING", "QUEUED", "RUNNING", "PAUSED", "WAITING_FOR_CONFIGURATION",
+                     "WAITING_FOR_QUOTA", "WAITING_FOR_NETWORK", "WAITING_FOR_REVIEW"]
                 ),
             )
             .count()
@@ -91,7 +107,9 @@ class SafeCleanupManager:
         if active_jobs > 0:
             reasons.append(f"{active_jobs} active/pending job(s) still reference this document.")
 
-        if settings.REQUIRE_SOURCE_REVIEW_RELEASE_BEFORE_DELETE and not bool(doc.source_review_released):
+        if settings.REQUIRE_SOURCE_REVIEW_RELEASE_BEFORE_DELETE and (
+            not doc.source_review_released or doc.source_review_released_by == "evidence_persistence_gate"
+        ):
             reasons.append("Source-review release not yet recorded.")
 
         has_remote = bool(doc.temp_storage_key and doc.temp_deleted_at is None)
@@ -153,14 +171,14 @@ class SafeCleanupManager:
             return {"status": "COMPLETED", "note": "Document record already absent."}
 
         ev = self.evaluate_document_cleanup(db, doc)
-        if not ev["eligible"] and not (job.object_key and doc.temp_deleted_at is None):
+        if not ev["eligible"]:
             job.status = "CLEANUP_FAILED"
             job.last_error = "; ".join(ev["reasons"])
             db.commit()
             return {"status": "BLOCKED", "reasons": ev["reasons"]}
 
         # Verify ownership of object key
-        if job.object_key and doc.temp_storage_key and job.object_key != doc.temp_storage_key:
+        if job.object_key and (job.object_key != doc.temp_storage_key or job.bucket_name != doc.temp_storage_bucket):
             job.status = "CLEANUP_FAILED"
             job.last_error = "Object key mismatch against document record."
             db.commit()
@@ -174,7 +192,9 @@ class SafeCleanupManager:
         reclaimed_local = 0
         try:
             if settings.DELETE_TEMP_DOCUMENTS_AFTER_VERIFICATION and job.object_key and doc.temp_deleted_at is None:
-                temp_storage.delete_temp_document(job.bucket_name, job.object_key)
+                deletion = temp_storage.delete_temp_document(job.bucket_name, job.object_key)
+                if not deletion.get("verified_absent"):
+                    raise RuntimeError("Supabase Storage did not confirm the object is absent.")
                 reclaimed_remote = int(doc.file_size or 0)
                 doc.temp_deleted_at = utcnow()
                 db.add(

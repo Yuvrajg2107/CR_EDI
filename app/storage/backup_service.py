@@ -76,6 +76,7 @@ class DatabaseBackupService:
         else:
             # Pure-Python psycopg logical backup when pg_dump binary is not installed locally
             import psycopg
+            from psycopg import sql
             filename = f"chainreaction_pg_{tag}_{ts}.json"
             dest_path = self.backup_dir / filename
             pg_url = settings.DATABASE_URL.replace("postgresql+psycopg://", "postgresql://", 1)
@@ -87,13 +88,14 @@ class DatabaseBackupService:
             }
             with psycopg.connect(pg_url, connect_timeout=15) as conn:
                 with conn.cursor() as cur:
+                    cur.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
                     cur.execute(
                         "SELECT tablename FROM pg_tables WHERE schemaname = %s ORDER BY tablename",
                         (schema,),
                     )
                     tables = [r[0] for r in cur.fetchall()]
                     for tbl in tables:
-                        cur.execute(f'SELECT * FROM "{schema}"."{tbl}"')
+                        cur.execute(sql.SQL("SELECT * FROM {}.{}").format(sql.Identifier(schema), sql.Identifier(tbl)))
                         cols = [d.name for d in cur.description]
                         rows = []
                         for row in cur.fetchall():
@@ -247,3 +249,13 @@ class DatabaseBackupService:
 
 backup_service = DatabaseBackupService()
 database_backup_service = backup_service
+
+
+if __name__ == "__main__":
+    from app.database.session import SessionLocal
+
+    if settings.DATABASE_BACKUP_ENABLED:
+        if not settings.is_postgresql:
+            raise SystemExit("The scheduled backup requires the configured PostgreSQL database.")
+        with SessionLocal() as session:
+            database_backup_service.create_backup(session, tag="scheduled")

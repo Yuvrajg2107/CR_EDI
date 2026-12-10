@@ -25,7 +25,7 @@ class CentralAIGateway:
     """
     Provider-independent AI service enforcing:
     - Independent Dual Gemini Clients (gemini_chat for CHAT, gemini_forger for FORGER)
-    - Groq disabled as an active provider (GROQ_ENABLED=false; preserved read-only)
+    - Explicit opt-in and quota enforcement for Groq
     - Fail-closed readiness per workload (never falls back from CHAT to FORGER or vice versa)
     - Persistent atomic quota reservation & reconciliation
     - Bounded exponential backoff with jitter on transient errors only
@@ -91,6 +91,10 @@ class CentralAIGateway:
     def _max_retries_for(self, provider: str, workload: str) -> int:
         p = provider.strip().lower()
         w = workload.strip().upper()
+        if p == "ollama" and w == "FORGER":
+            # Research extraction can move to the next local model or resume
+            # from a checkpoint. Repeating a long failed inference delays both.
+            return 0
         if p in ("gemini", "gemini_chat", "gemini_forger"):
             return max(
                 0,
@@ -114,7 +118,9 @@ class CentralAIGateway:
         elif provider == "gemini_forger":
             workload = "FORGER"
 
-        scope = request.quota_scope or self.quota.resolve_scope(provider, workload)
+        scope = self.quota.resolve_scope(provider, workload)
+        if provider != "groq" and request.quota_scope:
+            scope = request.quota_scope
         model = request.model or self._default_model_for(provider, workload)
         request.model = model
         request.workload = workload
@@ -153,7 +159,7 @@ class CentralAIGateway:
                 input_token_estimate=in_est,
                 status="BLOCKED_CONFIG",
                 error_category=AIErrorCategory.PROVIDER_DISABLED,
-                error_message="Groq is disabled (GROQ_ENABLED=false); background agents use Gemini FORGER.",
+                error_message="Groq is disabled (GROQ_ENABLED=false).",
             )
 
         adapter_key = self._resolve_adapter_key(provider, workload)
@@ -325,7 +331,8 @@ class CentralAIGateway:
             )
             last_resp = resp
 
-            if resp.error_category not in RETRYABLE_CATEGORIES or attempt >= max_retries:
+            if (resp.error_category not in RETRYABLE_CATEGORIES or attempt >= max_retries
+                    or (provider == "groq" and resp.error_category == AIErrorCategory.RATE_LIMITED)):
                 break
 
             base_delay = resp.retry_after_seconds if resp.retry_after_seconds else (2.0 ** attempt)
@@ -361,6 +368,12 @@ class CentralAIGateway:
 
     def generate_with_tools(self, request: AIRequest) -> AIResponse:
         return self.execute(request, mode="tools")
+
+    def is_configured(self, provider: str) -> bool:
+        return self._adapters[provider].is_configured()
+
+    def get_ollama_health(self) -> Dict[str, Any]:
+        return self._adapters["ollama"].health_check()
 
     def get_diagnostics(self) -> Dict[str, Any]:
         return {

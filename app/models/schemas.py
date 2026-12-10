@@ -91,6 +91,7 @@ class ExtractedEntitySchema(BaseModel):
     description: str = Field(description="Engineering description based solely on source evidence")
     aliases: List[str] = Field(default_factory=list, description="Common engineering aliases or formulas, e.g. ['GaN']")
     technical_function: Optional[str] = Field(default=None, description="Operational role or function in system")
+    evidence_passage: Optional[str] = Field(default=None, description="Verbatim source passage describing this entity and its technical role")
     properties: List[ExtractedPropertySchema] = Field(default_factory=list)
     confidence: float = Field(default=0.9, ge=0.0, le=1.0)
 

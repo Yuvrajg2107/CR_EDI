@@ -67,6 +67,10 @@ class TempStorageService:
         ext = extension if extension.startswith(".") else f".{extension}"
         return f"research/{document_id}/{checksum}{ext.lower()}"
 
+    def is_bucket_private(self) -> bool:
+        client = self._get_client()
+        return bool(client and client.storage.get_bucket(self.bucket_name).public is False)
+
     @staticmethod
     def validate_upload_candidate(local_file: Path, mime_type: Optional[str] = None) -> Dict[str, Any]:
         if not local_file.exists() or not local_file.is_file():
@@ -164,16 +168,9 @@ class TempStorageService:
         object_key = self.build_object_key(doc.id, meta["checksum"], meta["ext"])
         client = self._get_client()
         if client is None:
-            # Offline/test mode without live Supabase Storage credentials
-            doc.temp_storage_bucket = self.bucket_name
-            doc.temp_storage_key = object_key
-            doc.temp_uploaded_at = utcnow()
-            doc.lifecycle_status = "TEMP_STORED"
-            doc.archive_status = "TEMP_STORED_OFFLINE"
-            doc.checksum = doc.checksum or meta["checksum"]
-            doc.file_size = doc.file_size or meta["size"]
-            db.commit()
-            return {"uploaded": True, "verified": False, "mode": "offline", "bucket": self.bucket_name, "key": object_key}
+            if settings.is_postgresql:
+                raise RuntimeError("Supabase temporary storage is missing server-side configuration.")
+            return {"uploaded": False, "verified": False, "mode": "local"}
 
         data = local_file.read_bytes()
         client.storage.from_(self.bucket_name).upload(
@@ -210,7 +207,7 @@ class TempStorageService:
         """Delete object via official Supabase Storage API and verify absence. Never runs SQL on storage.objects."""
         client = self._get_client()
         if client is None:
-            return {"deleted": True, "verified_absent": False, "mode": "offline"}
+            raise RuntimeError("Supabase temporary storage is unavailable to verify deletion.")
 
         if not self.object_exists(bucket, object_key):
             return {"deleted": True, "verified_absent": True, "already_absent": True, "mode": "supabase"}

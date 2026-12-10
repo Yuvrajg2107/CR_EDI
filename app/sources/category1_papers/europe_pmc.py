@@ -37,6 +37,10 @@ class EuropePMCAdapter(BaseSourceAdapter):
                             doi = item.get("doi")
                             pmcid = item.get("pmcid")
                             pdf_url = f"https://europepmc.org/backend/ptpmcrender.fcgi?accid={pmcid}&blobtype=pdf" if pmcid else None
+                            xml_url = (
+                                f"https://www.ebi.ac.uk/europepmc/webservices/rest/{pmcid}/fullTextXML"
+                                if pmcid and item.get("isOpenAccess") == "Y" else None
+                            )
 
                             results.append(SearchResultItem(
                                 title=item.get("title", "Untitled Publication").rstrip("."),
@@ -46,11 +50,12 @@ class EuropePMCAdapter(BaseSourceAdapter):
                                 source_name=self.name,
                                 source_category=self.category,
                                 url=f"https://europepmc.org/article/{item.get('source', 'MED')}/{item.get('id')}",
-                                download_url=pdf_url,
+                                download_url=xml_url or pdf_url,
                                 abstract=item.get("abstractText"),
                                 open_access=item.get("isOpenAccess") == "Y",
                                 license="Open Access" if item.get("isOpenAccess") == "Y" else "Subscription Metadata",
-                                metadata={"cited_by_count": item.get("citedByCount", 0), "pmcid": pmcid},
+                                metadata={"cited_by_count": item.get("citedByCount", 0), "pmcid": pmcid,
+                                          "alternate_download_urls": [pdf_url] if xml_url and pdf_url else []},
                             ))
                         break
             except Exception as e:

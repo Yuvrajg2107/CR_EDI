@@ -1,6 +1,7 @@
 """Evidence Validation Engine: Verifies passage grounding, units, equations, layer order, and contradictions."""
 
 import re
+import unicodedata
 from typing import Any, Dict, List, Optional
 from app.models.schemas import (
     ControlledPredicate,
@@ -25,11 +26,18 @@ class EvidenceValidationEngine:
     """Independent validator checking factual grounding, units, equation structure, and contradictions."""
 
     VALID_UNITS = {
-        "m", "cm", "mm", "um", "nm", "kg", "g", "mg", "s", "ms", "us", "ns",
-        "A", "mA", "uA", "V", "mV", "kV", "W", "mW", "kW", "MW", "J", "kJ", "eV",
-        "K", "C", "degC", "Pa", "kPa", "MPa", "GPa", "bar", "Hz", "kHz", "MHz", "GHz",
-        "W/m*K", "W/(m*K)", "W/mK", "K/W", "g/cm^3", "kg/m^3", "lm", "lm/W", "cd",
-        "F", "uF", "nF", "pF", "H", "mH", "uH", "Ohm", "kOhm", "MOhm", "Ohm*cm",
+        "m", "cm", "mm", "um", "nm", "km", "kg", "g", "mg", "ug", "s", "ms", "us", "ns",
+        "min", "h", "hr", "hours", "d", "day", "days", "yr", "year", "years",
+        "A", "mA", "uA", "V", "mV", "kV", "W", "mW", "kW", "MW", "J", "kJ", "MJ", "eV",
+        "Wh", "kWh", "MWh", "Ah", "mAh", "N", "kN", "m/s", "m/h", "m/d", "m/day", "cm/day", "mm/day",
+        "m^2", "m2", "cm^2", "cm2", "m^3", "m3", "m^3/s", "m3/s", "m^3/d", "m3/day",
+        "L", "mL", "L/s", "L/min", "L/h", "L/day", "L/m2day", "L/m^2/day", "L/m2/day", "L/(m^2*day)", "mL/min",
+        "K", "C", "degC", "degF", "F", "Pa", "kPa", "MPa", "GPa", "bar", "atm", "psi",
+        "Hz", "kHz", "MHz", "GHz", "rpm", "deg", "degrees", "rad",
+        "W/m*K", "W/(m*K)", "W/mK", "K/W", "W/m^2", "W/m2", "J/m^2", "cP", "Pa*s",
+        "g/cm^3", "at/cm^3", "atoms/cm^3", "kg/m^3", "kg/m^2", "kg/m2", "kg/m^2/yr", "g/m^2", "g/m2", "g/m^2/day", "g/m2/day", "g/m^2/d",
+        "mg/L", "ug/L", "g/L", "ppm", "ppb", "acres", "ha", "USD", "$/acre", "per acre", "USD/acre",
+        "lm", "lm/W", "cd", "uF", "nF", "pF", "H", "mH", "uH", "Ohm", "mOhm", "kOhm", "MOhm", "Ohm*cm", "mOhm*cm^2", "mOhm*cm2", "Ω", "mΩ", "Ω·cm", "mΩ·cm²",
         "S/m", "MV/cm", "V/um", "J/(kg*K)", "J/K", "mol^-1", "%", "dimensionless",
     }
 
@@ -51,7 +59,18 @@ class EvidenceValidationEngine:
 
     @staticmethod
     def _normalize_ws(text: str) -> str:
-        return " ".join((text or "").lower().split())
+        cleaned = unicodedata.normalize("NFKC", text or "")
+        cleaned = re.sub(r"<[^>]+>", " ", cleaned)
+        cleaned = re.sub(r"[\u00ad\u200b-\u200d\ufeff]", "", cleaned)
+        cleaned = re.sub(r"[\u2010-\u2015\u2212\ufffd]", "-", cleaned)
+        cleaned = cleaned.replace("\u2018", "'").replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"')
+        return " ".join(cleaned.lower().split())
+
+    @classmethod
+    def _compact_alnum(cls, text: str) -> str:
+        norm = cls._normalize_ws(text)
+        norm = re.sub(r"\[\s*\d+(?:\s*[-,]\s*\d+)*\s*\]", "", norm)
+        return re.sub(r"[^a-z0-9]+", "", norm)
 
     def is_meaningful_passage(self, passage: str) -> bool:
         """Ensure extracted evidence is a meaningful verbatim passage, not a placeholder."""
@@ -63,12 +82,42 @@ class EvidenceValidationEngine:
         return True
 
     def passage_matches_source(self, passage: str, source_text: str) -> bool:
-        """Check whether quoted passage matches source text (exact or whitespace-normalized)."""
+        """Check whether quoted passage matches source text (exact, NFKC/punctuation-normalized, or localized ellipsis)."""
         if not self.is_meaningful_passage(passage) or not source_text:
             return False
         p_norm = self._normalize_ws(passage)
         s_norm = self._normalize_ws(source_text)
-        return p_norm in s_norm
+        if p_norm in s_norm:
+            return True
+        # Strip inline bracketed reference numbers like [44] and compare word tokens
+        p_no_cite = re.sub(r"\s*\[\s*\d+(?:\s*[-,]\s*\d+)*\s*\]", "", p_norm)
+        s_no_cite = re.sub(r"\s*\[\s*\d+(?:\s*[-,]\s*\d+)*\s*\]", "", s_norm)
+        p_words = " ".join(re.findall(r"[a-z0-9]+", p_no_cite))
+        s_words = " ".join(re.findall(r"[a-z0-9]+", s_no_cite))
+        if len(p_words.split()) >= 5 and p_words in s_words:
+            return True
+        # Handle PDF spacing glitches around chemical formulas / ligatures (e.g. 'NO 3 -N' vs 'NO3-N')
+        p_compact = self._compact_alnum(passage)
+        s_compact = self._compact_alnum(source_text)
+        if len(p_compact) >= 24 and p_compact in s_compact:
+            return True
+        # Handle quotes trimmed with '...' or '…' inside a single localized window
+        if "..." in p_norm or "…" in p_norm:
+            parts = [self._compact_alnum(part) for part in re.split(r"\.{3,}|…", p_norm)]
+            parts = [part for part in parts if len(part) >= 12]
+            if len(parts) >= 2:
+                pos = 0
+                span_start = None
+                for part in parts:
+                    idx = s_compact.find(part, pos)
+                    if idx == -1:
+                        return False
+                    if span_start is None:
+                        span_start = idx
+                    pos = idx + len(part)
+                if span_start is not None and (pos - span_start) <= len(p_compact) + 400:
+                    return True
+        return False
 
     def validate_entity(self, entity: ExtractedEntitySchema, source_text: str) -> EvidenceValidationReport:
         report = EvidenceValidationReport()
@@ -78,9 +127,21 @@ class EvidenceValidationEngine:
             report.issues.append("Entity missing technical description.")
             report.confidence_score -= 0.2
 
-        if source_text and entity.name.lower() not in source_text.lower():
-            alias_found = any(a.lower() in source_text.lower() for a in entity.aliases)
-            if not alias_found:
+        if source_text:
+            s_norm = self._normalize_ws(source_text)
+            candidates = [entity.name, *(entity.aliases or [])]
+            stripped = re.sub(r"\s*\([^)]{2,24}\)\s*$", "", entity.name or "").strip()
+            if stripped and stripped != entity.name:
+                candidates.append(stripped)
+            abbr = re.search(r"\(([A-Z][A-Z0-9]{1,8})\)$", entity.name or "")
+            if abbr:
+                candidates.append(abbr[1])
+            found = any(
+                self._normalize_ws(c) in s_norm
+                or re.sub(r"[^a-z0-9]+", " ", self._normalize_ws(c)).strip() in re.sub(r"[^a-z0-9]+", " ", s_norm)
+                for c in candidates if c and c.strip()
+            )
+            if not found:
                 report.status = VerificationStatus.NEEDS_REVIEW
                 report.warnings.append(f"Entity '{entity.name}' not directly mentioned in document text.")
                 report.confidence_score -= 0.15
@@ -229,3 +290,21 @@ class EvidenceValidationEngine:
 
 
 evidence_validator = EvidenceValidationEngine()
+
+
+def is_reviewable_source_evidence(record) -> bool:
+    """Whether this record has a grounded passage that a reviewer may accept."""
+    passage = getattr(record, "supporting_passage", "") or ""
+    if re.search(
+        r"verifying you are not a bot|verify (?:that )?you are human|attention required.{0,30}cloudflare|enable javascript and cookies to continue",
+        passage[:1000],
+        re.I,
+    ):
+        return False
+    return bool(
+        not record.is_heuristic_generated
+        and record.validation_status in {"VERIFIED_PASSAGE", "VERIFIED"}
+        and record.human_review_status != "REJECTED"
+        and (record.document_id or record.original_url)
+        and evidence_validator.is_meaningful_passage(passage)
+    )

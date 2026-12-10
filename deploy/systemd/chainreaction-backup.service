@@ -1,9 +1,12 @@
 [Unit]
-Description=ChainReaction Consistent SQLite Backup
+Description=ChainReaction PostgreSQL Backup
 
 [Service]
 Type=oneshot
 User=chainreaction
 Group=chainreaction
-ExecStart=/opt/chainreaction/deploy/backup.sh
+WorkingDirectory=/opt/chainreaction
+EnvironmentFile=/etc/chainreaction/configuration/chainreaction.env
+UMask=0077
+ExecStart=/opt/chainreaction/.venv/bin/python -m app.storage.backup_service
 

@@ -47,7 +47,12 @@ class OpenAlexAdapter(BaseSourceAdapter):
                             abstract = " ".join(words[p] for p in sorted(words.keys()))
                         
                         doi = item.get("doi")
-                        pdf_url = item.get("open_access", {}).get("oa_url")
+                        access = item.get("open_access") or {}
+                        locations = [item.get("best_oa_location") or {}, *(item.get("locations") or [])]
+                        pdf_urls = [location["pdf_url"] for location in locations
+                                    if location.get("pdf_url") and location.get("is_oa") is not False]
+                        download_urls = list(dict.fromkeys([*pdf_urls, access.get("oa_url")]))
+                        download_urls = [url for url in download_urls if url][:3]
                         
                         results.append(SearchResultItem(
                             title=item.get("display_name") or item.get("title") or "Untitled Paper",
@@ -57,11 +62,12 @@ class OpenAlexAdapter(BaseSourceAdapter):
                             source_name=self.name,
                             source_category=self.category,
                             url=item.get("id"),
-                            download_url=pdf_url,
+                            download_url=download_urls[0] if download_urls else None,
                             abstract=abstract[:2000] if abstract else None,
-                            open_access=item.get("open_access", {}).get("is_oa", True),
-                            license=item.get("open_access", {}).get("oa_status", "Open Access"),
-                            metadata={"cited_by_count": item.get("cited_by_count", 0)}
+                            open_access=access.get("is_oa", True),
+                            license=access.get("oa_status") or "Open Access",
+                            metadata={"cited_by_count": item.get("cited_by_count", 0),
+                                      "alternate_download_urls": download_urls[1:]}
                         ))
         except Exception as e:
             logger.warning(f"[{self.name}] Search failed: {e}")

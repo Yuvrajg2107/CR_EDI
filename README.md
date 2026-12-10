@@ -1,37 +1,32 @@
-# ChainReaction of Innovation Platform
+# ChainReaction of Innovation
 
-**Official Title:** ChainReaction of Innovation: Multi-Layer Engineering Knowledge Representation and Reasoning for Technology Impact Propagation
+ChainReaction helps engineering teams investigate how a proposed change propagates through a system or trace a requirement back to its upstream constraints. The six-layer graph covers products, subsystems, components, materials, physical or chemical principles, and mathematical models. Domain coverage grows as source-backed claims are collected and reviewed.
 
-An autonomous, local-first engineering intelligence platform built on **FastAPI**, **SQLite (WAL)**, **NetworkX**, **SymPy**, **Google Gemini API** (Conversational AI), and **Groq API** (`openai/gpt-oss-120b` / `openai/gpt-oss-20b` for coordinated background research agents).
+## Use the workspace
 
-## Key Capabilities
+1. Describe an engineering change or requirement in **Analyze**, then select **Forward impact** or **Backward constraints**. Select the intended entity if multiple matches appear.
+2. Inspect the returned dependencies, supporting passages, and unresolved questions. When the graph has a gap, launch targeted research, follow the job, and rerun analysis after review.
+3. Reviewers can check a candidate against its source and approve its evidence. **Calculations** lists the approved models and reports whether each has sufficient evidence for evaluation.
+4. During development, open **Development status** to check the database, local Ollama models, temporary Storage, review coverage, and blocked research jobs.
 
-- **Six-Layer Engineering Knowledge Representation:** `Product` -> `Subsystem` -> `Component` -> `Material` -> `Physical/Chemical Principle` -> `Mathematical Model` with 23 controlled predicates and human-approval gating.
-- **Central AI Provider Gateway & Persistent Quotas:** Fail-closed readiness (`LIVE_AI_ENABLED=false`, `FREE_TIER_CONFIRMED=false`, `ALLOW_PAID_FALLBACK=false`), atomic SQLite-persisted RPM/RPD/TPM/TPD reservations, safety reserves, exponential backoff, and circuit breakers.
-- **Forger/OpenClaw-Inspired Multi-Agent System:** 9 coordinated logical agents (`MasterOrchestrator`, `KnowledgeGapDiscoveryAgent`, `ResearchPlanningAgent`, `SourceDiscoveryAgent`, `DocumentCollectionAgent`, `KnowledgeExtractionAgent`, `KnowledgeValidationAgent`, `DatabaseIntegrationAgent`, `MonitoringAgent`) sharing one Groq key.
-- **Gemini Conversational AI Agent:** 13 allowlisted backend tools over the approved six-layer knowledge graph, evidence records, forward/backward reasoning, SymPy math evaluation, and offline deterministic fallback.
-- **Five Universal Source Categories (15 Adapters):** Research papers, patents, datasheets, government/engineering reports, and scientific/material databases with SSRF protection and SHA-256 deduplication.
-- **Google Drive Sync-Folder Archiving & Consistent SQLite Backups:** Keeps live DB local while staging snapshots and artifacts safely.
+## Run locally
 
-## Quick Start (Windows PowerShell)
+Use Python 3.11 or later and local Ollama with `qwen3:4b` and `qwen2.5:1.5b`. Copy `.env.example` to `.env` and supply the authorized server-side Supabase PostgreSQL connection and Storage key. Keep `.env` out of source control. See the [team setup guide](docs/SUPABASE_TEAM_SETUP.md) for how to connect a second laptop.
 
 ```powershell
-cd E:\ChainReaction_Innovation_Platform
-.\scripts\setup.ps1
-.\scripts\check_configuration.ps1
-.\scripts\run_tests.ps1
-.\scripts\start.ps1
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\scripts\start_local.ps1
 ```
 
-Open `http://127.0.0.1:8000`.
+Open [the local dashboard](http://127.0.0.1:8000). A local SQLite database can be used for automated tests and isolated development. Shared deployments use Supabase PostgreSQL and private Supabase Storage. Ollama runs beside the app or worker on the same machine.
 
-## Documentation Index
+## Deploy to a private team environment
 
-- `docs/FINAL_HANDOVER.md` — Complete technical handover, feature classification, and next steps
-- `docs/EXISTING_SYSTEM_AUDIT.md` — Phase 0 baseline audit
-- `docs/API_CONFIGURATION.md` — Gemini & Groq credential and quota configuration
-- `docs/QUOTA_MANAGEMENT.md` — Persistent atomic quota & circuit breaker design
-- `docs/AGENT_ARCHITECTURE.md` — Multi-agent workflow & roles
-- `docs/GOOGLE_DRIVE_SETUP.md` — Google Drive archiving & DB backup guide
-- `docs/USER_GUIDE.md` & `docs/PRESENTATION_GUIDE.md` — Daily usage & offline demo guide
-- `docs/TEST_REPORT.md` — Automated test results (46 passed)
+Use `.env.cloud.example` as the starting point and supply the authorized Supabase connection, private Storage and operator credentials. Set `APP_ENV=production`. Put an HTTPS reverse proxy in front of the loopback-only application. The Linux Compose configuration uses host networking so the API can reach the host's loopback Ollama daemon. Existing Linux service units are under `deploy/systemd/`.
+
+Set `CHAINREACTION_ACCOUNTS` in the server's secret configuration to a JSON object keyed by each person's username. Each entry has `role` and `password` fields. Roles are `operator` or `member`. Include at least one operator and generate a unique password of at least 24 characters per person. Operators can review evidence, release source documents, and manage shared operations. Members can analyze innovations, run evidence-backed calculations, and monitor their own research jobs. Configure the reverse proxy to preserve the request host and forward the HTTPS scheme. Use `/healthz` for readiness checks.
+
+The application image includes the application and its runtime dependencies. Historical research exports, source caches, database backups, local credentials and evaluation datasets are excluded from the build context.
+
+Check the [release readiness report](docs/RELEASE_READINESS.md) before distributing the application or claiming scientific validation.

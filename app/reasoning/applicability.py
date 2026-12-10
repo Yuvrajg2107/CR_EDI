@@ -10,6 +10,7 @@ from app.reasoning.contracts import (
     QuantityValue,
 )
 from app.reasoning.errors import ReasoningError, ReasoningStatusCode
+from app.reasoning.expression_validator import validate_and_compile_expression
 from app.reasoning.units import convert_quantity, parse_unit, ureg
 
 
@@ -75,6 +76,15 @@ def _eval_pint_dimensionality(expr_str: str, symbol_units: Dict[str, str]) -> Op
                     )
                 if isinstance(node.right, ast.Constant):
                     return l ** float(node.right.value)
+                if not any(isinstance(part, ast.Name) and part.id not in {"pi", "e", "E"}
+                           for part in ast.walk(node.right)):
+                    exponent = validate_and_compile_expression(ast.unparse(node.right), set())
+                    return l ** float(exponent)
+                if l.dimensionality != ureg.dimensionless:
+                    raise ReasoningError(
+                        ReasoningStatusCode.UNIT_MISMATCH,
+                        "A dimensional base requires a constant exponent.",
+                    )
                 return ureg.Quantity(1.0, "dimensionless")
         if isinstance(node, ast.Call):
             arg = _walk(node.args[0])

@@ -3,14 +3,309 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ChainReaction of Innovation | Autonomous Engineering Intelligence Platform</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <title>ChainReaction of Innovation</title>
+  <style id="dashboard-utilities">
+    /* Tailwind CSS 3.4.17. Compiled for the utility classes in this dashboard. */
+*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }
+    ::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }
+    /* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}
+    ::after,::before{--tw-content:''}
+    :host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}
+    body{margin:0;line-height:inherit}
+    hr{height:0;color:inherit;border-top-width:1px}
+    abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}
+    h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}
+    a{color:inherit;text-decoration:inherit}
+    b,strong{font-weight:bolder}
+    code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}
+    small{font-size:80%}
+    sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}
+    sub{bottom:-.25em}
+    sup{top:-.5em}
+    table{text-indent:0;border-color:inherit;border-collapse:collapse}
+    button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}
+    button,select{text-transform:none}
+    button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}
+    :-moz-focusring{outline:auto}
+    :-moz-ui-invalid{box-shadow:none}
+    progress{vertical-align:baseline}
+    ::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}
+    [type=search]{-webkit-appearance:textfield;outline-offset:-2px}
+    ::-webkit-search-decoration{-webkit-appearance:none}
+    ::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}
+    summary{display:list-item}
+    blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}
+    fieldset{margin:0;padding:0}
+    legend{padding:0}
+    menu,ol,ul{list-style:none;margin:0;padding:0}
+    dialog{padding:0}
+    textarea{resize:vertical}
+    input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}
+    [role=button],button{cursor:pointer}
+    :disabled{cursor:default}
+    audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}
+    img,video{max-width:100%;height:auto}
+    [hidden]:where(:not([hidden=until-found])){display:none}
+    .container{width:100%}
+    @media (min-width: 640px){.container{max-width:640px}}
+    @media (min-width: 768px){.container{max-width:768px}}
+    @media (min-width: 1024px){.container{max-width:1024px}}
+    @media (min-width: 1280px){.container{max-width:1280px}}
+    @media (min-width: 1536px){.container{max-width:1536px}}
+    .absolute{position:absolute}
+    .relative{position:relative}
+    .sticky{position:sticky}
+    .right-0{right:0px}
+    .top-0{top:0px}
+    .top-full{top:100%}
+    .z-50{z-index:50}
+    .col-span-2{grid-column:span 2 / span 2}
+    .mx-auto{margin-left:auto;margin-right:auto}
+    .my-1{margin-top:0.25rem;margin-bottom:0.25rem}
+    .mb-1{margin-bottom:0.25rem}
+    .ml-8{margin-left:2rem}
+    .mr-8{margin-right:2rem}
+    .mt-0\.5{margin-top:0.125rem}
+    .mt-1{margin-top:0.25rem}
+    .mt-1\.5{margin-top:0.375rem}
+    .mt-2{margin-top:0.5rem}
+    .block{display:block}
+    .flex{display:flex}
+    .table{display:table}
+    .grid{display:grid}
+    .hidden{display:none}
+    .h-2{height:0.5rem}
+    .h-5{height:1.25rem}
+    .h-9{height:2.25rem}
+    .h-96{height:24rem}
+    .max-h-56{max-height:14rem}
+    .max-h-72{max-height:18rem}
+    .max-h-80{max-height:20rem}
+    .min-h-36{min-height:9rem}
+    .min-h-screen{min-height:100vh}
+    .w-5{width:1.25rem}
+    .w-52{width:13rem}
+    .w-9{width:2.25rem}
+    .w-full{width:100%}
+    .min-w-48{min-width:12rem}
+    .max-w-3xl{max-width:48rem}
+    .max-w-6xl{max-width:72rem}
+    .max-w-\[85vw\]{max-width:85vw}
+    .max-w-xs{max-width:20rem}
+    .flex-1{flex:1 1 0%}
+    .cursor-pointer{cursor:pointer}
+    .list-disc{list-style-type:disc}
+    .grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}
+    .grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}
+    .flex-col{flex-direction:column}
+    .flex-wrap{flex-wrap:wrap}
+    .items-start{align-items:flex-start}
+    .items-end{align-items:flex-end}
+    .items-center{align-items:center}
+    .justify-center{justify-content:center}
+    .justify-between{justify-content:space-between}
+    .gap-1{gap:0.25rem}
+    .gap-1\.5{gap:0.375rem}
+    .gap-2{gap:0.5rem}
+    .gap-3{gap:0.75rem}
+    .gap-4{gap:1rem}
+    .gap-5{gap:1.25rem}
+    .gap-6{gap:1.5rem}
+    .space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}
+    .space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}
+    .space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}
+    .space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}
+    .space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}
+    .space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}
+    .space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}
+    .space-y-8 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem * var(--tw-space-y-reverse))}
+    .divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}
+    .divide-slate-700 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(51 65 85 / var(--tw-divide-opacity, 1))}
+    .divide-slate-700\/60 > :not([hidden]) ~ :not([hidden]){border-color:rgb(51 65 85 / 0.6)}
+    .self-start{align-self:flex-start}
+    .overflow-auto{overflow:auto}
+    .overflow-x-auto{overflow-x:auto}
+    .overflow-y-auto{overflow-y:auto}
+    .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .whitespace-pre-wrap{white-space:pre-wrap}
+    .break-all{word-break:break-all}
+    .rounded{border-radius:0.25rem}
+    .rounded-full{border-radius:9999px}
+    .rounded-lg{border-radius:0.5rem}
+    .rounded-md{border-radius:0.375rem}
+    .rounded-xl{border-radius:0.75rem}
+    .border{border-width:1px}
+    .border-b{border-bottom-width:1px}
+    .border-l{border-left-width:1px}
+    .border-t{border-top-width:1px}
+    .border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}
+    .border-amber-700\/50{border-color:rgb(180 83 9 / 0.5)}
+    .border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}
+    .border-indigo-500\/40{border-color:rgb(99 102 241 / 0.4)}
+    .border-indigo-700\/40{border-color:rgb(67 56 202 / 0.4)}
+    .border-rose-500\/60{border-color:rgb(244 63 94 / 0.6)}
+    .border-rose-600{--tw-border-opacity:1;border-color:rgb(225 29 72 / var(--tw-border-opacity, 1))}
+    .border-rose-700{--tw-border-opacity:1;border-color:rgb(190 18 60 / var(--tw-border-opacity, 1))}
+    .border-slate-500{--tw-border-opacity:1;border-color:rgb(100 116 139 / var(--tw-border-opacity, 1))}
+    .border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}
+    .border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}
+    .bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}
+    .bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}
+    .bg-amber-900{--tw-bg-opacity:1;background-color:rgb(120 53 15 / var(--tw-bg-opacity, 1))}
+    .bg-cyan-300{--tw-bg-opacity:1;background-color:rgb(103 232 249 / var(--tw-bg-opacity, 1))}
+    .bg-cyan-600{--tw-bg-opacity:1;background-color:rgb(8 145 178 / var(--tw-bg-opacity, 1))}
+    .bg-cyan-700{--tw-bg-opacity:1;background-color:rgb(14 116 144 / var(--tw-bg-opacity, 1))}
+    .bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}
+    .bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}
+    .bg-emerald-800{--tw-bg-opacity:1;background-color:rgb(6 95 70 / var(--tw-bg-opacity, 1))}
+    .bg-emerald-900{--tw-bg-opacity:1;background-color:rgb(6 78 59 / var(--tw-bg-opacity, 1))}
+    .bg-indigo-500{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}
+    .bg-indigo-500\/20{background-color:rgb(99 102 241 / 0.2)}
+    .bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}
+    .bg-indigo-700{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}
+    .bg-indigo-950\/60{background-color:rgb(30 27 75 / 0.6)}
+    .bg-rose-500\/20{background-color:rgb(244 63 94 / 0.2)}
+    .bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}
+    .bg-rose-700{--tw-bg-opacity:1;background-color:rgb(190 18 60 / var(--tw-bg-opacity, 1))}
+    .bg-rose-950{--tw-bg-opacity:1;background-color:rgb(76 5 25 / var(--tw-bg-opacity, 1))}
+    .bg-rose-950\/60{background-color:rgb(76 5 25 / 0.6)}
+    .bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}
+    .bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}
+    .bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}
+    .bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}
+    .p-1\.5{padding:0.375rem}
+    .p-2{padding:0.5rem}
+    .p-2\.5{padding:0.625rem}
+    .p-3{padding:0.75rem}
+    .p-4{padding:1rem}
+    .p-5{padding:1.25rem}
+    .p-6{padding:1.5rem}
+    .px-1\.5{padding-left:0.375rem;padding-right:0.375rem}
+    .px-2{padding-left:0.5rem;padding-right:0.5rem}
+    .px-2\.5{padding-left:0.625rem;padding-right:0.625rem}
+    .px-3{padding-left:0.75rem;padding-right:0.75rem}
+    .px-4{padding-left:1rem;padding-right:1rem}
+    .px-5{padding-left:1.25rem;padding-right:1.25rem}
+    .py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}
+    .py-1{padding-top:0.25rem;padding-bottom:0.25rem}
+    .py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}
+    .py-2{padding-top:0.5rem;padding-bottom:0.5rem}
+    .py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}
+    .py-4{padding-top:1rem;padding-bottom:1rem}
+    .py-8{padding-top:2rem;padding-bottom:2rem}
+    .pb-3{padding-bottom:0.75rem}
+    .pl-3{padding-left:0.75rem}
+    .pl-4{padding-left:1rem}
+    .pl-5{padding-left:1.25rem}
+    .pt-1{padding-top:0.25rem}
+    .pt-2{padding-top:0.5rem}
+    .text-left{text-align:left}
+    .text-center{text-align:center}
+    .font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}
+    .font-sans{font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"}
+    .text-2xl{font-size:1.5rem;line-height:2rem}
+    .text-3xl{font-size:1.875rem;line-height:2.25rem}
+    .text-4xl{font-size:2.25rem;line-height:2.5rem}
+    .text-\[10px\]{font-size:10px}
+    .text-\[11px\]{font-size:11px}
+    .text-base{font-size:1rem;line-height:1.5rem}
+    .text-lg{font-size:1.125rem;line-height:1.75rem}
+    .text-sm{font-size:0.875rem;line-height:1.25rem}
+    .text-xs{font-size:0.75rem;line-height:1rem}
+    .font-bold{font-weight:700}
+    .font-medium{font-weight:500}
+    .font-semibold{font-weight:600}
+    .uppercase{text-transform:uppercase}
+    .leading-relaxed{line-height:1.625}
+    .tracking-tight{letter-spacing:-0.025em}
+    .text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138 / var(--tw-text-opacity, 1))}
+    .text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}
+    .text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}
+    .text-cyan-200{--tw-text-opacity:1;color:rgb(165 243 252 / var(--tw-text-opacity, 1))}
+    .text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}
+    .text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238 / var(--tw-text-opacity, 1))}
+    .text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}
+    .text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}
+    .text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}
+    .text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}
+    .text-indigo-400{--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}
+    .text-rose-100{--tw-text-opacity:1;color:rgb(255 228 230 / var(--tw-text-opacity, 1))}
+    .text-rose-200{--tw-text-opacity:1;color:rgb(254 205 211 / var(--tw-text-opacity, 1))}
+    .text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}
+    .text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}
+    .text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}
+    .text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}
+    .text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}
+    .text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}
+    .text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}
+    .text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}
+    .text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}
+    .underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}
+    .shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}
+    .transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}
+    .hover\:bg-amber-500:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}
+    .hover\:bg-cyan-200:hover{--tw-bg-opacity:1;background-color:rgb(165 243 252 / var(--tw-bg-opacity, 1))}
+    .hover\:bg-cyan-500:hover{--tw-bg-opacity:1;background-color:rgb(6 182 212 / var(--tw-bg-opacity, 1))}
+    .hover\:bg-cyan-600:hover{--tw-bg-opacity:1;background-color:rgb(8 145 178 / var(--tw-bg-opacity, 1))}
+    .hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}
+    .hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}
+    .hover\:bg-indigo-600:hover{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}
+    .hover\:bg-rose-500:hover{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}
+    .hover\:bg-slate-600:hover{--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}
+    .hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}
+    .hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}
+    .hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}
+    .disabled\:cursor-not-allowed:disabled{cursor:not-allowed}
+    .disabled\:opacity-40:disabled{opacity:0.4}
+    .disabled\:opacity-50:disabled{opacity:0.5}
+    @media (min-width: 640px){.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}
+    .sm\:p-6{padding:1.5rem}
+    .sm\:p-7{padding:1.75rem}
+    .sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}
+    .sm\:py-12{padding-top:3rem;padding-bottom:3rem}
+    .sm\:text-5xl{font-size:3rem;line-height:1}
+    .sm\:text-lg{font-size:1.125rem;line-height:1.75rem}}
+    @media (min-width: 768px){.md\:col-span-2{grid-column:span 2 / span 2}
+    .md\:col-span-3{grid-column:span 3 / span 3}
+    .md\:col-span-4{grid-column:span 4 / span 4}
+    .md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}
+    .md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}
+    .md\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}}
+    @media (min-width: 1024px){.lg\:col-span-3{grid-column:span 3 / span 3}
+    .lg\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}
+    .lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}
+    .lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}
+    .lg\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}
+    .lg\:grid-cols-\[minmax\(0\2c 1fr\)_18rem\]{grid-template-columns:minmax(0,1fr) 18rem}}
+  </style>
   <style>
+    [hidden], .hidden { display: none !important; }
+    :focus-visible { outline: 2px solid #67e8f9; outline-offset: 4px; }
+    .workspace-card { background: #111d30; border: 1px solid #31435c; border-radius: 1rem; }
+    .workspace-field { width: 100%; padding: .7rem .85rem; color: #f1f5f9; background: #0b1423; border: 1px solid #475569; border-radius: .5rem; }
+    #workspace-error { margin-bottom: 1rem; }
+    #innovation-description { min-height: 9rem; }
+    .workspace-field::placeholder { color: #94a3b8; }
+    .workspace-button { padding: .65rem 1rem; border-radius: .5rem; font-weight: 600; }
+    .workspace-button:disabled { opacity: .55; cursor: wait; }
+    .workspace-link { color: #a5f3fc; text-decoration: underline; text-underline-offset: .2em; }
+    .sidebar-menu > summary { list-style: none; cursor: pointer; }
+    .sidebar-menu > summary::-webkit-details-marker { display: none; }
+    [aria-current="page"] { background: #3730a3; color: #fff; }
+    @media (max-width: 639px) {
+      .sidebar-menu { position: static; }
+      .sidebar-menu > div { right: 1rem; top: 100%; }
+    }
     #graph-container {
       width: 100%;
       height: 580px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      border-radius: 0.5rem;
+    }
+    #innovation-subgraph-canvas {
+      width: 100%;
+      height: 360px;
       border: 1px solid #334155;
       background: #0f172a;
       border-radius: 0.5rem;
@@ -25,116 +320,88 @@
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans">
 
-  <!-- Header -->
-  <header class="bg-slate-800 border-b border-slate-700 sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
-      <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 rounded-lg bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center font-bold text-xl shadow-lg">
-          CR
-        </div>
-        <div>
-          <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
-            ChainReaction of Innovation
-            <span class="text-xs bg-indigo-500/20 text-indigo-400 px-2 py-0.5 rounded border border-indigo-500/30">v2.0</span>
-          </h1>
-          <p class="text-xs text-slate-400">Multi-Layer Engineering Knowledge Representation & Autonomous Intelligence</p>
-        </div>
+  <header class="bg-slate-950 border-b border-slate-700 sticky top-0 z-50">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-4">
+        <a href="#workspace" class="flex items-center gap-3 text-white">
+          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-300 text-xs font-bold text-slate-950" aria-hidden="true">CR</span>
+          <h1 class="text-base font-semibold tracking-tight sm:text-lg">ChainReaction of Innovation</h1>
+        </a>
       </div>
-      <div class="flex items-center space-x-3">
-        <div id="ai-mode-badge" class="text-xs bg-slate-700/60 px-3 py-1.5 rounded-full border border-slate-600 flex items-center gap-2">
-          <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span id="gemini-model-label">AI Status: Loading...</span>
-        </div>
-        <button onclick="switchTab('chat')" class="bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold px-3 py-2 rounded-md shadow transition flex items-center gap-1">
-          <i data-lucide="message-square" class="w-4 h-4"></i> Ask AI
-        </button>
-      </div>
-    </div>
-
-    <!-- Navigation Tabs -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-700/60">
-      <nav class="flex space-x-1 py-2 overflow-x-auto text-xs font-medium whitespace-nowrap">
-        <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn px-3 py-1.5 rounded-md text-white bg-indigo-600 flex items-center gap-1.5"><i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Overview</button>
-        <button onclick="switchTab('chat')" id="tab-chat" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="bot" class="w-3.5 h-3.5"></i> Conversational AI</button>
-        <button onclick="switchTab('agents')" id="tab-agents" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="cpu" class="w-3.5 h-3.5"></i> Agent Control</button>
-        <button onclick="switchTab('quotas')" id="tab-quotas" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="gauge" class="w-3.5 h-3.5"></i> API &amp; Quotas</button>
-        <button onclick="switchTab('gaps')" id="tab-gaps" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="radar" class="w-3.5 h-3.5"></i> Knowledge Gaps</button>
-        <button onclick="switchTab('discovery')" id="tab-discovery" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="compass" class="w-3.5 h-3.5"></i> Universal Discovery</button>
-        <button onclick="switchTab('sources')" id="tab-sources" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="database" class="w-3.5 h-3.5"></i> 5 Sources</button>
-        <button onclick="switchTab('documents')" id="tab-documents" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="file-text" class="w-3.5 h-3.5"></i> Documents</button>
-        <button onclick="switchTab('graph')" id="tab-graph" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="share-2" class="w-3.5 h-3.5"></i> 6-Layer Graph</button>
-        <button onclick="switchTab('reasoning')" id="tab-reasoning" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="git-merge" class="w-3.5 h-3.5"></i> Impact &amp; Constraints</button>
-        <button onclick="switchTab('innovation')" id="tab-innovation" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Reports</button>
-        <button onclick="switchTab('reviews')" id="tab-reviews" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="check-square" class="w-3.5 h-3.5"></i> Review Queue</button>
-        <button onclick="switchTab('storage')" id="tab-storage" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="hard-drive" class="w-3.5 h-3.5"></i> Drive &amp; Storage</button>
-        <button onclick="switchTab('jobs')" id="tab-jobs" class="tab-btn px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="list-checks" class="w-3.5 h-3.5"></i> Jobs</button>
+      <nav aria-label="Workspace" class="flex flex-wrap items-center gap-1 pb-3 text-sm font-medium">
+        <button type="button" data-view="workspace" id="tab-workspace" aria-current="page" class="rounded-md px-3 py-2">Analyze</button>
+        <button type="button" data-view="discovery" id="tab-discovery" class="rounded-md px-3 py-2 hover:bg-slate-800">Research</button>
+        <button type="button" data-view="reviews" id="tab-reviews" hidden data-operator-only class="rounded-md px-3 py-2 hover:bg-slate-800">Evidence audit</button>
+        <button type="button" data-view="graph" id="tab-graph" class="rounded-md px-3 py-2 hover:bg-slate-800">Knowledge graph</button>
+        <button type="button" data-view="reasoning" id="tab-reasoning" class="rounded-md px-3 py-2 hover:bg-slate-800">Advanced reasoning</button>
+        <button type="button" data-view="jobs" id="tab-jobs" hidden data-operator-only class="rounded-md px-3 py-2 hover:bg-slate-800">Job history</button>
+        <button type="button" data-view="innovation" id="tab-innovation" hidden data-operator-only class="rounded-md px-3 py-2 hover:bg-slate-800">Reports</button>
+        <details id="more-navigation" class="sidebar-menu relative" hidden data-operator-only>
+          <summary class="rounded-md px-3 py-2 hover:bg-slate-800">More <span aria-hidden="true">▾</span></summary>
+          <div class="absolute right-0 top-full z-50 mt-1 w-52 max-w-[85vw] rounded-lg border border-slate-700 bg-slate-950 p-2 shadow-xl">
+            <button type="button" data-view="chat" id="tab-chat" class="block w-full rounded px-3 py-2 text-left hover:bg-slate-800">Research assistant</button>
+            <button type="button" data-view="documents" id="tab-documents" class="block w-full rounded px-3 py-2 text-left hover:bg-slate-800">Documents</button>
+            <button type="button" data-view="gaps" id="tab-gaps" class="block w-full rounded px-3 py-2 text-left hover:bg-slate-800">Knowledge gaps</button>
+            <button type="button" data-view="sources" id="tab-sources" class="block w-full rounded px-3 py-2 text-left hover:bg-slate-800">Source registry</button>
+            <button type="button" data-view="agents" id="tab-agents" class="block w-full rounded px-3 py-2 text-left hover:bg-slate-800">Research scheduler</button>
+            <button type="button" data-view="storage" id="tab-storage" class="block w-full rounded px-3 py-2 text-left hover:bg-slate-800">Storage and backups</button>
+            <button type="button" data-view="quotas" id="tab-quotas" class="block w-full rounded px-3 py-2 text-left hover:bg-slate-800">AI usage</button>
+          </div>
+        </details>
+        <button type="button" id="tab-diagnostics" data-view="diagnostics" hidden class="workspace-link rounded-md px-3 py-2 text-sm">Development status</button>
       </nav>
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+  <main id="main-content" tabindex="-1" class="flex-1 mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+    <p id="workspace-error" role="alert" class="hidden rounded-lg border border-rose-700 bg-rose-950 p-3 text-sm text-rose-100"></p>
 
-    <!-- 1. OVERVIEW TAB -->
-    <section id="view-overview" class="view-panel space-y-6">
-      <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-          <div class="text-xs text-slate-400 font-medium">Source Adapters</div>
-          <div id="stat-adapters" class="text-2xl font-bold text-cyan-400 mt-1">0</div>
-          <div class="text-[11px] text-slate-500 mt-1">5 Universal Categories</div>
-        </div>
-        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-          <div class="text-xs text-slate-400 font-medium">Documents</div>
-          <div id="stat-documents" class="text-2xl font-bold text-indigo-400 mt-1">0</div>
-          <div class="text-[11px] text-slate-500 mt-1">Papers, Patents, Specs &amp; Data</div>
-        </div>
-        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-          <div class="text-xs text-slate-400 font-medium">Approved Entities</div>
-          <div id="stat-approved" class="text-2xl font-bold text-emerald-400 mt-1">0</div>
-          <div class="text-[11px] text-slate-500 mt-1">Total staged: <span id="stat-entities">0</span></div>
-        </div>
-        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-          <div class="text-xs text-slate-400 font-medium">Approved Graph Nodes</div>
-          <div id="stat-graph-nodes" class="text-2xl font-bold text-pink-400 mt-1">0</div>
-          <div class="text-[11px] text-slate-500 mt-1">Edges: <span id="stat-graph-edges">0</span></div>
-        </div>
-        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-          <div class="text-xs text-slate-400 font-medium">Review Queue</div>
-          <div id="stat-pending-reviews" class="text-2xl font-bold text-amber-400 mt-1">0</div>
-          <div class="text-[11px] text-slate-500 mt-1">Open Gaps: <span id="stat-open-gaps">0</span></div>
-        </div>
+    <section id="view-workspace" class="view-panel space-y-8" aria-labelledby="workspace-title">
+      <div class="max-w-3xl space-y-3">
+        <h2 id="workspace-title" class="text-4xl font-semibold tracking-tight text-white sm:text-5xl">Trace the impact of an innovation</h2>
+        <p class="text-base leading-relaxed text-slate-300 sm:text-lg">Describe a change or goal. Analyze shows what the available evidence says about its effects and requirements. You can choose to research any gaps.</p>
       </div>
-
-      <!-- Six Layers Summary Banner -->
-      <div class="bg-slate-800/80 p-5 rounded-xl border border-slate-700 space-y-3">
-        <h2 class="text-sm font-semibold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-          <i data-lucide="layers" class="w-4 h-4 text-cyan-400"></i> The Six Engineering Knowledge Layers
-        </h2>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2">
-          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-blue-500"><span class="text-[10px] uppercase font-bold text-blue-400">Layer 1</span><div class="text-xs font-semibold text-white mt-1">Product</div><div class="text-[10px] text-slate-400 mt-0.5">System-level product</div></div>
-          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-cyan-500"><span class="text-[10px] uppercase font-bold text-cyan-400">Layer 2</span><div class="text-xs font-semibold text-white mt-1">Subsystem</div><div class="text-[10px] text-slate-400 mt-0.5">Power, Display, Cooling</div></div>
-          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-emerald-500"><span class="text-[10px] uppercase font-bold text-emerald-400">Layer 3</span><div class="text-xs font-semibold text-white mt-1">Component</div><div class="text-[10px] text-slate-400 mt-0.5">MOSFET, LED, Heat Sink</div></div>
-          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-amber-500"><span class="text-[10px] uppercase font-bold text-amber-400">Layer 4</span><div class="text-xs font-semibold text-white mt-1">Material</div><div class="text-[10px] text-slate-400 mt-0.5">GaN, Si, Alloys</div></div>
-          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-purple-500"><span class="text-[10px] uppercase font-bold text-purple-400">Layer 5</span><div class="text-xs font-semibold text-white mt-1">Principle</div><div class="text-[10px] text-slate-400 mt-0.5">Physical/Chem Laws</div></div>
-          <div class="bg-slate-900/80 p-3 rounded-lg border-l-4 border-pink-500"><span class="text-[10px] uppercase font-bold text-pink-400">Layer 6</span><div class="text-xs font-semibold text-white mt-1">Math Model</div><div class="text-[10px] text-slate-400 mt-0.5">Governing Equations</div></div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-3">
-          <h3 class="text-sm font-semibold text-white flex items-center gap-2"><i data-lucide="play-circle" class="w-4 h-4 text-indigo-400"></i> Fast Engineering Discovery</h3>
-          <p class="text-xs text-slate-400">Search free public engineering repositories and stage candidates for review.</p>
-          <div class="flex gap-2">
-            <input type="text" id="quick-search-input" value="Gallium Nitride thermal conductivity" class="flex-1 bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white">
-            <button onclick="startQuickDiscovery()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-4 py-2 rounded font-semibold">Execute</button>
+      <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <form id="innovation-form" class="workspace-card space-y-5 p-5 sm:p-7">
+          <div class="space-y-2">
+            <label for="innovation-description" class="block text-sm font-semibold text-white">What do you want to investigate?</label>
+            <textarea id="innovation-description" class="workspace-field" rows="4" maxlength="2000" required placeholder="Name the technology, system, component, or process, then describe what changes or which requirement must be met."></textarea>
           </div>
+          <div class="flex flex-wrap gap-3">
+            <button id="innovation-submit" type="submit" class="workspace-button bg-cyan-300 text-slate-950 hover:bg-cyan-200">Analyze innovation</button>
+            <button id="innovation-research-missing" type="button" hidden class="workspace-button border border-cyan-500/60 text-cyan-200">Research missing details</button>
+          </div>
+          <p id="innovation-progress" role="status" class="hidden text-sm text-slate-300"></p>
+        </form>
+        <aside class="workspace-card self-start space-y-4 p-5 sm:p-6" aria-labelledby="existing-knowledge-title">
+          <h3 id="existing-knowledge-title" class="font-semibold text-white">Evidence-backed graph</h3>
+          <dl class="grid grid-cols-2 gap-4 text-sm text-slate-300">
+            <div><dt>Entities</dt><dd id="stat-graph-nodes" class="mt-1 text-2xl font-semibold text-white">—</dd></div>
+            <div><dt>Relationships</dt><dd id="stat-graph-edges" class="mt-1 text-2xl font-semibold text-white">—</dd></div>
+          </dl>
+          <p id="graph-summary-status" class="hidden text-sm text-amber-200"></p>
+          <button type="button" data-view="graph" class="workspace-link text-sm font-medium">Browse the graph<span aria-hidden="true"> →</span></button>
+        </aside>
+      </div>
+      <div id="innovation-result" aria-live="polite" class="hidden space-y-4"></div>
+    </section>
+
+    <section id="view-diagnostics" class="view-panel hidden space-y-5" aria-labelledby="diagnostics-title">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-2">
+          <h2 id="diagnostics-title" class="text-3xl font-semibold text-white">Development status</h2>
+          <p class="text-sm text-slate-300">Check runtime health and see where recent requests failed.</p>
         </div>
-        <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-2 text-xs">
-          <h3 class="text-sm font-semibold text-white flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i> Live Runtime Integrity Status</h3>
-          <div class="flex justify-between"><span>Live AI Requests:</span> <span id="ov-live-ai" class="font-mono text-amber-400">Checking...</span></div>
-          <div class="flex justify-between"><span>Orchestrator Mode:</span> <span id="ov-orch-mode" class="font-mono text-slate-300">Checking...</span></div>
-          <div class="flex justify-between"><span>Unverified Graph Writes:</span> <span class="font-mono text-emerald-400">Blocked (Human Approval Required)</span></div>
-          <div class="flex justify-between"><span>Local Storage Used:</span> <span id="ov-storage" class="font-mono text-cyan-400">0 MB</span></div>
+        <button id="diagnostics-refresh" class="workspace-button border border-slate-600 text-sm hover:bg-slate-800" type="button">Refresh checks</button>
+      </div>
+      <p id="diagnostics-time" role="status" class="text-sm text-slate-300"></p>
+      <ul id="diagnostics-checks" class="grid gap-3 sm:grid-cols-2"></ul>
+      <div class="workspace-card space-y-3 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-semibold text-white">Recent request failures</h3>
+          <button id="diagnostics-clear-failures" type="button" class="workspace-button border border-slate-600 text-xs hover:bg-slate-800">Clear failure log</button>
         </div>
+        <ul id="diagnostics-failures" class="divide-y divide-slate-700 text-sm text-slate-300"></ul>
       </div>
     </section>
 
@@ -142,8 +409,8 @@
     <section id="view-chat" class="view-panel hidden space-y-4">
       <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h2 class="text-base font-semibold text-white flex items-center gap-2"><i data-lucide="bot" class="w-5 h-5 text-cyan-400"></i> Conversational Engineering AI (Gemini + Backend Tools)</h2>
-          <p class="text-xs text-slate-400">Tool-grounded engineering reasoning over approved six-layer knowledge. Offline deterministic retrieval remains active when Gemini is disabled.</p>
+          <h2 class="text-base font-semibold text-white flex items-center gap-2">Research assistant</h2>
+          <p class="text-xs text-slate-400">Ask questions about approved entities, relationships, equations, and knowledge gaps.</p>
         </div>
         <button onclick="newChatSession()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded text-white">New Session</button>
       </div>
@@ -151,7 +418,6 @@
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-3">
           <div class="text-xs font-semibold text-slate-300">Suggested Queries</div>
           <div class="space-y-1.5 text-xs">
-            <button onclick="setChatPrompt('Explain how Gallium Nitride impacts LED Television performance across the six layers.')" class="w-full text-left bg-slate-900 hover:bg-slate-700 p-2 rounded border border-slate-700 text-slate-300">GaN forward impact on LED TV</button>
             <button onclick="setChatPrompt('What are the open knowledge gaps in our engineering graph?')" class="w-full text-left bg-slate-900 hover:bg-slate-700 p-2 rounded border border-slate-700 text-slate-300">Inspect open knowledge gaps</button>
             <button onclick="setChatPrompt('List approved mathematical models and their assumptions.')" class="w-full text-left bg-slate-900 hover:bg-slate-700 p-2 rounded border border-slate-700 text-slate-300">List approved math models</button>
           </div>
@@ -174,8 +440,8 @@
     <section id="view-agents" class="view-panel hidden space-y-4">
       <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h2 class="text-base font-semibold text-white flex items-center gap-2"><i data-lucide="cpu" class="w-5 h-5 text-indigo-400"></i> Autonomous Forger Control Center</h2>
-          <p class="text-xs text-slate-400">Continuous 4-mode Forger research coordinator powered by local Ollama (qwen3:4b) or configured provider, with non-AI collection &amp; Google Drive archiving.</p>
+          <h2 class="text-base font-semibold text-white flex items-center gap-2">Autonomous Forger Control Center</h2>
+          <p class="text-xs text-slate-400">Schedule targeted research and monitor source collection, candidate extraction, and review.</p>
         </div>
         <div class="flex flex-wrap gap-2 text-xs">
           <button id="btn-agent-start" onclick="agentAction('start')" class="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white px-3 py-1.5 rounded font-semibold">Start</button>
@@ -194,7 +460,7 @@
           <h3 class="font-semibold text-white">Mode D: Queue User-Directed Research Objective</h3>
           <p class="text-slate-400">Direct the next autonomous Forger cycle toward a specific engineering technology, material, or problem.</p>
           <div class="flex gap-2">
-            <input id="user-directive-input" type="text" placeholder="e.g., Investigate GaN-on-SiC thermal boundary resistance..." class="flex-1 bg-slate-900 border border-slate-600 rounded px-3 py-2 text-white">
+            <input id="user-directive-input" type="text" aria-label="Research objective" placeholder="Enter the knowledge gap to investigate" class="flex-1 bg-slate-900 border border-slate-600 rounded px-3 py-2 text-white">
             <button onclick="queueUserDirective()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded font-semibold">Queue</button>
           </div>
         </div>
@@ -217,16 +483,15 @@
     <section id="view-quotas" class="view-panel hidden space-y-4">
       <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h2 class="text-base font-semibold text-white">Dual Gemini AI Gateway &amp; Persistent Quota Dashboard</h2>
-          <p class="text-xs text-slate-400">Strict workload isolation: Conversational AI (CHAT) and Forger Autonomous Agents (FORGER) use separate Gemini API keys &amp; quotas. Groq is disabled (read-only historical telemetry).</p>
+          <h2 class="text-xl font-semibold text-white">AI usage</h2>
+          <p class="text-sm text-slate-400">See which models are serving requests and how much Groq quota is available.</p>
         </div>
         <div class="flex gap-2 text-xs">
-          <button onclick="runSmokeTest('CHAT')" class="bg-cyan-700 hover:bg-cyan-600 text-white px-3 py-1.5 rounded font-semibold">Smoke Test CHAT</button>
-          <button onclick="runSmokeTest('FORGER')" class="bg-indigo-700 hover:bg-indigo-600 text-white px-3 py-1.5 rounded font-semibold">Smoke Test FORGER</button>
-          <button onclick="loadQuotas()" class="bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded text-white">Refresh</button>
+          <button id="ai-usage-refresh" type="button" class="bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded text-white">Refresh usage</button>
         </div>
       </div>
-      <div id="quotas-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs"></div>
+      <p id="ai-usage-status" class="text-sm text-slate-400" role="status"></p>
+      <div id="quotas-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-sm"></div>
     </section>
 
     <!-- 5. KNOWLEDGE GAP DASHBOARD -->
@@ -244,8 +509,8 @@
     <!-- 6. UNIVERSAL DISCOVERY TAB -->
     <section id="view-discovery" class="view-panel hidden space-y-6">
       <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-4">
-        <h2 class="text-base font-semibold text-white flex items-center gap-2"><i data-lucide="compass" class="w-5 h-5 text-indigo-400"></i> Universal Engineering Resource Discovery</h2>
-        <input type="text" id="discovery-query-input" value="Gallium Nitride power MOSFET thermal conductivity" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-3 text-xs text-white">
+        <h2 class="text-base font-semibold text-white flex items-center gap-2">Source research</h2>
+        <input type="text" id="discovery-query-input" aria-label="Research topic" placeholder="Enter a technology, process, or engineering question" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-3 text-xs text-white">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
           <div><label class="text-xs font-medium text-slate-300">Max Results Per Source</label><input type="number" id="discovery-limit" value="3" min="1" max="15" class="w-full mt-1 bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white"></div>
           <div class="md:col-span-2">
@@ -261,7 +526,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-3 pt-2">
           <button id="btn-start-discovery" onclick="launchDiscovery()" class="bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold px-5 py-2.5 rounded-lg">Start Discovery Job</button>
-          <button onclick="previewQueryPlan()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-4 py-2.5 rounded-lg">Inspect Query Plan</button>
+          <button onclick="previewQueryPlan()" hidden data-operator-only class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-4 py-2.5 rounded-lg">Inspect Query Plan</button>
           <span id="discovery-inline-feedback" class="text-xs text-cyan-300 font-mono"></span>
         </div>
       </div>
@@ -274,15 +539,16 @@
         <div class="w-full bg-slate-900 rounded-full h-2"><div id="discovery-progress-bar" class="bg-indigo-500 h-2 rounded-full transition-all" style="width: 10%"></div></div>
         <div id="discovery-stage-pills" class="flex flex-wrap gap-2 text-[11px]"></div>
         <p id="discovery-status-msg" class="text-xs text-slate-200">Initiating collection...</p>
+        <div id="discovery-next-actions" class="hidden flex flex-wrap gap-2 pt-1"></div>
       </div>
-      <div id="discovery-stage-summary" class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-3">
+      <div id="discovery-stage-summary" hidden data-operator-only class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-3">
         <div class="flex justify-between items-center">
           <h3 class="text-sm font-semibold text-white">Pipeline Stage Telemetry (Live DB Counts)</h3>
           <button onclick="loadDiscoveryStageSummary()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1 rounded text-white">Refresh Stages</button>
         </div>
         <div id="discovery-stage-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 text-xs"></div>
       </div>
-      <div id="query-plan-display" class="hidden bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-3">
+      <div id="query-plan-display" hidden data-operator-only class="hidden bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-3">
         <h3 class="text-sm font-semibold text-slate-200">Generated Multi-Layer Query Plan</h3>
         <pre id="query-plan-json" class="text-[11px] bg-slate-900 p-3 rounded font-mono text-cyan-300 overflow-x-auto"></pre>
       </div>
@@ -291,7 +557,7 @@
     <!-- 7. FIVE UNIVERSAL SOURCES TAB -->
     <section id="view-sources" class="view-panel hidden space-y-4">
       <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-        <h2 class="text-base font-semibold text-white">Five Universal Source Capability Registry</h2>
+        <h2 class="text-base font-semibold text-white">Source registry</h2>
         <p class="text-xs text-slate-400">Displays verified access modes (full-text vs metadata-only), rate limits, and availability.</p>
       </div>
       <div id="sources-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -300,13 +566,14 @@
     <!-- 8. DOCUMENTS TAB -->
     <section id="view-documents" class="view-panel hidden space-y-4">
       <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex justify-between items-center">
-        <div><h2 class="text-base font-semibold text-white">Engineering Documents Repository</h2><p class="text-xs text-slate-400">SHA-256 deduplicated documents, extraction status, and archive status</p></div>
+        <div><h2 class="text-base font-semibold text-white">Research documents</h2><p class="text-xs text-slate-400">Inspect source provenance and manage temporary files after review.</p></div>
         <button onclick="loadDocuments()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded text-white">Refresh</button>
       </div>
+      <p id="document-feedback" role="status" class="text-sm text-slate-300"></p>
       <div class="bg-slate-800 rounded-xl border border-slate-700 overflow-x-auto">
         <table class="w-full text-left text-xs text-slate-300">
           <thead class="bg-slate-900 text-slate-400 uppercase text-[10px]">
-            <tr><th class="p-3">Title</th><th class="p-3">Category</th><th class="p-3">Source</th><th class="p-3">Download</th><th class="p-3">Archive</th><th class="p-3">Link</th></tr>
+            <tr><th class="p-3">Title</th><th class="p-3">Category</th><th class="p-3">Source</th><th class="p-3">Lifecycle</th><th class="p-3">Source review</th><th class="p-3">Link</th></tr>
           </thead>
           <tbody id="documents-tbody" class="divide-y divide-slate-700/60"></tbody>
         </table>
@@ -316,13 +583,18 @@
     <!-- 9. KNOWLEDGE GRAPH TAB -->
     <section id="view-graph" class="view-panel hidden space-y-4">
       <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-wrap justify-between items-center gap-3">
-        <div><h2 class="text-base font-semibold text-white">Six-Layer Approved Knowledge Graph</h2><p class="text-xs text-slate-400">Displays human-approved records only (unverified candidates stay isolated in Review Queue)</p></div>
+        <div><h2 id="graph-title" class="text-base font-semibold text-white">Evidence-backed graph</h2><p id="graph-mode-description" class="text-xs text-slate-400">Analysis uses the relationships in this graph.</p></div>
         <div class="flex items-center gap-2">
+          <label data-operator-only hidden class="text-xs text-slate-200">View
+            <select id="graph-mode" class="bg-slate-900 border border-slate-600 rounded px-2 py-1" onchange="refreshGraph()">
+              <option value="validated">Evidence-backed graph</option><option value="stored">Stored record inventory</option>
+            </select>
+          </label>
           <input type="text" id="graph-search-input" placeholder="Center on entity..." class="bg-slate-900 border border-slate-600 rounded px-3 py-1.5 text-xs text-white">
           <button onclick="refreshGraph()" class="bg-indigo-600 hover:bg-indigo-500 text-xs text-white px-3 py-1.5 rounded font-semibold">Load Graph</button>
         </div>
       </div>
-      <div class="flex flex-wrap gap-2 text-[11px] items-center">
+      <div id="graph-layer-legend" class="flex flex-wrap gap-2 text-[11px] items-center">
         <span class="px-2.5 py-1 rounded-full layer-pill-1">Layer 1: Product</span>
         <span class="px-2.5 py-1 rounded-full layer-pill-2">Layer 2: Subsystem</span>
         <span class="px-2.5 py-1 rounded-full layer-pill-3">Layer 3: Component</span>
@@ -330,7 +602,12 @@
         <span class="px-2.5 py-1 rounded-full layer-pill-5">Layer 5: Principle</span>
         <span class="px-2.5 py-1 rounded-full layer-pill-6">Layer 6: Math Model</span>
       </div>
-      <div id="graph-container"></div>
+      <div id="graph-container" class="hidden" aria-label="Visual knowledge graph"></div>
+      <p id="graph-status" role="status" class="text-sm text-slate-300"></p>
+      <details id="graph-records" class="workspace-card hidden space-y-3 p-4">
+        <summary id="graph-records-label" class="workspace-link cursor-pointer">Read graph records</summary>
+        <ul id="graph-record-list" class="max-h-80 space-y-2 overflow-auto text-sm text-slate-300"></ul>
+      </details>
     </section>
 
     <!-- 10. IMPACT & CONSTRAINTS TAB -->
@@ -338,82 +615,75 @@
       <div id="reasoning-readiness-banner" class="bg-slate-800 p-4 rounded-xl border border-amber-500/40 text-xs text-amber-200">
         Checking approved quantitative knowledge readiness...
       </div>
+      <details id="reasoning-models" class="workspace-card hidden space-y-3 p-4">
+        <summary class="workspace-link cursor-pointer">Reviewed model inputs and outputs</summary>
+        <ul id="reasoning-model-list" class="space-y-3 text-sm text-slate-300"></ul>
+      </details>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div hidden data-operator-only class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-4">
           <h3 class="text-sm font-semibold text-white">Forward Engineering Impact Analysis (Qualitative Graph)</h3>
-          <input type="text" id="forward-start-input" value="Gallium Nitride" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
-          <input type="text" id="forward-change-input" value="Higher breakdown electric field and thermal conductivity" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
+          <input type="text" id="forward-start-input" aria-label="Starting entity" placeholder="Starting entity" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
+          <input type="text" id="forward-change-input" aria-label="Proposed change" placeholder="Proposed change" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
           <button onclick="runForwardReasoning()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-2 rounded">Analyze Impact Propagation</button>
           <div id="forward-results" class="hidden text-xs bg-slate-900 p-3 rounded border border-slate-700 space-y-2 max-h-72 overflow-y-auto"></div>
         </div>
         <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-4">
           <h3 class="text-sm font-semibold text-white">Backward Engineering Constraint Analysis (Qualitative Graph)</h3>
-          <input type="text" id="backward-product-input" value="LED Television" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
-          <input type="text" id="backward-limitation-input" value="Thermal dissipation bottleneck" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
+          <input type="text" id="backward-product-input" aria-label="Target entity" placeholder="Target entity" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
+          <input type="text" id="backward-limitation-input" aria-label="Requirement or bottleneck" placeholder="Requirement or bottleneck" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white">
           <button onclick="runBackwardReasoning()" class="w-full bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold py-2 rounded">Trace Constraint Root Causes</button>
           <div id="backward-results" class="hidden text-xs bg-slate-900 p-3 rounded border border-slate-700 space-y-2 max-h-72 overflow-y-auto"></div>
         </div>
       </div>
 
-      <!-- Quantitative & Mechanism-Aware Reasoning v2 -->
-      <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-4">
-        <div class="flex flex-wrap justify-between items-center gap-2">
+      <section class="workspace-card space-y-5 p-5" aria-labelledby="quantitative-title">
+        <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 class="text-sm font-semibold text-white">Quantitative Mechanism-Aware Reasoning (v2)</h3>
-            <p class="text-[11px] text-slate-400">Deterministic Pint + SymPy AST solver. Use Production Approved Graph or the isolated Synthetic Software Test Fixture.</p>
+            <h3 id="quantitative-title" class="text-lg font-semibold text-white">Quantitative reasoning</h3>
+            <p class="mt-1 text-sm text-slate-300">Use parameter IDs from an approved model. Include quantities, units, and any conditions the model requires.</p>
           </div>
-          <div class="flex items-center gap-2 text-xs">
-            <label class="text-slate-300">Mode:</label>
-            <select id="quant-mode" class="bg-slate-900 border border-slate-600 rounded px-2 py-1 text-white">
-              <option value="synthetic">Synthetic Software Test Fixture (demo.conduction.v1)</option>
-              <option value="production">Production Approved Knowledge Graph</option>
-            </select>
-            <button onclick="exportLastReasoningJson()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded">Export JSON</button>
-          </div>
+          <button type="button" onclick="exportLastReasoningJson()" class="workspace-button border border-slate-600 text-sm">Export JSON</button>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <!-- Forward v2 -->
-          <div class="bg-slate-900/70 p-4 rounded-lg border border-slate-700 space-y-2">
-            <div class="font-semibold text-emerald-400">Quantitative Forward Propagation</div>
-            <div class="grid grid-cols-2 gap-2">
-              <input id="q-fwd-entity" value="fixture.material" placeholder="Start entity ID/name" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
-              <input id="q-fwd-param" value="fixture.conductivity" placeholder="Parameter ID" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
-              <input id="q-fwd-base-val" type="number" step="any" value="10" placeholder="Baseline k" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
-              <input id="q-fwd-mod-val" type="number" step="any" value="15" placeholder="Modified k" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
-              <input id="q-fwd-unit" value="W/(m*K)" placeholder="k unit" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
-              <input id="q-fwd-L" type="number" step="any" value="0.02" placeholder="Thickness L" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
-              <input id="q-fwd-L-unit" value="m" placeholder="L unit (m or mm)" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
-              <input id="q-fwd-A" type="number" step="any" value="0.01" placeholder="Area A (m^2)" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
-              <input id="q-fwd-dT" type="number" step="any" value="20" placeholder="delta_T (K)" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
-              <label class="flex items-center gap-1.5 text-slate-300"><input type="checkbox" id="q-ctx-ss" checked> Steady-state &amp; 1D</label>
+        <div class="grid gap-4 lg:grid-cols-2">
+          <form id="quant-forward" class="space-y-3 rounded-lg border border-slate-700 p-4">
+            <h4 class="font-semibold text-white">Calculate downstream change</h4>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <label class="space-y-1 text-sm">Starting entity<input class="workspace-field" name="entity" required placeholder="Entity ID or name"></label>
+              <label class="space-y-1 text-sm">Changed parameter<input class="workspace-field" name="parameter" required placeholder="Parameter ID"></label>
+              <label class="space-y-1 text-sm">Baseline value<input class="workspace-field" name="baseline" type="number" step="any" required></label>
+              <label class="space-y-1 text-sm">Modified value<input class="workspace-field" name="change" type="number" step="any" required></label>
+              <label class="space-y-1 text-sm">Unit<input class="workspace-field" name="unit" placeholder="unit or dimensionless"></label>
             </div>
-            <button onclick="runQuantitativeForward()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-1.5 rounded">Run Quantitative Forward</button>
-          </div>
-
-          <!-- Backward v2 -->
-          <div class="bg-slate-900/70 p-4 rounded-lg border border-slate-700 space-y-2">
-            <div class="font-semibold text-amber-400">Quantitative Backward Constraint Solving</div>
-            <div class="grid grid-cols-2 gap-2">
-              <input id="q-bwd-entity" value="fixture.component" placeholder="Target entity ID/name" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
-              <input id="q-bwd-param" value="fixture.heat_flow" placeholder="Target parameter ID" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
-              <select id="q-bwd-op" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
-                <option value=">=">&gt;=</option>
-                <option value="<=">&lt;=</option>
-                <option value="=">=</option>
-              </select>
-              <input id="q-bwd-val" type="number" step="any" value="150" placeholder="Target value" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
-              <input id="q-bwd-unit" value="W" placeholder="Target unit" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
-              <input id="q-bwd-adj" value="fixture.conductivity" placeholder="Adjustable parameter" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
-              <input id="q-bwd-min" type="number" step="any" value="1" placeholder="Min bound" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
-              <input id="q-bwd-max" type="number" step="any" value="20" placeholder="Max bound" class="bg-slate-900 border border-slate-600 rounded p-1.5 text-white">
+            <button class="workspace-button bg-cyan-300 text-sm text-slate-950 hover:bg-cyan-200">Calculate change</button>
+          </form>
+          <form id="quant-backward" class="space-y-3 rounded-lg border border-slate-700 p-4">
+            <h4 class="font-semibold text-white">Solve upstream requirement</h4>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <label class="space-y-1 text-sm">Target entity<input class="workspace-field" name="entity" required placeholder="Entity ID or name"></label>
+              <label class="space-y-1 text-sm">Target parameter<input class="workspace-field" name="parameter" required placeholder="Parameter ID"></label>
+              <label class="space-y-1 text-sm">Target operator<select class="workspace-field" name="operator"><option value=">=">At least (≥)</option><option value="<=">At most (≤)</option><option value="=">Equal to (=)</option></select></label>
+              <label class="space-y-1 text-sm">Target value<input class="workspace-field" name="target" type="number" step="any" required></label>
+              <label class="space-y-1 text-sm">Target unit<input class="workspace-field" name="unit" placeholder="unit or dimensionless"></label>
+              <label class="space-y-1 text-sm">Adjustable parameter<input class="workspace-field" name="adjustable" placeholder="Parameter ID"></label>
+              <label class="space-y-1 text-sm">Minimum bound<input class="workspace-field" name="minimum" type="number" step="any"></label>
+              <label class="space-y-1 text-sm">Maximum bound<input class="workspace-field" name="maximum" type="number" step="any"></label>
+              <label class="space-y-1 text-sm">Adjustable parameter unit<input class="workspace-field" name="adjustable_unit" placeholder="unit or dimensionless"></label>
             </div>
-            <button onclick="runQuantitativeBackward()" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-semibold py-1.5 rounded">Solve Backward Target</button>
-          </div>
+            <button class="workspace-button bg-cyan-300 text-sm text-slate-950 hover:bg-cyan-200">Solve requirement</button>
+          </form>
         </div>
-        <div id="quant-results" class="hidden text-xs bg-slate-900 p-4 rounded border border-slate-700 space-y-2 max-h-96 overflow-y-auto"></div>
-      </div>
+        <details class="space-y-4 rounded-lg border border-slate-700 p-4">
+          <summary class="workspace-link cursor-pointer text-sm font-semibold">Additional model inputs</summary>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="space-y-1 text-sm">Known quantities as JSON<textarea id="quant-values" class="workspace-field font-mono text-xs" rows="3" placeholder='{"parameter_id":{"value":12,"unit":"m"}}'></textarea></label>
+            <label class="space-y-1 text-sm">Model conditions as JSON<textarea id="quant-context" class="workspace-field font-mono text-xs" rows="3" placeholder='{"condition_name":true}'></textarea></label>
+          </div>
+        </details>
+        <p id="quant-status" class="text-sm text-slate-300" role="status"></p>
+        <div id="quant-results" aria-live="polite" class="hidden space-y-2 rounded-lg border border-slate-700 bg-slate-950 p-4 text-sm"></div>
+      </section>
+
     </section>
 
     <!-- 11. INNOVATION & CUSTOMIZED REPORTS TAB -->
@@ -429,8 +699,8 @@
             <option value="material_comparisons">Material Comparisons</option>
             <option value="knowledge_gaps">Knowledge Gaps</option>
           </select>
-          <input id="report-target" type="text" placeholder="Target entity (e.g. Gallium Nitride)" class="bg-slate-900 border border-slate-600 rounded p-2 text-white">
-          <input id="report-objective" type="text" value="Evaluate thermal and switching trade-offs using approved evidence" class="bg-slate-900 border border-slate-600 rounded p-2 text-white">
+          <input id="report-target" type="text" aria-label="Target entity" placeholder="Target entity" class="bg-slate-900 border border-slate-600 rounded p-2 text-white">
+          <input id="report-objective" type="text" aria-label="Analysis objective" placeholder="Analysis objective" class="bg-slate-900 border border-slate-600 rounded p-2 text-white">
           <button onclick="generateCustomReport()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2 rounded">Generate &amp; Save Report</button>
         </div>
       </div>
@@ -442,12 +712,15 @@
     <section id="view-reviews" class="view-panel hidden space-y-4">
       <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h2 class="text-base font-semibold text-white">Human Expert Review &amp; Data Quality Dashboard</h2>
-          <p class="text-xs text-slate-400">Approve or reject candidate entities, relationships, and mathematical models with original evidence inspection.</p>
+          <h2 class="text-base font-semibold text-white">Evidence audit</h2>
+          <p id="review-mode-description" class="text-xs text-slate-400">Inspect sources and automatic evidence decisions.</p>
         </div>
-        <button onclick="loadReviews()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded text-white">Refresh Queue</button>
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="loadReviews()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded text-white">Refresh audit</button>
+        </div>
       </div>
       <div id="data-quality-banner" class="bg-slate-800 p-4 rounded-xl border border-slate-700 text-xs"></div>
+      <p id="review-feedback" role="status" class="text-sm text-slate-300"></p>
       <div id="reviews-container" class="space-y-3"></div>
     </section>
 
@@ -468,9 +741,12 @@
 
     <!-- 14. JOBS TAB -->
     <section id="view-jobs" class="view-panel hidden space-y-4">
-      <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex justify-between items-center">
-        <div><h2 class="text-base font-semibold text-white">Persistent Background Job Queue</h2><p class="text-xs text-slate-400">Resumable, checkpointed jobs with pause, resume, retry, and cancel controls</p></div>
-        <button onclick="loadJobs()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded text-white">Refresh</button>
+      <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-wrap justify-between items-center gap-3">
+        <div><h2 class="text-base font-semibold text-white">Persistent Background Job Queue</h2><p class="text-xs text-slate-400">Resumable, checkpointed jobs with candidate inspection, failed-document retry, and stale job cleanup</p></div>
+        <div class="flex gap-2">
+          <button onclick="archiveStaleJobs()" class="bg-amber-700 hover:bg-amber-600 text-xs px-3 py-1.5 rounded text-white">Archive Stale Failed/Config Jobs</button>
+          <button onclick="loadJobs()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded text-white">Refresh</button>
+        </div>
       </div>
       <div id="jobs-container" class="space-y-3"></div>
     </section>
@@ -478,15 +754,13 @@
   </main>
 
   <footer class="bg-slate-800 border-t border-slate-700 py-4 text-center text-xs text-slate-500">
-    ChainReaction of Innovation &bull; Multi-Layer Engineering Knowledge Representation &amp; Reasoning &bull; Zero-Cost Fail-Closed Architecture
+    ChainReaction of Innovation
   </footer>
 
   <script>
-    lucide.createIcons();
 
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
+    function escapeHtml(value) {
+      return String(value ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -494,72 +768,729 @@
         .replace(/'/g, '&#39;');
     }
 
-    let currentSessionId = null;
-
-    function switchTab(tabId) {
-      document.querySelectorAll('.view-panel').forEach(el => el.classList.add('hidden'));
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('bg-indigo-600', 'text-white');
-        btn.classList.add('text-slate-300');
-      });
-      const targetPanel = document.getElementById(`view-${tabId}`);
-      const targetBtn = document.getElementById(`tab-${tabId}`);
-      if (targetPanel) targetPanel.classList.remove('hidden');
-      if (targetBtn) {
-        targetBtn.classList.add('bg-indigo-600', 'text-white');
-        targetBtn.classList.remove('text-slate-300');
+    function httpUrl(value) {
+      try {
+        const link = new URL(value);
+        return ['https:', 'http:'].includes(link.protocol) ? link.href : '';
+      } catch {
+        return '';
       }
-      if (tabId === 'graph') refreshGraph();
-      if (tabId === 'sources') loadSources();
-      if (tabId === 'documents') loadDocuments();
-      if (tabId === 'innovation') { loadInnovationOpportunities(); loadSavedReports(); }
-      if (tabId === 'reviews') loadReviews();
-      if (tabId === 'jobs') loadJobs();
-      if (tabId === 'agents') loadAgentsStatus();
-      if (tabId === 'quotas') loadQuotas();
-      if (tabId === 'discovery') loadDiscoveryStageSummary();
-      if (tabId === 'gaps') loadGaps();
-      if (tabId === 'storage') loadStorage();
-      if (tabId === 'chat') loadChatSessions();
-      lucide.createIcons();
     }
+
+    const views = new Map(
+      [...document.querySelectorAll('section.view-panel')].map(panel => [panel.id.slice(5), panel])
+    );
+    const requestFailures = [];
+    const memberViews = new Set(['workspace', 'discovery', 'graph', 'reasoning']);
+    let isOperator = false;
+    let activeView = 'workspace';
+    let diagnosticsAvailable = false;
+    let currentSessionId = null;
+    let lastInnovationResult = null;
+
+    function showWorkspaceError(message) {
+      const banner = document.getElementById('workspace-error');
+      banner.textContent = message;
+      banner.classList.toggle('hidden', !message);
+    }
+
+    function _failureRoute(url) {
+      const parts = new URL(url, window.location.href).pathname.split('/');
+      return parts.slice(0, ['stage-summary', 'coverage', 'subgraph'].includes(parts[4]) ? 5 : 4).join('/');
+    }
+
+    function recordFailure(message, url, method, area = activeView) {
+      // Keep request data, IDs, server exceptions, and credentials out of the diagnostics UI.
+      const route = _failureRoute(url);
+      const existing = requestFailures.find(item => !item.recovered && item.route === route && item.method === method);
+      if (existing) {
+        existing.area = area;
+        existing.message = message;
+        existing.time = new Date();
+      } else {
+        requestFailures.unshift({ area, route, method, message, time: new Date(), recovered: false, recoveredAt: null });
+        requestFailures.splice(10);
+      }
+      if (activeView === 'diagnostics') renderRequestFailures();
+    }
+
+    function markRecovered(url, method) {
+      const route = _failureRoute(url);
+      const now = new Date();
+      let changed = false;
+      for (const item of requestFailures) {
+        if (!item.recovered && ((item.route === route && item.method === method) || item.message === 'Connection failed')) {
+          item.recovered = true;
+          item.recoveredAt = now;
+          changed = true;
+        }
+      }
+      if (changed && activeView === 'diagnostics') renderRequestFailures();
+    }
+
+    async function fetchApi(url, options = {}, trackFailure = true) {
+      const method = options.method ?? 'GET';
+      const area = activeView;
+      try {
+        const response = await fetch(url, options);
+        if (trackFailure && !response.ok) recordFailure('HTTP ' + response.status, url, method, area);
+        else if (response.ok) markRecovered(url, method, area);
+        return response;
+      } catch (error) {
+        if (trackFailure) {
+          recordFailure(error.name === 'TimeoutError' ? 'Request timed out' : 'Connection failed', url, method, area);
+        }
+        throw error;
+      }
+    }
+
+    async function apiJson(url, options, trackFailure = true) {
+      const response = await fetchApi(url, options, trackFailure);
+      if (!response.ok) {
+        const error = new Error('The server returned HTTP ' + response.status + '.');
+        error.status = response.status;
+        throw error;
+      }
+      try {
+        return await response.json();
+      } catch (error) {
+        if (trackFailure) recordFailure('Invalid response format', url, options?.method ?? 'GET');
+        throw new Error('The server returned an unreadable response.', { cause: error });
+      }
+    }
+
+    function switchTab(tabId, updateLocation = true, reload = true) {
+      if (!views.has(tabId) || (!isOperator && !memberViews.has(tabId))
+          || (tabId === 'diagnostics' && !diagnosticsAvailable)) tabId = 'workspace';
+      const previousView = activeView;
+      activeView = tabId;
+      showWorkspaceError('');
+      for (const [id, panel] of views) panel.classList.toggle('hidden', id !== tabId);
+      for (const button of document.querySelectorAll('button[id^="tab-"]')) {
+        if (button.dataset.view === tabId) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      }
+      document.getElementById('more-navigation').open = false;
+      if (updateLocation && location.hash !== '#' + tabId) {
+        history.pushState(null, '', '#' + tabId);
+        window.scrollTo(0, 0);
+      }
+
+      const loaders = {
+        agents: loadAgentsStatus, chat: loadChatSessions, diagnostics: loadDiagnostics,
+        discovery: isOperator ? loadDiscoveryStageSummary : null, documents: loadDocuments, gaps: loadGaps,
+        graph: refreshGraph, innovation: () => Promise.all([loadInnovationOpportunities(), loadSavedReports()]),
+        jobs: loadJobs, quotas: loadQuotas, reasoning: loadReasoningReadiness,
+        reviews: loadReviews, storage: loadStorage
+      };
+      if (reload && tabId === 'workspace' && previousView !== tabId
+          && lastInnovationResult && !lastInnovationResult.researchPending
+          && document.getElementById('innovation-description').value.trim() === lastInnovationResult.description) {
+        void analyzeInnovation(undefined, false);
+      }
+      if (reload && loaders[tabId]) {
+        loaders[tabId]().catch(() => {
+          if (activeView === tabId) showWorkspaceError('This page could not load. Check the connection and try again.');
+        });
+      }
+    }
+
+    document.querySelectorAll('[data-view]').forEach(button => {
+      button.addEventListener('click', () => switchTab(button.dataset.view));
+    });
+    window.addEventListener('hashchange', () => switchTab(location.hash.slice(1), false));
+    document.getElementById('main-content').addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      const data = button.dataset;
+      let action;
+      if (data.chatSession) action = openChatSession(data.chatSession);
+      if (data.dismissGap) action = dismissGap(data.dismissGap);
+      if (data.sourceHealth) action = testSourceHealth(data.sourceHealth);
+      if (data.jobId) action = jobAction(data.jobId, data.jobAction);
+      if (data.jobTrace) action = loadJobCandidatesTrace(data.jobTrace);
+      action?.catch(() => showWorkspaceError('The requested action could not be completed.'));
+    });
 
     async function loadOverview() {
+      const status = document.getElementById('graph-summary-status');
+      const fields = ['stat-graph-nodes', 'stat-graph-edges'].map(id => document.getElementById(id));
       try {
-        const res = await fetch('/api/v1/overview');
-        const data = await res.json();
-        document.getElementById('stat-adapters').innerText = data.sources.total_adapters;
-        document.getElementById('stat-documents').innerText = data.documents.total;
-        document.getElementById('stat-approved').innerText = data.extracted_knowledge.approved_records;
-        document.getElementById('stat-entities').innerText = data.extracted_knowledge.entities;
-        document.getElementById('stat-graph-nodes').innerText = data.knowledge_graph.total_nodes;
-        document.getElementById('stat-graph-edges').innerText = data.knowledge_graph.total_edges;
-        document.getElementById('stat-pending-reviews').innerText = data.extracted_knowledge.pending_reviews;
-        document.getElementById('stat-open-gaps').innerText = data.extracted_knowledge.open_gaps;
-
-        const diag = data.operations.ai_diagnostics;
-        const badge = document.getElementById('gemini-model-label');
-        const dot = document.getElementById('ai-status-dot');
-        if (diag.live_ai_enabled && diag.free_tier_confirmed) {
-          badge.innerText = `Live AI: Gemini (${diag.quotas.gemini.model}) / Groq (${diag.quotas.groq.model})`;
-          dot.className = "w-2 h-2 rounded-full bg-emerald-400";
-        } else {
-          badge.innerText = "Safe Offline Mode (LIVE_AI_ENABLED=false)";
-          dot.className = "w-2 h-2 rounded-full bg-amber-400";
-        }
-        document.getElementById('ov-live-ai').innerText = diag.live_ai_enabled ? "ENABLED" : "DISABLED (Fail-Closed)";
-        document.getElementById('ov-orch-mode').innerText = data.operations.orchestrator.mode;
-        document.getElementById('ov-storage').innerText = `${data.operations.storage.local_mb} MB (${data.operations.storage.local_files} files)`;
-      } catch (e) { console.error("Overview error", e); }
+        const data = await apiJson('/api/v1/graph/coverage', { signal: AbortSignal.timeout(25000) });
+        const { total_nodes, total_edges } = data.knowledge_graph;
+        fields[0].textContent = total_nodes;
+        fields[1].textContent = total_edges;
+        status.classList.add('hidden');
+      } catch {
+        fields.forEach(field => { field.textContent = '—'; });
+        status.textContent = 'Graph counts are currently unavailable.';
+        status.classList.remove('hidden');
+      }
     }
 
+    function renderRequestFailures() {
+      const list = document.getElementById('diagnostics-failures');
+      list.innerHTML = requestFailures.length
+        ? requestFailures.map(item => [
+            '<li class="py-2"><strong>', escapeHtml(item.area), '</strong> · ',
+            escapeHtml(item.method), ' ', escapeHtml(item.route), ' · ', escapeHtml(item.message),
+            item.recovered
+              ? ' <span class="text-emerald-300">[Recovered ' + escapeHtml(item.recoveredAt.toLocaleTimeString()) + ']</span>'
+              : ' <span class="text-amber-300">[Active failure]</span>',
+            ' <time class="text-slate-400">', escapeHtml(item.time.toLocaleTimeString()), '</time></li>'
+          ].join('')).join('')
+        : '<li>No failed API requests recorded in this browser session.</li>';
+    }
+
+    async function loadDiagnostics({ startup = false } = {}) {
+      const link = document.getElementById('tab-diagnostics');
+      const button = document.getElementById('diagnostics-refresh');
+      const time = document.getElementById('diagnostics-time');
+      const list = document.getElementById('diagnostics-checks');
+      button.disabled = true;
+      time.textContent = 'Checking services…';
+      list.replaceChildren();
+      try {
+        const data = await apiJson('/api/v1/development/status', { signal: AbortSignal.timeout(25000) }, !startup);
+        diagnosticsAvailable = true;
+        link.hidden = false;
+        const labels = {
+          ok: ['Operational', 'text-emerald-300'],
+          warning: ['Needs attention', 'text-amber-200'],
+          error: ['Unavailable', 'text-rose-300'],
+          unknown: ['Unverified', 'text-slate-300']
+        };
+        list.innerHTML = (data.checks || []).map(check => {
+          const [label, color] = Object.hasOwn(labels, check.status) ? labels[check.status] : labels.unknown;
+          return [
+            '<li class="workspace-card p-4"><div class="flex flex-wrap justify-between gap-2">',
+            '<strong class="text-white">', escapeHtml(check.area), '</strong>',
+            '<span class="text-sm ', color, '">', label, '</span></div>',
+            '<p class="mt-2 text-sm text-slate-300">', escapeHtml(check.message), '</p></li>'
+          ].join('');
+        }).join('');
+        const checkedAt = new Date(data.checked_at);
+        time.textContent = Number.isNaN(+checkedAt) ? 'Checks received.' : 'Checked ' + checkedAt.toLocaleString();
+        if (startup && location.hash === '#diagnostics') switchTab('diagnostics', false, false);
+      } catch (error) {
+        if (error.status === 404) {
+          diagnosticsAvailable = false;
+          link.hidden = true;
+          if (activeView === 'diagnostics') switchTab('workspace');
+        } else {
+          time.textContent = 'The status checks could not be loaded. Try again.';
+        }
+      } finally {
+        button.disabled = false;
+        if (!startup && requestFailures.some(item => !item.recovered && item.route === '/api/v1/graph/coverage')) {
+          await loadOverview();
+        }
+        renderRequestFailures();
+      }
+    }
+
+    document.getElementById('diagnostics-refresh').addEventListener('click', () => loadDiagnostics());
+    document.getElementById('diagnostics-clear-failures').addEventListener('click', () => {
+      requestFailures.length = 0;
+      renderRequestFailures();
+    });
+
+    function statusText(value) {
+      if (['WITHHELD', 'INSUFFICIENT_EVIDENCE'].includes(value)) return 'Insufficient evidence';
+      return String(value || '').replace(/_/g, ' ');
+    }
+
+
+    let innovationNetwork = null;
+
+    async function renderInnovationSubgraph(subgraph) {
+      const box = document.getElementById('innovation-subgraph-canvas');
+      if (!box || !(subgraph?.nodes || []).length) return;
+      if (innovationNetwork) {
+        innovationNetwork.destroy();
+        innovationNetwork = null;
+      }
+      const ready = await loadGraphLibrary();
+      if (!box.isConnected) return;
+      if (!ready || !globalThis.vis) {
+        box.classList.add('hidden');
+        return;
+      }
+      const layerColors = {
+        "Layer 1: Product": "#3b82f6",
+        "Layer 2: Subsystem": "#06b6d4",
+        "Layer 3: Component": "#10b981",
+        "Layer 4: Material": "#f59e0b",
+        "Layer 5: Physical/Chemical Principle": "#8b5cf6",
+        "Layer 6: Mathematical Model": "#ec4899"
+      };
+      const nodes = new vis.DataSet(subgraph.nodes.map(node => ({
+        id: node.id,
+        label: node.label,
+        title: `${node.layer} (${node.role})`,
+        color: {
+          background: layerColors[node.layer] || "#475569",
+          border: node.role === 'selected' ? "#67e8f9" : "#94a3b8"
+        },
+        borderWidth: node.role === 'selected' ? 3 : 1,
+        font: { color: "#ffffff", size: 12 },
+        shape: "box",
+        margin: 8
+      })));
+      const edges = new vis.DataSet((subgraph.edges || []).map(edge => ({
+        from: edge.from,
+        to: edge.to,
+        label: statusText(edge.label),
+        title: edge.mechanism || '',
+        arrows: "to",
+        dashes: ['structural', 'principle', 'model_binding'].includes(edge.direction),
+        font: { color: "#cbd5e1", size: 10 },
+        color: {
+          color: edge.direction === 'backward'
+            ? "#f59e0b"
+            : edge.direction === 'structural'
+              ? "#64748b"
+              : (edge.direction === 'principle' || edge.direction === 'model_binding')
+                ? "#a78bfa"
+                : "#38bdf8"
+        }
+      })));
+      innovationNetwork = new vis.Network(box, { nodes, edges }, {
+        physics: { stabilization: { iterations: 180, fit: true }, barnesHut: { gravitationalConstant: -2600, springLength: 130 } },
+        interaction: { hover: true, zoomView: false, navigationButtons: false }
+      });
+      const network = innovationNetwork;
+      network.once('stabilizationIterationsDone', () => {
+        network.setOptions({ physics: false });
+        network.fit({ animation: false });
+      });
+      box.parentElement.querySelector('[data-fit-graph]').onclick = () => network.fit({ animation: false });
+      for (const control of box.parentElement.querySelectorAll('[data-graph-zoom]')) {
+        control.onclick = () => network.moveTo({
+          scale: Math.max(0.15, Math.min(2.5, network.getScale() * Number(control.dataset.graphZoom))),
+        });
+      }
+    }
+
+    function renderResearchDetailsSection(details) {
+      if (!details) return '';
+      const job = details.job || {};
+      const s = job.outcome_summary || {};
+      const docs = details.documents || [];
+      const ents = details.entities || [];
+      const rels = details.relationships || [];
+      const props = details.properties || [];
+      const mods = details.models || [];
+      const approvedRels = rels.filter(r => r.graph_eligible).length;
+      const statsLine = `${s.collected ?? docs.length} source(s) collected (${s.full_text ?? 0} full text, ${s.metadata_only ?? 0} abstract/metadata) · `
+        + `${ents.length} stored concepts · ${rels.length} stored relationships (${approvedRels} evidence-backed) · ${props.length} reported values · ${mods.length} equation candidates`;
+
+      const renderRelations = rows => rows.map(r => {
+        const ev = r.evidence;
+        const statusCls = r.graph_eligible ? 'text-emerald-300 border-emerald-700/60 bg-emerald-950/40' : 'text-amber-200 border-amber-700/60 bg-amber-950/30';
+        const url = httpUrl(ev?.original_url);
+        return `<li class="rounded-lg border p-3 ${statusCls} space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <strong class="text-white">${escapeHtml(r.source)} → ${escapeHtml(statusText(r.predicate))} → ${escapeHtml(r.target)}</strong>
+            <span class="text-xs font-mono">${r.graph_eligible ? 'Evidence-backed' : 'Outside the graph'}</span>
+          </div>
+          ${ev?.supporting_passage ? `<blockquote class="border-l-2 border-slate-500 pl-2 text-xs text-slate-300">${escapeHtml(ev.supporting_passage)}</blockquote>` : ''}
+          ${!r.graph_eligible && (r.graph_eligibility_reasons || []).length ? `<p class="text-[11px] text-amber-300">${escapeHtml(r.graph_eligibility_reasons.join('; '))}</p>` : ''}
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            ${r.document_title ? `<span class="text-slate-400">Source: ${escapeHtml(r.document_title)}</span>` : ''}
+            ${url ? `<a class="workspace-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Open paper</a>` : ''}
+          </div>
+        </li>`;
+      }).join('');
+
+      const relCards = renderRelations(rels.filter(r => r.graph_eligible));
+      const excluded = renderRelations(rels.filter(r => !r.graph_eligible));
+      const candidateEvidence = item => {
+        const ev = item.evidence;
+        const url = httpUrl(ev?.original_url);
+        return (ev?.supporting_passage ? '<blockquote class="border-l border-slate-600 pl-2">' + escapeHtml(ev.supporting_passage) + '</blockquote>' : '')
+          + (url ? '<a class="workspace-link" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">'
+            + escapeHtml(ev.source_title || 'Source') + '</a>' : '');
+      };
+      const entityCards = ents.map(item => '<li><strong>' + escapeHtml(item.name) + '</strong> · '
+        + escapeHtml(statusText(item.review_status)) + candidateEvidence(item) + '</li>').join('');
+      const propCards = props.map(p => `<li class="text-xs text-slate-300"><strong>${escapeHtml(p.entity_name)}</strong> · ${escapeHtml(p.property_name)}: <span class="text-cyan-200 font-mono">${escapeHtml(p.value)}${p.unit && !String(p.value).trim().endsWith(p.unit) ? " " + escapeHtml(p.unit) : ""}</span> (${escapeHtml(statusText(p.review_status))})${candidateEvidence(p)}</li>`).join('');
+      const modCards = mods.map(m => `<li class="text-xs text-slate-300"><strong>${escapeHtml(m.model_name)}</strong> (${escapeHtml(m.entity_name || 'System')}): <code class="text-cyan-200">${escapeHtml(m.equation)}</code> · ${escapeHtml(statusText(m.review_status))}${candidateEvidence(m)}</li>`).join('');
+      const docList = docs.map(d => `<li class="text-xs text-slate-300"><strong>${escapeHtml(d.title)}</strong> · ${escapeHtml(d.source_name || '')} · ${escapeHtml(d.source_scope)} · ${escapeHtml(d.extraction_status || 'PENDING')} (ents: ${d.entities_count}, rels: ${d.relationships_count})</li>`).join('');
+
+      return `<section class="workspace-card space-y-4 p-5">
+        <div class="space-y-1">
+          <h3 class="text-lg font-semibold text-white">Latest research findings</h3>
+          <p class="text-sm text-cyan-200">${escapeHtml(statsLine)}</p>
+        </div>
+        ${relCards ? `<div class="space-y-2"><h4 class="text-sm font-semibold text-slate-200">Extracted relationships &amp; mechanisms</h4><ul class="space-y-2">${relCards}</ul></div>` : '<p class="text-sm text-slate-400">No source-supported relationships were found in these papers.</p>'}
+        ${excluded ? `<details><summary class="workspace-link cursor-pointer">Other extracted claims and reasons for exclusion (${rels.length - approvedRels})</summary><ul class="space-y-2">${excluded}</ul></details>` : ''}
+        ${entityCards ? `<details class="text-sm"><summary class="workspace-link cursor-pointer">Saved entities (${ents.length})</summary><ul class="mt-2 space-y-2">${entityCards}</ul></details>` : ''}
+        ${propCards || modCards ? `<details class="text-sm"><summary class="workspace-link cursor-pointer">Extracted properties and equations (${props.length + mods.length})</summary>
+          ${propCards ? `<ul class="mt-2 list-disc pl-5 space-y-1">${propCards}</ul>` : ''}
+          ${modCards ? `<ul class="mt-2 list-disc pl-5 space-y-1">${modCards}</ul>` : ''}
+        </details>` : ''}
+        ${docs.length ? `<details class="text-sm"><summary class="workspace-link cursor-pointer">Sources reviewed (${docs.length})</summary><ul class="mt-2 list-disc pl-5 space-y-1">${docList}</ul></details>` : ''}
+      </section>`;
+    }
+
+    function renderInnovation(data) {
+      updateInnovationResearchButton();
+      const result = document.getElementById('innovation-result');
+      const section = (title, body) => '<section class="workspace-card space-y-3 p-5"><h3 class="text-lg font-semibold text-white">'
+        + title + '</h3>' + body + '</section>';
+      const matches = (data.matches || []).map(({ entity_id, name, layer }) => {
+        const selected = entity_id === data.selected_entity_id;
+        return '<li><button type="button" class="workspace-field text-left" data-match="' + escapeHtml(entity_id) + '"'
+          + (selected ? ' aria-current="true" disabled' : '') + '><strong>' + escapeHtml(name) + '</strong> · '
+          + escapeHtml(layer) + (selected ? ' · Selected' : '') + '</button></li>';
+      });
+      const summary = data.summary;
+      const summaryHtml = summary ? section('What we found', `
+        <p class="text-sm text-cyan-100">${escapeHtml(summary.headline)}</p>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <span class="rounded border border-slate-700 bg-slate-900 px-2.5 py-1">Layer: <strong class="text-white">${escapeHtml(summary.matched_layer)}</strong></span>
+          <span class="rounded border border-slate-700 bg-slate-900 px-2.5 py-1">Downstream paths: <strong class="text-cyan-300">${summary.downstream_count}</strong></span>
+          <span class="rounded border border-slate-700 bg-slate-900 px-2.5 py-1">Upstream paths: <strong class="text-amber-300">${summary.upstream_count}</strong></span>
+          ${summary.architecture_links_count ? `<span class="rounded border border-slate-700 bg-slate-900 px-2.5 py-1">Architecture links: <strong class="text-violet-300">${summary.architecture_links_count}</strong></span>` : ''}
+          <span class="rounded border border-slate-700 bg-slate-900 px-2.5 py-1">Related products: <strong class="text-emerald-300">${summary.related_products_count}</strong></span>
+          <span class="rounded border border-slate-700 bg-slate-900 px-2.5 py-1">Models: <strong class="text-pink-300">${summary.models_count || summary.reference_models_count || 0}</strong></span>
+          ${summary.reported_values_count ? `<span class="rounded border border-slate-700 bg-slate-900 px-2.5 py-1">Measurements: <strong class="text-sky-300">${summary.reported_values_count}</strong></span>` : ''}
+        </div>
+        ${Object.keys(summary.layers_covered || {}).length ? '<div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 pt-1">' + Object.entries(summary.layers_covered).map(([layer, names]) =>
+          `<div class="rounded border border-slate-700 bg-slate-900 p-2.5 text-xs"><div class="font-semibold text-slate-300">${escapeHtml(layer)}</div><div class="mt-1 text-white">${escapeHtml(names.join(', '))}</div></div>`
+        ).join('') + '</div>' : ''}
+      `) : '';
+      const subgraphNodes = data.subgraph?.nodes || [];
+      const subgraphEdges = data.subgraph?.edges || [];
+      const subgraphHtml = subgraphNodes.length ? section('Knowledge subgraph around this innovation',
+        `<p class="text-xs text-slate-400">Cyan border = matched focus · Blue edges = downstream impact · Amber edges = upstream requirement · Dashed edges = system structure &amp; principles (${subgraphNodes.length} entities, ${subgraphEdges.length} relationships).</p>
+         <div class="flex flex-wrap gap-2">
+           <button type="button" data-fit-graph class="workspace-button border border-slate-600">Fit graph</button>
+           <button type="button" data-graph-zoom="1.25" class="workspace-button border border-slate-600">Zoom in</button>
+           <button type="button" data-graph-zoom="0.8" class="workspace-button border border-slate-600">Zoom out</button>
+         </div><p class="text-xs text-slate-400">Drag the background to move around. Page scrolling leaves the zoom unchanged.</p>
+         <div id="innovation-subgraph-canvas"></div>`) : '';
+      const modelInputs = (data.models || []).flatMap(model => model.inputs.map(input => input.description));
+      const upstreamNote = modelInputs.length
+        ? '<p class="text-sm text-slate-300">The linked equation requires ' + escapeHtml([...new Set(modelInputs)].join(', '))
+          + '. Use <a class="workspace-link" href="#innovation-model-controls" data-calculations>Engineering calculations</a> to solve for an input at a target output.</p>'
+        : '';
+      const direction = (title, analysis, extra = '') => section(title, ((analysis?.paths || []).map(path =>
+        '<article class="space-y-2 rounded-lg border border-slate-700 p-4"><h4 class="font-semibold text-white">'
+        + escapeHtml(path.entity_names.join(' → ')) + '</h4><ol class="space-y-2 text-sm text-slate-300">'
+        + path.steps.map(renderInnovationStep).join('') + '</ol></article>').join('')
+        || '<p class="text-sm text-slate-300">No evidence-backed graph path found in this direction.</p>') + extra);
+      const archLinks = (data.architecture_links || []).map(link => {
+        const refs = (link.source_references || []).map(ref => {
+          const url = httpUrl(ref);
+          return url ? '<a class="workspace-link break-all" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(ref) + '</a>' : escapeHtml(ref);
+        });
+        const passages = (link.supporting_passages || []).map(p => '<blockquote>' + escapeHtml(p) + '</blockquote>').join('');
+        return '<li class="rounded-lg border border-slate-700 p-3 space-y-1 text-sm text-slate-300">'
+          + '<div><strong class="text-white">' + escapeHtml(link.source_entity_name) + ' → ' + escapeHtml(statusText(link.predicate)) + ' → ' + escapeHtml(link.target_entity_name) + '</strong></div>'
+          + (link.mechanism ? '<p class="text-xs text-slate-400">' + escapeHtml(link.mechanism) + '</p>' : '')
+          + (passages || refs.length ? '<details class="text-xs"><summary class="workspace-link cursor-pointer">Inspect evidence</summary><div class="mt-1 space-y-1 pl-2 border-l border-slate-600">' + passages + refs.join('<br>') + '</div></details>' : '')
+          + '</li>';
+      }).join('');
+      const products = (data.related_products || []).map(item =>
+        '<li><strong>' + escapeHtml(item.name) + '</strong> · ' + escapeHtml(item.connection) + '</li>').join('');
+      const values = (data.reported_values || []).map(item => {
+        const url = httpUrl(item.source_url);
+        const unitSuffix = (item.unit && !String(item.value || '').trim().endsWith(item.unit)) ? ' ' + item.unit : '';
+        return '<li><details><summary class="cursor-pointer">' + escapeHtml(item.entity_name + ' · ' + item.name + ' · '
+          + item.value + unitSuffix) + '</summary><blockquote class="pl-3">' + escapeHtml(item.passage)
+          + '</blockquote>' + (url ? '<a class="workspace-link" href="' + escapeHtml(url)
+          + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(item.source_title || 'Source') + '</a>' : '') + '</details></li>';
+      }).join('');
+      const findings = (data.topic_findings || []).map(item => {
+        const url = httpUrl(item.source_url);
+        return '<li class="rounded-lg border border-slate-700 p-3 space-y-1 text-sm text-slate-300">'
+          + '<div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-white">' + escapeHtml(item.entity_name) + '</strong>'
+          + '<span class="text-xs text-slate-400">' + escapeHtml(item.layer) + '</span></div>'
+          + (item.description ? '<p class="text-xs text-slate-300">' + escapeHtml(item.description) + '</p>' : '')
+          + (item.passage ? '<blockquote class="border-l-2 border-slate-600 pl-2 text-xs text-slate-400">' + escapeHtml(item.passage) + '</blockquote>' : '')
+          + (url ? '<div class="text-xs"><a class="workspace-link" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(item.source_title || 'Open paper') + '</a></div>' : '')
+          + '</li>';
+      }).join('');
+      const relatedDocs = (data.related_documents || []).map(doc => {
+        const url = httpUrl(doc.url);
+        return '<li>' + (url
+          ? '<a class="workspace-link" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(doc.title) + '</a>'
+          : '<span>' + escapeHtml(doc.title) + '</span>')
+          + ' <span class="text-xs text-slate-400">(' + doc.evidence_count + ' grounded claim' + (doc.evidence_count === 1 ? '' : 's') + ')</span></li>';
+      }).join('');
+      const gaps = [...new Set((data.gaps || []).map(item => item.message))];
+      result.innerHTML = [
+        summaryHtml,
+        subgraphHtml,
+        '<div class="grid gap-4 lg:grid-cols-2">' + direction(data.application_supported === false ? 'What changed in related studies' : 'What the change could affect', data.analyses?.forward) + direction('What the change depends on', data.analyses?.backward, upstreamNote) + '</div>',
+        archLinks ? section('System composition &amp; governing principles', '<ul class="space-y-2">' + archLinks + '</ul>') : '',
+        findings ? section('Verified source findings on design factors &amp; constraints', '<ul class="grid gap-2 lg:grid-cols-2">' + findings + '</ul>') : '',
+        renderResearchDetailsSection(data.research_details),
+        products ? section('Related products', '<ul class="space-y-2 text-sm text-slate-300">' + products + '</ul>') : '',
+        values ? section('Source-reported measurements', '<ul class="space-y-2 text-sm text-slate-300">' + values + '</ul>') : '',
+        section('Engineering calculations', '<div id="innovation-model-controls"></div>'),
+        relatedDocs ? section('Evidence sources referenced', '<ul class="list-disc space-y-1 pl-5 text-sm text-slate-300">' + relatedDocs + '</ul>') : '',
+        section('Matching entities', matches.length ? '<ul class="grid gap-2 sm:grid-cols-2">' + matches.join('') + '</ul>' : '<p>No matching approved entities found.</p>'),
+        gaps.length ? section('Knowledge gaps', '<ul class="list-disc space-y-1 pl-5 text-sm text-slate-300">'
+          + gaps.map(gap => '<li>' + escapeHtml(gap) + '</li>').join('') + '</ul>') : '',
+        '<div class="flex flex-wrap gap-3">',
+        isOperator && data.research_job ? '<button id="innovation-research-job" type="button" class="workspace-button border border-slate-600">Open research job</button>' : '',
+        '<button id="innovation-export" type="button" class="workspace-button border border-slate-600">Download analysis JSON</button></div>'
+      ].join('');
+      result.classList.remove('hidden');
+      result.querySelectorAll('[data-match]').forEach(button =>
+        button.addEventListener('click', () => analyzeInnovation(button.dataset.match)));
+      document.getElementById('innovation-research-job')?.addEventListener('click',
+        () => openJobCandidatesFromDiscovery(data.research_job.job_id));
+      document.getElementById('innovation-export').addEventListener('click', () =>
+        downloadJson(lastInnovationResult, 'chainreaction-analysis.json'));
+      result.querySelector('[data-calculations]')?.addEventListener('click', event => {
+        event.preventDefault();
+        document.getElementById('innovation-model')?.focus();
+      });
+      renderInnovationCalculations(data);
+      if (subgraphNodes.length) void renderInnovationSubgraph(data.subgraph);
+    }
+
+    function renderInnovationCalculations(data) {
+      const box = document.getElementById('innovation-model-controls');
+      const models = data.models || [];
+      const refModels = (data.reference_models || []).filter(rm => !rm.calculable);
+      const renderRefModels = () => {
+        if (!refModels.length) return '';
+        return '<div class="mt-4 space-y-3">'
+          + '<h4 class="text-sm font-semibold text-slate-200">Extracted reference equations from source literature</h4>'
+          + '<ul class="space-y-2">' + refModels.map(rm => {
+            const varItems = Object.entries(rm.variables || {}).map(([sym, desc]) => {
+              const unit = (rm.units || {})[sym];
+              return `<code>${escapeHtml(sym)}</code>: ${escapeHtml(String(desc))}${unit ? ` (${escapeHtml(String(unit))})` : ''}`;
+            }).join(' · ');
+            const urls = (rm.source_urls || []).map(u => httpUrl(u)).filter(Boolean);
+            return '<li class="rounded-lg border border-slate-700 p-3 space-y-1.5 text-sm text-slate-300">'
+              + '<div><strong class="text-white">' + escapeHtml(rm.name) + '</strong> · <span class="text-xs text-slate-400">' + escapeHtml(rm.entity_name) + '</span></div>'
+              + '<p class="font-mono text-cyan-200">' + escapeHtml(rm.equation) + '</p>'
+              + (varItems ? '<p class="text-xs text-slate-300">Variables: ' + varItems + '</p>' : '')
+              + (rm.validity_range ? '<p class="text-xs text-slate-400">Validity: ' + escapeHtml(rm.validity_range) + '</p>' : '')
+              + (rm.assumptions ? '<p class="text-xs text-slate-400">Assumptions: ' + escapeHtml(rm.assumptions) + '</p>' : '')
+              + ((rm.passages || []).length ? '<blockquote class="border-l-2 border-slate-600 pl-2 text-xs text-slate-400">' + escapeHtml(rm.passages[0]) + '</blockquote>' : '')
+              + (urls.length ? '<div class="text-xs">' + urls.map(u => '<a class="workspace-link mr-3" href="' + escapeHtml(u) + '" target="_blank" rel="noopener noreferrer">Source paper</a>').join('') + '</div>' : '')
+              + '</li>';
+          }).join('') + '</ul></div>';
+      };
+      if (!models.length && !refModels.length) {
+        box.textContent = 'No approved equation with defined inputs and reviewed source evidence is linked to the matched knowledge.';
+        return;
+      }
+      if (!models.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400">No interactive solver inputs are configured yet, but these approved literature equations were extracted:</p>' + renderRefModels();
+        return;
+      }
+      const saved = lastInnovationResult.scenario;
+      box.innerHTML = '<label class="block">Linked model<select id="innovation-model" class="workspace-field">'
+        + models.map(model => '<option value="' + escapeHtml(model.id) + '">' + escapeHtml(model.name + ' · ' + model.entity_name) + '</option>').join('')
+        + '</select></label><div id="innovation-model-fields" class="mt-3 space-y-3"></div>' + renderRefModels();
+      const picker = document.getElementById('innovation-model');
+      if (saved && models.some(model => model.id === saved.model_id)) picker.value = saved.model_id;
+      const showFields = () => {
+        const model = models.find(model => model.id === picker.value);
+        const state = saved?.model_id === model.id ? saved : null;
+        const selected = state?.input_symbol || model.inputs[0].symbol;
+        const inputLabel = item => escapeHtml(item.description + ' (' + item.symbol + ', ' + item.unit + ')');
+        const numberInput = (id, label, value, attrs = '') => '<label class="block text-sm">' + label
+          + '<input id="' + id + '" type="number" step="any" class="workspace-field" value="' + escapeHtml(value ?? '') + '" ' + attrs + '></label>';
+        const fields = document.getElementById('innovation-model-fields');
+        fields.innerHTML = '<p class="font-mono text-sm">' + escapeHtml(model.equation) + '</p>'
+          + [...(model.assumptions || []), model.validity_range, ...(model.boundary_conditions || [])].filter(Boolean)
+            .map(note => '<p class="text-sm text-slate-300">' + escapeHtml(note) + '</p>').join('')
+          + (model.source_urls || []).map(ref => httpUrl(ref)).filter(Boolean).map(url =>
+            '<a class="workspace-link block text-sm" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">Model source</a>').join('')
+          + '<div class="grid gap-3 sm:grid-cols-2">' + model.inputs.map((item, i) =>
+            numberInput('innovation-baseline-' + i, 'Baseline ' + inputLabel(item), state?.baseline[item.symbol]?.value,
+              'data-baseline="' + escapeHtml(item.symbol) + '" data-unit="' + escapeHtml(item.unit) + '"')).join('')
+          + '<label class="block text-sm">Variable to change or solve for<select class="workspace-field" id="innovation-variable">'
+          + model.inputs.map(item => '<option data-unit="' + escapeHtml(item.unit) + '" value="' + escapeHtml(item.symbol) + '">' + inputLabel(item) + '</option>').join('')
+          + '</select></label>'
+          + numberInput('innovation-changed', 'New variable value', state?.change?.value)
+          + '<label class="block text-sm">Target operator<select class="workspace-field" id="innovation-target-operator"><option>=</option><option>&gt;=</option><option>&lt;=</option></select></label>'
+          + numberInput('innovation-target', 'Target ' + inputLabel(model.output), state?.goal?.value, 'data-unit="' + escapeHtml(model.output.unit) + '"')
+          + '</div><button type="submit" form="innovation-form" class="workspace-button border border-cyan-500/60 text-cyan-200">Analyze with values</button>';
+        document.getElementById('innovation-variable').value = selected;
+        document.getElementById('innovation-target-operator').value = state?.goal?.operator || '=';
+        if (data.quantitative?.model_id === model.id || data.quantitative?.issue) {
+          const { comparison, requirement, issue } = data.quantitative;
+          const quantity = value => value ? escapeHtml(Number(value.value).toLocaleString(undefined, {maximumSignificantDigits: 7}) + ' ' + value.unit) : 'Unavailable';
+          const relPct = (comparison && comparison.baseline_output && comparison.absolute_delta && Math.abs(comparison.baseline_output.value) > 1e-12)
+            ? ' (' + ((comparison.absolute_delta.value / comparison.baseline_output.value) >= 0 ? '+' : '')
+              + ((comparison.absolute_delta.value / comparison.baseline_output.value) * 100).toFixed(2).replace(/\.00$/, '') + '%)'
+            : '';
+          fields.insertAdjacentHTML('beforeend', issue ? '<p>' + escapeHtml(issue) + '</p>' : [
+            comparison ? '<p><strong>Scenario output</strong> · Baseline ' + quantity(comparison.baseline_output)
+              + ' · Changed ' + quantity(comparison.changed_output) + ' · Difference ' + quantity(comparison.absolute_delta) + escapeHtml(relPct)
+              + (comparison.error_detail ? ' · ' + escapeHtml(comparison.error_detail) : '') + '</p>' : '',
+            requirement ? '<p><strong>Target requirement</strong> · ' + (requirement.required_value
+              ? escapeHtml(requirement.unknown_symbol + ' ' + requirement.required_operator) + ' ' + quantity(requirement.required_value)
+                + ' · Verified output ' + quantity(requirement.forward_verification_output)
+              : escapeHtml(requirement.error_detail || requirement.message || statusText(requirement.status_code))) + '</p>' : '',
+            '<p class="text-sm text-slate-400">Calculated for the linked model and the operating values supplied above.</p>'
+          ].join(''));
+        }
+      };
+      picker.addEventListener('change', showFields);
+      showFields();
+    }
+
+    function readInnovationScenario() {
+      const model = document.getElementById('innovation-model');
+      if (!model) return null;
+      const variable = document.getElementById('innovation-variable').selectedOptions[0];
+      const value = (field, unit) => field.value === '' || !Number.isFinite(field.valueAsNumber) ? null : { value: field.valueAsNumber, unit };
+      const changed = value(document.getElementById('innovation-changed'), variable.dataset.unit);
+      const target = document.getElementById('innovation-target');
+      const goal = value(target, target.dataset.unit);
+      if (!changed && !goal) return null;
+      const baseline = Object.fromEntries([...document.querySelectorAll('[data-baseline]')]
+        .map(field => [field.dataset.baseline, value(field, field.dataset.unit)]).filter(([, value]) => value));
+      return {model_id: model.value, input_symbol: variable.value, baseline, change: changed,
+        goal: goal && {...goal, operator: document.getElementById('innovation-target-operator').value}};
+    }
+
+    function renderInnovationStep(step) {
+      const refs = (step.source_references || []).map(ref => {
+        const url = httpUrl(ref);
+        return url ? '<a class="workspace-link break-all" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(ref) + '</a>' : escapeHtml(ref);
+      });
+      const evidence = [
+        ...refs,
+        ...(step.supporting_passages || []).map(passage => '<blockquote class="border-l border-slate-600 pl-3">' + escapeHtml(passage) + '</blockquote>')
+      ];
+      const calculation = step.calculation;
+      const output = calculation?.changed_output || calculation?.baseline_output;
+      return [
+        '<li class="space-y-1 border-l border-slate-600 pl-3"><div><strong class="text-slate-100">',
+        escapeHtml(step.from_entity_name), ' → ', escapeHtml(step.to_entity_name), '</strong>',
+        step.predicate ? ' · ' + escapeHtml(statusText(step.predicate)) : '', '</div>',
+        step.mechanism ? '<p>' + escapeHtml(step.mechanism) + '</p>' : '',
+        output ? '<p>Conditional calculation · ' + escapeHtml(output.value) + ' ' + escapeHtml(output.unit) + '</p>' : '',
+        step.unresolved_reason ? '<p class="text-amber-200">' + escapeHtml(step.unresolved_reason) + '</p>' : '',
+        evidence.length ? '<details class="space-y-2"><summary class="workspace-link cursor-pointer">Inspect evidence</summary>'
+          + evidence.map(item => '<div>' + item + '</div>').join('') + '</details>' : '',
+        '</li>'
+      ].join('');
+    }
+
+
+    let innovationRun = 0;
+    function updateInnovationResearchButton() {
+      const field = document.getElementById('innovation-description');
+      const result = lastInnovationResult;
+      document.getElementById('innovation-research-missing').hidden =
+        !result?.research_query || result.researchPending || field.value.trim() !== result.description;
+    }
+
+    async function followInnovationResearch(run, jobId, analyze, description, scenario) {
+      const progress = document.getElementById('innovation-progress');
+      const terminal = ['COMPLETED', 'FAILED', 'CANCELLED', 'WAITING_FOR_CONFIGURATION'];
+      let pollErrors = 0;
+      while (run === innovationRun) {
+        await new Promise(resolve => setTimeout(resolve, 5000));
+        if (run !== innovationRun) return;
+        try {
+          const pollUrl = '/api/v1/jobs/' + encodeURIComponent(jobId);
+          const job = await apiJson(pollUrl, {signal: AbortSignal.timeout(20000)}, pollErrors >= 2);
+          pollErrors = 0;
+          markRecovered(pollUrl, 'GET');
+          if (run !== innovationRun) return;
+          const pctText = job.progress_pct != null ? ` (${job.progress_pct}%` + (job.total_items ? `, ${job.processed_items || 0}/${job.total_items} docs` : '') + ')' : '';
+          progress.textContent = 'Research · ' + statusText(job.display_status || job.status)
+            + (job.current_stage ? ' · ' + statusText(job.current_stage) : '') + pctText;
+          if (!terminal.includes(job.status)) continue;
+          const [refreshed, details] = await Promise.all([
+            analyze(false, false),
+            isOperator ? apiJson('/api/v1/jobs/' + encodeURIComponent(jobId) + '/candidates').catch(() => null) : Promise.resolve(null)
+          ]);
+          if (run !== innovationRun) return;
+          refreshed.research_job = {job_id: jobId};
+          if (details) refreshed.research_details = details;
+          lastInnovationResult = {...refreshed, description, scenario: refreshed.scenario || scenario};
+          renderInnovation(refreshed);
+          const summary = job.outcome_summary;
+          const detail = summary ? ' · ' + researchCandidateSummary(summary) : '';
+          const outcome = job.status === 'COMPLETED'
+            ? (!refreshed.selected_entity_id
+              ? ' · No evidence-backed entity matched this topic. See the saved findings below.'
+              : refreshed.research_query ? ' · Results refreshed. Some evidence gaps remain.' : ' · Results refreshed.')
+            : '';
+          progress.textContent = 'Research ' + statusText(job.display_status || job.status).toLowerCase() + outcome + detail;
+          loadOverview();
+          return;
+        } catch {
+          pollErrors += 1;
+          if (run === innovationRun) progress.textContent = 'Research status is temporarily unavailable. Retrying…';
+        }
+      }
+    }
+
+    async function analyzeInnovation(entityId, allowResearch = false) {
+      const button = document.getElementById('innovation-submit');
+      const progress = document.getElementById('innovation-progress');
+      const result = document.getElementById('innovation-result');
+      const description = entityId ? lastInnovationResult.description : document.getElementById('innovation-description').value.trim();
+      if (button.disabled || !description) return;
+      const run = ++innovationRun;
+      const previous = lastInnovationResult?.description === description ? lastInnovationResult : null;
+      const scenario = !allowResearch && !entityId && previous ? readInnovationScenario() : null;
+      const requestedEntity = entityId || ((scenario || allowResearch) ? previous?.selected_entity_id : undefined);
+      button.disabled = true;
+      document.getElementById('innovation-research-missing').disabled = true;
+      result.setAttribute('aria-busy', 'true');
+      showWorkspaceError('');
+      progress.classList.remove('hidden');
+      progress.textContent = 'Searching approved knowledge…';
+      try {
+        const analyze = (research, includeDetails = true) => apiJson('/api/v1/innovation/analyze', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          signal: AbortSignal.timeout(30000),
+          body: JSON.stringify({description, direction: 'both', entity_id: requestedEntity, scenario, research_if_missing: research, include_research_details: includeDetails})
+        });
+        const response = await analyze(allowResearch && !scenario);
+        if (!response.research_details && previous?.research_details) response.research_details = previous.research_details;
+        lastInnovationResult = {...response, description, scenario: response.scenario || scenario,
+          researchPending: Boolean(response.research_job)};
+        renderInnovation(response);
+        progress.textContent = response.research_job ? 'Research queued. Results will update here automatically.' : response.research_query ? 'Analysis complete. You can research the gaps shown below.' : 'Analysis complete.';
+        if (response.research_job) followInnovationResearch(run, response.research_job.job_id, analyze, description, scenario);
+      } catch {
+        progress.textContent = '';
+        showWorkspaceError('The analysis could not be completed. Check the connection and try again.');
+      } finally {
+        button.disabled = false;
+        document.getElementById('innovation-research-missing').disabled = false;
+        result.removeAttribute('aria-busy');
+      }
+    }
+
+    document.getElementById('innovation-form').addEventListener('submit', event => {
+      event.preventDefault();
+      analyzeInnovation();
+    });
+    document.getElementById('innovation-description').addEventListener('input', event => {
+      event.target.setCustomValidity('');
+      updateInnovationResearchButton();
+    });
+    document.getElementById('innovation-research-missing').addEventListener('click', () => {
+      if (!document.getElementById('innovation-research-missing').hidden) void analyzeInnovation(undefined, true);
+    });
+
     async function loadChatSessions() {
-      const res = await fetch('/api/v1/chat/sessions');
+      const res = await fetchApi('/api/v1/chat/sessions');
       const sessions = await res.json();
       const box = document.getElementById('chat-sessions-list');
       if (!sessions.length) { box.innerHTML = '<div>No saved sessions yet.</div>'; return; }
       box.innerHTML = sessions.map(s =>
-        `<button onclick="openChatSession('${escapeHtml(s.id)}')" class="w-full text-left truncate p-1.5 rounded bg-slate-900 hover:bg-slate-700">${escapeHtml(s.title)}</button>`
+        `<button data-chat-session="${escapeHtml(s.id)}" class="w-full text-left truncate p-1.5 rounded bg-slate-900 hover:bg-slate-700">${escapeHtml(s.title)}</button>`
       ).join('');
     }
 
@@ -574,7 +1505,7 @@
 
     async function openChatSession(id) {
       currentSessionId = id;
-      const res = await fetch(`/api/v1/chat/sessions/${encodeURIComponent(id)}`);
+      const res = await fetchApi(`/api/v1/chat/sessions/${encodeURIComponent(id)}`);
       const data = await res.json();
       const box = document.getElementById('chat-messages');
       box.innerHTML = data.messages.map(m =>
@@ -592,7 +1523,7 @@
       input.value = '';
       const box = document.getElementById('chat-messages');
       box.innerHTML += `<div class="p-2.5 rounded bg-indigo-950/60 border border-indigo-700/40 ml-8"><div class="text-[10px] uppercase text-slate-400">user</div><div class="text-slate-200">${escapeHtml(msg)}</div></div>`;
-      const res = await fetch('/api/v1/chat/message', {
+      const res = await fetchApi('/api/v1/chat/message', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: msg, session_id: currentSessionId })
@@ -611,8 +1542,8 @@
 
     async function loadAgentsStatus() {
       const [statusRes, domainsRes] = await Promise.all([
-        fetch('/api/v1/agents/status'),
-        fetch('/api/v1/domains'),
+        fetchApi('/api/v1/agents/status'),
+        fetchApi('/api/v1/domains'),
       ]);
       const data = await statusRes.json();
       const domData = await domainsRes.json();
@@ -696,7 +1627,7 @@
 
       dh.innerHTML = `
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2">
-          <div class="font-semibold text-white">D. 14 Universal Engineering Domains Coverage</div>
+          <div class="font-semibold text-white">Research coverage</div>
           <div class="space-y-1.5 max-h-72 overflow-y-auto">${domainsHtml}</div>
         </div>
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2">
@@ -709,7 +1640,7 @@
       const inp = document.getElementById('user-directive-input');
       const obj = (inp.value || '').trim();
       if (!obj) return;
-      await fetch('/api/v1/agents/objective', {
+      await fetchApi('/api/v1/agents/objective', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ objective: obj }),
@@ -720,7 +1651,7 @@
     }
 
     async function agentAction(act) {
-      const res = await fetch(`/api/v1/agents/${act}`, { method: 'POST' });
+      const res = await fetchApi(`/api/v1/agents/${act}`, { method: 'POST' });
       const data = await res.json();
       if (data.message) alert(data.message);
       loadAgentsStatus();
@@ -728,7 +1659,7 @@
     }
 
     async function agentRunCycle() {
-      const res = await fetch('/api/v1/agents/run-cycle?collect_online=false', { method: 'POST' });
+      const res = await fetchApi('/api/v1/agents/run-cycle?collect_online=false', { method: 'POST' });
       const data = await res.json();
       if (data.status === 'SKIPPED_ALREADY_RUNNING') {
         alert('A Forger research cycle is already running. Please wait for it to finish.');
@@ -741,7 +1672,7 @@
     }
 
     async function saveAgentLimits() {
-      await fetch('/api/v1/agents/limits', {
+      await fetchApi('/api/v1/agents/limits', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -753,84 +1684,64 @@
       loadAgentsStatus();
     }
 
-    async function runSmokeTest(workload) {
-      const res = await fetch(`/api/v1/ai/smoke-test?provider=gemini&workload=${workload}`, { method: 'POST' });
-      const data = await res.json();
-      if (!res.ok) {
-        alert(`Smoke test (${workload}) blocked: ${JSON.stringify(data.detail || data)}`);
-      } else {
-        alert(`Smoke test (${workload}) ${data.status}: ${data.raw_text || data.error_message || ''}`);
-      }
-      loadQuotas();
-    }
-
+    let usageLoading = false;
     async function loadQuotas() {
-      const [qRes, cRes] = await Promise.all([
-        fetch('/api/v1/ai/quotas'),
-        fetch('/api/v1/cloud/status'),
-      ]);
-      const data = await qRes.json();
-      const cloud = await cRes.json();
-      const quotas = (data.diagnostics && data.diagnostics.quotas) || {};
+      if (usageLoading) return;
+      usageLoading = true;
+      const status = document.getElementById('ai-usage-status');
       const grid = document.getElementById('quotas-grid');
-      const ol = cloud.ollama || {};
-      const olHealth = ol.health || {};
-      const sched = ol.scheduler || { waiting: {}, resources: {} };
-      const sysRes = cloud.system_resources || {};
-      const olActive = cloud.conversational_provider === 'ollama' || cloud.background_provider === 'ollama';
-
-      const ollamaHtml = olActive ? `
-        <div class="md:col-span-3 bg-slate-800 p-4 rounded-xl border border-emerald-500/40 space-y-2">
-          <div class="flex flex-wrap justify-between items-center gap-2">
-            <h3 class="text-sm font-semibold text-white">Local Ollama Dual AI Runtime (Zero Commercial Quota)</h3>
-            <span class="px-2 py-0.5 rounded text-[10px] ${olHealth.healthy ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-300'}">${olHealth.healthy ? 'OLLAMA ONLINE (127.0.0.1:11434)' : 'OLLAMA OFFLINE'}</span>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-            <div class="bg-slate-900 p-3 rounded border border-slate-700 space-y-1">
-              <div class="font-semibold text-cyan-300">1. Conversational Engineering AI</div>
-              <div>Provider: <span class="font-mono">${escapeHtml(cloud.conversational_provider)}</span> | Model: <span class="font-mono text-emerald-300">${escapeHtml(ol.chat_model || 'qwen3:4b')}</span></div>
-              <div>Priority: <span class="font-mono">HIGHEST (Interactive)</span></div>
-            </div>
-            <div class="bg-slate-900 p-3 rounded border border-slate-700 space-y-1">
-              <div class="font-semibold text-indigo-300">2. Forger Autonomous Background AI</div>
-              <div>Provider: <span class="font-mono">${escapeHtml(cloud.background_provider)}</span> | Model: <span class="font-mono text-emerald-300">${escapeHtml(ol.primary_model || 'qwen3:4b')}</span></div>
-              <div>Context: <span class="font-mono">${ol.context_window || 4096} tokens</span> | Concurrency: <span class="font-mono">${sched.max_concurrent || 1}</span></div>
-            </div>
-            <div class="bg-slate-900 p-3 rounded border border-slate-700 space-y-1">
-              <div class="font-semibold text-amber-300">Hardware &amp; Scheduler</div>
-              <div>Models Installed: <span class="font-mono">${escapeHtml((olHealth.models || []).join(', ') || 'None')}</span></div>
-              <div>RAM: <span class="font-mono">${sysRes.ram_used_gb ?? '?'} / ${sysRes.ram_total_gb ?? '?'} GB</span> | Disk Free: <span class="font-mono">${sysRes.disk_free_gb ?? '?'} GB</span></div>
-              <div>Active Inference: <span class="font-mono">${sched.active_requests || 0}</span> | Waiting (Chat/User/Forger): <span class="font-mono">${(sched.waiting && sched.waiting.chat) || 0}/${(sched.waiting && sched.waiting.user_discovery) || 0}/${(sched.waiting && sched.waiting.forger_background) || 0}</span></div>
-            </div>
-          </div>
-        </div>` : '';
-
-      const cards = [
-        { key: 'gemini_chat', title: olActive ? 'Gemini CHAT (Inactive in Local Ollama Profile)' : 'Conversational AI — Gemini (CHAT)' },
-        { key: 'gemini_forger', title: olActive ? 'Gemini FORGER (Inactive in Local Ollama Profile)' : 'Forger Background AI — Gemini (FORGER)' },
-        { key: 'groq', title: 'Groq (Disabled — Historical Read-Only)' },
-      ];
-      grid.innerHTML = ollamaHtml + cards.map(({ key, title }) => {
-        const q = quotas[key] || { usage_estimates: { effective_caps: {} }, provider_reported: {}, circuit_breaker: {}, blockers: [] };
-        const est = q.usage_estimates || { effective_caps: {} };
-        return `<div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2">
-          <div class="flex justify-between items-center gap-2">
-            <h3 class="text-sm font-semibold text-white">${escapeHtml(title)}</h3>
-            <span class="px-2 py-0.5 rounded text-[10px] ${q.live_eligible ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-300'}">${q.live_eligible ? 'LIVE ELIGIBLE' : 'OFFLINE / DISABLED'}</span>
-          </div>
-          <div>Key: <span class="font-mono">${escapeHtml(q.masked_key || 'Not set')}</span></div>
-          <div>Model: <span class="font-mono text-cyan-300">${escapeHtml(q.model || 'N/A')}</span></div>
-          <div>24h Requests Used (App Estimate): <span class="font-mono">${est.requests_last_24h ?? 0} / ${(est.effective_caps && est.effective_caps.rpd) ?? 'Unconfigured'}</span></div>
-          <div>24h Tokens Used (App Estimate): <span class="font-mono">${est.tokens_last_24h ?? 0} / ${(est.effective_caps && est.effective_caps.tpd) ?? 'Unconfigured'}</span></div>
-          <div>Provider-Reported Remaining: <span class="font-mono">${(q.provider_reported && q.provider_reported.remaining_requests) ?? 'N/A'}</span></div>
-          <div>Circuit Breaker: <span class="font-mono">${escapeHtml((q.circuit_breaker && q.circuit_breaker.state) || 'CLOSED')}</span></div>
-          ${(q.blockers && q.blockers.length) ? `<div class="bg-slate-900 p-2 rounded text-amber-300">${q.blockers.map(b => escapeHtml(b)).join('<br>')}</div>` : ''}
-        </div>`;
-      }).join('');
+      try {
+        const data = await apiJson('/api/v1/ai/activity');
+        const { groq, ollama, last_extraction: last } = data;
+        const budget = groq.usage_estimates;
+        const reported = groq.provider_reported;
+        const number = value => value == null ? 'Unavailable' : Number(value).toLocaleString();
+        const time = value => value ? new Date(/(?:Z|[+-]\d\d:\d\d)$/.test(value) ? value : value + 'Z').toLocaleString() : 'Unavailable';
+        const card = (title, body) => `<div class="workspace-card space-y-2 p-4"><h3 class="font-semibold text-white">${title}</h3>${body}</div>`;
+        grid.innerHTML = [
+          card('Model activity', `
+            <p>Research extraction · ${escapeHtml(data.research_provider)} / ${escapeHtml(data.research_model)}</p>
+            <p>Research assistant · ${escapeHtml(data.chat_provider)}</p>
+            <p>In progress or queued · ${escapeHtml(data.active.map(item => `${item.provider} / ${item.model} (${item.task.toLowerCase()})`).join(', ') || 'Idle')}</p>
+            <p>Last extraction attempt · ${last ? escapeHtml(`${last.provider} / ${last.model} · ${last.result === 'NONE' ? 'Succeeded' : last.result} · ${time(last.at)}`) : 'None recorded'}</p>`),
+          card('Groq quota', `
+            <p>${groq.configured ? 'Configured' : 'Setup required to use Groq'}</p>
+            ${!groq.configured && groq.blockers.length ? `<p class="text-slate-400">${escapeHtml(groq.blockers.join(' '))}</p>` : ''}
+            ${groq.cooldown_until && new Date(groq.cooldown_until.endsWith('Z') ? groq.cooldown_until : groq.cooldown_until + 'Z') > new Date()
+              ? `<p class="text-amber-300">Cooling down until ${escapeHtml(time(groq.cooldown_until))}</p>` : ''}
+            <p>App budget used over 24 hours · ${number(budget.tokens_last_24h)} tokens</p>
+            <p>App budget left over 24 hours · ${number(budget.estimated_remaining.tokens_day)} tokens</p>
+            <p>App budget used over 60 seconds · ${number(budget.tokens_last_minute)} tokens</p>
+            <p>Last Groq snapshot · ${number(reported.remaining_tokens)} tokens left in its rate-limit window</p>
+            <p>Last Groq snapshot · ${number(reported.remaining_requests)} requests left in its daily window</p>
+            <p class="text-slate-400">Provider values reflect the last response with quota headers.</p>`),
+          card('Local Ollama', `
+            <p>${ollama.healthy ? 'Running' : 'Unavailable'}</p>
+            <p>${data.research_provider === 'groq' ? 'Automatic fallback order' : 'Models available for fallback when Groq extraction is enabled'}</p>
+            <ol class="list-decimal space-y-1 pl-5">${ollama.fallback_models.map(model =>
+              `<li>${escapeHtml(model.name)} · ${model.installed ? 'Installed' : ollama.healthy ? 'Missing' : 'Installation status unavailable'}</li>`).join('')}</ol>
+            <p class="text-slate-400">Local inference uses your machine and has no cloud token quota.</p>`),
+          card('Usage by model · last 24 hours', data.usage.length
+            ? '<div class="overflow-auto"><table class="w-full text-left"><thead><tr><th>Provider / Model</th><th>Requests</th><th>Tracked tokens</th></tr></thead><tbody>' +
+              data.usage.map(row => `<tr><td class="py-1 pr-3">${escapeHtml(row.provider)} / ${escapeHtml(row.model)}</td><td>${number(row.requests)}</td><td>${number(row.tokens)}</td></tr>`).join('') +
+              '</tbody></table></div><p class="text-slate-400">Token counts include estimates when a provider returns no usage.</p>'
+            : '<p>No model requests recorded in this window.</p>'),
+        ].join('');
+        status.textContent = 'Updated ' + new Date().toLocaleTimeString();
+      } catch {
+        status.textContent = 'AI usage could not refresh. Try again.';
+      } finally {
+        usageLoading = false;
+      }
     }
+
+    document.getElementById('ai-usage-refresh').addEventListener('click', loadQuotas);
+    setInterval(() => {
+      if (activeView === 'quotas' && !document.hidden) loadQuotas();
+    }, 15000);
 
     async function loadGaps() {
-      const res = await fetch('/api/v1/gaps');
+      const res = await fetchApi('/api/v1/gaps');
       const data = await res.json();
       const box = document.getElementById('gaps-container');
       if (!data.gaps.length) {
@@ -848,25 +1759,25 @@
             <div class="text-slate-300">${escapeHtml(g.description)}</div>
             <div class="text-[11px] text-slate-400">Objective: ${escapeHtml(g.research_objective)}</div>
           </div>
-          <button onclick="dismissGap('${escapeHtml(g.id)}')" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded text-white">Dismiss</button>
+          <button data-dismiss-gap="${escapeHtml(g.id)}" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded text-white">Dismiss</button>
         </div>
       `).join('');
     }
 
     async function discoverGapsNow() {
-      await fetch('/api/v1/gaps/discover', { method: 'POST' });
+      await fetchApi('/api/v1/gaps/discover', { method: 'POST' });
       loadGaps();
       loadOverview();
     }
 
     async function dismissGap(id) {
-      await fetch(`/api/v1/gaps/${encodeURIComponent(id)}/dismiss`, { method: 'POST' });
+      await fetchApi(`/api/v1/gaps/${encodeURIComponent(id)}/dismiss`, { method: 'POST' });
       loadGaps();
     }
 
     async function loadDiscoveryStageSummary() {
       try {
-        const res = await fetch('/api/v1/discovery/stage-summary');
+        const res = await fetchApi('/api/v1/discovery/stage-summary', { signal: AbortSignal.timeout(12000) });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const s = await res.json();
         const grid = document.getElementById('discovery-stage-grid');
@@ -883,14 +1794,14 @@
           ['Extracted Docs', s.documents_extracted],
           ['Extracted Records', s.extracted_records],
           ['Awaiting Review', s.candidates_awaiting_review],
-          ['Completed Jobs', s.completed_jobs],
+          ['Completed / With Issues', `${s.completed_jobs ?? 0} / ${s.completed_with_issues_jobs ?? 0}`],
           ['Failed / Quota Wait', `${s.failed_jobs} / ${s.waiting_for_quota_jobs}`],
         ];
         grid.innerHTML = items.map(([k, v]) =>
           `<div class="bg-slate-900 p-2.5 rounded border border-slate-700"><div class="text-slate-400 text-[10px]">${escapeHtml(k)}</div><div class="font-mono text-sm text-cyan-300 mt-0.5">${escapeHtml(String(v ?? 0))}</div></div>`
         ).join('') + (s.next_eligible_retry_at ? `<div class="col-span-2 md:col-span-4 bg-slate-900 p-2.5 rounded border border-amber-700/50 text-amber-300 text-xs">Next Eligible Quota Retry: <span class="font-mono">${escapeHtml(s.next_eligible_retry_at)}</span></div>` : '');
-      } catch (err) {
-        console.error('Stage summary error:', err);
+      } catch {
+        // Keep the last successful counters visible. Diagnostics records the request failure.
       }
     }
 
@@ -917,10 +1828,9 @@
         return;
       }
 
-      if (window._discoveryPollInterval) {
-        clearInterval(window._discoveryPollInterval);
-        window._discoveryPollInterval = null;
-      }
+      clearTimeout(window._discoveryPollTimer);
+      const pollToken = Symbol();
+      window._discoveryPollToken = pollToken;
 
       btn.disabled = true;
       btn.innerText = 'Starting Discovery...';
@@ -928,13 +1838,18 @@
       statusCard.classList.remove('hidden');
       progressBar.style.width = '10%';
       statusMsg.innerText = `Submitting prioritized discovery job for "${query}"...`;
+      const nextActions = document.getElementById('discovery-next-actions');
+      if (nextActions) {
+        nextActions.classList.add('hidden');
+        nextActions.innerHTML = '';
+      }
       stagePills.innerHTML = '';
       retryEl.innerText = '';
 
       try {
         let url = `/api/v1/discovery/search?query=${encodeURIComponent(query)}&max_results=${encodeURIComponent(limit)}`;
         cats.forEach(c => url += `&categories=${encodeURIComponent(c)}`);
-        const res = await fetch(url, { method: 'POST' });
+        const res = await fetchApi(url, { method: 'POST' });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.job_id) {
           throw new Error(data.detail || `Server returned HTTP ${res.status}`);
@@ -943,36 +1858,65 @@
         if (jobIdEl) jobIdEl.innerText = `(${data.job_id.slice(0, 8)})`;
         inlineFeedback.innerText = `Job ${data.job_id.slice(0, 8)} active`;
         statusMsg.innerText = `Job ${data.job_id} queued (priority ${data.priority || 1}). Waiting for dispatcher...`;
-        loadDiscoveryStageSummary();
+        if (isOperator) loadDiscoveryStageSummary();
 
-        window._discoveryPollInterval = setInterval(async () => {
+        const poll = async () => {
+          if (window._discoveryPollToken !== pollToken) return;
+          let delay = 3000;
           try {
-            const jRes = await fetch(`/api/v1/jobs/${encodeURIComponent(data.job_id)}`);
+            if (activeView !== 'discovery' || document.hidden || !navigator.onLine) {
+              delay = 8000;
+              return;
+            }
+            const jRes = await fetchApi(`/api/v1/jobs/${encodeURIComponent(data.job_id)}`, { signal: AbortSignal.timeout(12000) });
             if (!jRes.ok) throw new Error(`Job poll HTTP ${jRes.status}`);
             const cur = await jRes.json();
-            loadDiscoveryStageSummary();
+            if (window._discoveryPollToken !== pollToken) return;
+            errBanner.classList.add('hidden');
             progressBar.style.width = `${Math.max(10, cur.progress_pct || 10)}%`;
             const stages = (cur.checkpoint && cur.checkpoint.stage_states) || {};
             const collectedCount = (cur.checkpoint && cur.checkpoint.collected_doc_ids) ? cur.checkpoint.collected_doc_ids.length : 0;
-            stagePills.innerHTML = ['discovery', 'collection', 'preprocessing', 'archiving', 'extraction', 'validation', 'staging']
+            stagePills.innerHTML = ['discovery', 'collection', 'preprocessing', 'temp_storage_upload', 'extraction', 'validation', 'knowledge_persistence', 'temp_document_cleanup']
               .map(st => {
                 const val = stages[st] || 'PENDING';
                 const cls = val === 'COMPLETED' ? 'bg-emerald-500/20 text-emerald-300' : val === 'RUNNING' ? 'bg-indigo-500/20 text-indigo-300' : val.includes('WAITING') ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-900 text-slate-400';
-                return `<span class="px-2 py-0.5 rounded border border-slate-700 font-mono ${cls}">${escapeHtml(st)}: ${escapeHtml(val)}</span>`;
+                return `<span class="px-2 py-0.5 rounded border border-slate-700 font-mono ${cls}">${escapeHtml(statusText(st))}: ${escapeHtml(statusText(val))}</span>`;
               }).join('');
-            retryEl.innerText = cur.next_eligible_at ? `Next retry: ${cur.next_eligible_at}` : '';
-            statusMsg.innerText = `Status: ${cur.status} (${cur.progress_pct || 0}%) | Stage: ${cur.current_stage || 'PENDING'} | Collected docs: ${collectedCount}${cur.quota_restriction_type ? ' (' + cur.quota_restriction_type + ')' : ''}${cur.error_message ? ' — ' + cur.error_message : ''}`;
-            if (['COMPLETED', 'FAILED', 'CANCELLED', 'WAITING_FOR_CONFIGURATION', 'WAITING_FOR_QUOTA'].includes(cur.status)) {
-              clearInterval(window._discoveryPollInterval);
-              window._discoveryPollInterval = null;
-              inlineFeedback.innerText = cur.status;
+            const retryAt = cur.next_eligible_at && cur.status.startsWith('WAITING_FOR_') ? new Date(cur.next_eligible_at) : null;
+            retryEl.innerText = retryAt && !Number.isNaN(+retryAt) ? `Next retry: ${retryAt.toLocaleString()}` : '';
+            const statusLabel = cur.display_status || cur.status;
+            const summary = cur.outcome_summary;
+            const summaryText = summary
+              ? ` | Extracted: ${summary.extracted ?? 0}, Failed: ${summary.failed ?? 0} | ${researchCandidateSummary(summary)}`
+              : '';
+            statusMsg.innerText = `Status: ${statusLabel} (${cur.progress_pct || 0}%) | Stage: ${cur.current_stage || 'PENDING'} | Collected docs: ${collectedCount}${summaryText}${cur.quota_restriction_type ? ' (' + cur.quota_restriction_type + ')' : ''}${cur.error_message ? ' — ' + cur.error_message : ''}`;
+            if (['COMPLETED', 'FAILED', 'CANCELLED', 'WAITING_FOR_CONFIGURATION'].includes(cur.status)) {
+              delay = null;
+              inlineFeedback.innerText = statusLabel;
+              if (nextActions && isOperator) {
+                const failedCount = (cur.checkpoint?.failed_extraction_document_ids || []).length;
+                nextActions.innerHTML = [
+                  `<button type="button" onclick="openJobCandidatesFromDiscovery('${escapeHtml(cur.id)}')" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 py-1.5 rounded">Inspect candidates</button>`,
+                  `<button type="button" onclick="switchTab('reviews')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-3 py-1.5 rounded">Open evidence audit</button>`,
+                  failedCount ? `<button type="button" onclick="jobAction('${escapeHtml(cur.id)}', 'retry-failed')" class="bg-amber-700 hover:bg-amber-600 text-white text-xs px-3 py-1.5 rounded">Retry Failed Docs (${failedCount})</button>` : ''
+                ].join('');
+                nextActions.classList.remove('hidden');
+              }
               loadOverview();
+              if (isOperator) loadDiscoveryStageSummary();
+            } else if (cur.status.startsWith('WAITING_FOR_')) {
+              delay = 10000;
             }
           } catch (pollErr) {
-            errBanner.innerText = `Error polling discovery job: ${pollErr.message}`;
+            delay = 10000;
+            if (window._discoveryPollToken !== pollToken) return;
+            errBanner.innerText = 'Job status is temporarily unavailable. The dashboard will retry.';
             errBanner.classList.remove('hidden');
+          } finally {
+            if (delay !== null && window._discoveryPollToken === pollToken) window._discoveryPollTimer = setTimeout(poll, delay);
           }
-        }, 2000);
+        };
+        void poll();
       } catch (err) {
         errBanner.innerText = `Failed to start discovery job: ${err.message}`;
         errBanner.classList.remove('hidden');
@@ -984,22 +1928,16 @@
       }
     }
 
-    function startQuickDiscovery() {
-      document.getElementById('discovery-query-input').value = document.getElementById('quick-search-input').value;
-      switchTab('discovery');
-      launchDiscovery();
-    }
-
     async function previewQueryPlan() {
       const q = document.getElementById('discovery-query-input').value;
-      const res = await fetch(`/api/v1/discovery/plan?query=${encodeURIComponent(q)}`, { method: 'POST' });
+      const res = await fetchApi(`/api/v1/discovery/plan?query=${encodeURIComponent(q)}`, { method: 'POST' });
       const plan = await res.json();
       document.getElementById('query-plan-display').classList.remove('hidden');
       document.getElementById('query-plan-json').innerText = JSON.stringify(plan, null, 2);
     }
 
     async function loadSources() {
-      const res = await fetch('/api/v1/sources/capabilities');
+      const res = await fetchApi('/api/v1/sources/capabilities');
       const data = await res.json();
       const container = document.getElementById('sources-grid');
       container.innerHTML = data.capabilities.map(a => `
@@ -1012,60 +1950,174 @@
           <div class="text-slate-400">Mode: <span class="font-mono text-cyan-300">${a.supports_full_text ? 'Full-Text Supported' : 'Metadata Only'}</span></div>
           <div class="pt-1 flex justify-between items-center">
             <span class="text-slate-400">Delay: ${a.rate_limit_delay_sec}s</span>
-            <button onclick="testSourceHealth('${escapeHtml(a.name)}')" class="bg-slate-700 hover:bg-slate-600 text-white px-2.5 py-1 rounded">Check Health</button>
+            <button data-source-health="${escapeHtml(a.name)}" class="bg-slate-700 hover:bg-slate-600 text-white px-2.5 py-1 rounded">Check Health</button>
           </div>
         </div>
       `).join('');
     }
 
     async function testSourceHealth(name) {
-      const res = await fetch(`/api/v1/sources/${encodeURIComponent(name)}/health`);
+      const res = await fetchApi(`/api/v1/sources/${encodeURIComponent(name)}/health`);
       const data = await res.json();
       alert(`Source: ${name}\nHealth: ${JSON.stringify(data.health)}`);
     }
 
     async function loadDocuments() {
-      const res = await fetch('/api/v1/documents?limit=50');
-      const data = await res.json();
       const tbody = document.getElementById('documents-tbody');
-      if (!data.items || !data.items.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-500">No documents collected yet.</td></tr>';
+      const feedback = document.getElementById('document-feedback');
+      let items;
+      try {
+        ({ items } = await apiJson('/api/v1/documents?limit=50'));
+      } catch {
+        tbody.replaceChildren();
+        feedback.textContent = 'The document list could not be loaded.';
         return;
       }
-      tbody.innerHTML = data.items.map(d => `
-        <tr>
-          <td class="p-3 font-medium text-white max-w-xs truncate">${escapeHtml(d.title)}</td>
-          <td class="p-3 text-slate-400">${escapeHtml(d.source_category)}</td>
-          <td class="p-3 text-slate-400">${escapeHtml(d.source_name)}</td>
-          <td class="p-3"><span class="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded">${escapeHtml(d.download_status)}</span></td>
-          <td class="p-3"><span class="text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded">${escapeHtml(d.archive_status || 'LOCAL_ONLY')}</span></td>
-          <td class="p-3">${d.url ? `<a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:underline">Source</a>` : ''}</td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = items.length ? items.map((doc, index) => {
+        const url = httpUrl(doc.url);
+        const review = doc.temp_deleted_at ? 'Temporary file removed'
+          : doc.source_review_released ? 'Released for cleanup'
+          : doc.has_temporary_source
+            ? '<button type="button" data-release-index="' + index + '" class="workspace-link">Release temporary file</button>'
+            : 'No temporary file';
+        return [
+          '<tr><td class="p-3 font-semibold text-white">', escapeHtml(doc.title || 'Untitled source'),
+          '<br><span class="text-slate-400">', escapeHtml(doc.authors || ''), '</span></td>',
+          '<td class="p-3">', escapeHtml(statusText(doc.source_category)), '</td>',
+          '<td class="p-3">', escapeHtml(doc.source_name), '</td>',
+          '<td class="p-3">', escapeHtml(statusText(doc.lifecycle_status || doc.processing_status || doc.download_status)), '</td>',
+          '<td class="p-3">', review, '</td>',
+          '<td class="p-3">', url ? '<a class="workspace-link" target="_blank" rel="noopener noreferrer" href="'
+            + escapeHtml(url) + '">Source</a>' : '', '</td></tr>'
+        ].join('');
+      }).join('') : '<tr><td colspan="6" class="p-4 text-center text-slate-400">No research documents have been collected.</td></tr>';
+      tbody.querySelectorAll('[data-release-index]').forEach(button => {
+        button.addEventListener('click', async () => {
+          const source = items[Number(button.dataset.releaseIndex)];
+          if (!confirm('Release this reviewed temporary file? The server may permanently delete the file if its cleanup checks pass.')) return;
+          button.disabled = true;
+          feedback.textContent = 'Saving source release…';
+          try {
+            const response = await fetchApi('/api/v1/documents/' + encodeURIComponent(source.id) + '/release-source', { method: 'POST' });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) {
+              feedback.textContent = response.status === 403 ? 'Source release requires operator access.'
+                : response.status === 409 && typeof result.detail === 'string' ? result.detail
+                : 'The source release could not be saved.';
+              return;
+            }
+            const status = result.cleanup_result?.status;
+            feedback.textContent = status === 'COMPLETED' ? 'Source released and the temporary file removed.'
+              : status ? 'Source released. Cleanup status: ' + statusText(status) + '.'
+              : 'Source released. The file is still available.';
+            await loadDocuments();
+          } catch {
+            feedback.textContent = 'The source release could not be saved. Check the connection and try again.';
+          } finally {
+            button.disabled = false;
+          }
+        });
+      });
     }
 
     let network = null;
+    let graphLibrary;
+    let graphRequest = 0;
+    function loadGraphLibrary() {
+      if (globalThis.vis) return Promise.resolve(true);
+      if (!navigator.onLine) return Promise.resolve(false);
+      graphLibrary ??= new Promise(resolve => {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/vis-network@9.1.9/standalone/umd/vis-network.min.js';
+        script.integrity = 'sha384-yxKDWWf0wwdUj/gPeuL11czrnKFQROnLgY8ll7En9NYoXibgg3C6NK/UDHNtUgWJ';
+        script.crossOrigin = 'anonymous';
+        script.onload = () => resolve(Boolean(globalThis.vis));
+        script.onerror = () => { graphLibrary = null; resolve(false); };
+        document.head.append(script);
+      });
+      return graphLibrary;
+    }
     async function refreshGraph() {
-      const center = document.getElementById('graph-search-input').value;
-      let url = '/api/v1/graph/subgraph?approved_only=true';
-      if (center) url += `&center=${encodeURIComponent(center)}`;
-      const res = await fetch(url);
-      const graphData = await res.json();
+      const request = ++graphRequest;
+      const center = document.getElementById('graph-search-input').value.trim();
+      const stored = isOperator && document.getElementById('graph-mode').value === 'stored';
+      const graph = document.getElementById('graph-container');
+      const records = document.getElementById('graph-records');
+      const status = document.getElementById('graph-status');
+      status.textContent = stored ? 'Loading stored records…' : 'Loading evidence-backed graph…';
+      document.getElementById('graph-title').textContent = stored ? 'Stored record inventory' : 'Evidence-backed graph';
+      document.getElementById('graph-mode-description').textContent = stored
+        ? 'Inspect saved candidates and their evidence decisions.'
+        : 'Analysis uses the relationships in this graph.';
+      document.getElementById('graph-layer-legend').classList.toggle('hidden', stored);
+      document.getElementById('graph-records-label').textContent = stored ? 'Read stored records' : 'Read graph records';
+      if (network) {
+        network.destroy();
+        network = null;
+      }
+      graph.classList.add('hidden');
+      records.classList.add('hidden');
+      let url = '/api/v1/graph/subgraph?reviewed_evidence_only=true' + (stored ? '&inventory=true' : '');
+      if (center) url += '&center=' + encodeURIComponent(center);
+      let graphData;
+      try {
+        graphData = await apiJson(url, { signal: AbortSignal.timeout(15000) });
+      } catch {
+        if (request === graphRequest) status.textContent = stored ? 'Stored records are currently unavailable.' : 'The graph is currently unavailable.';
+        return;
+      }
+      if (request !== graphRequest) return;
+      const { nodes: graphNodes, edges: graphEdges } = graphData;
+      status.textContent = !graphNodes.length
+        ? (stored ? 'No matching stored records.' : 'No matching evidence-backed graph records.')
+        : stored ? `Showing ${graphNodes.length} stored entities and ${graphEdges.length} stored relationships`
+          : `${graphNodes.length} graph entities · ${graphEdges.length} evidence-backed relationships`;
+      if (graphData.limited) status.textContent += ' · Search to narrow this sample.';
+      const names = new Map(graphNodes.map(node => [node.id, node.label]));
+      const relationships = graphEdges.map(edge => [names.get(edge.from), edge.label, names.get(edge.to),
+        ...(stored ? [statusText(edge.review_status)] : [])].join(' · '));
+      const entities = graphNodes.map(node => [node.label, node.layer,
+        ...(stored ? [statusText(node.review_status)] : [])].join(' · '));
+      const descriptions = stored ? [...relationships, ...entities] : graphEdges.length ? relationships : entities;
+      const recordLimit = stored ? 225 : 150;
+      document.getElementById('graph-record-list').innerHTML = descriptions.slice(0, recordLimit)
+        .map(line => '<li>' + escapeHtml(line) + '</li>').join('');
+      records.classList.toggle('hidden', !graphNodes.length);
+      if (descriptions.length > recordLimit) status.textContent += ` · Showing the first ${recordLimit} text records.`;
+      if (!graphNodes.length) return;
+      if (stored || !graphEdges.length) {
+        records.open = true;
+        return;
+      }
+      const graphReady = await loadGraphLibrary();
+      if (request !== graphRequest) return;
+      if (!graphReady) {
+        records.open = true;
+        return;
+      }
       const layerColors = {
         "Layer 1: Product": "#3b82f6", "Layer 2: Subsystem": "#06b6d4",
         "Layer 3: Component": "#10b981", "Layer 4: Material": "#f59e0b",
         "Layer 5: Physical/Chemical Principle": "#8b5cf6", "Layer 6: Mathematical Model": "#ec4899"
       };
-      const nodes = new vis.DataSet(graphData.nodes.map(n => ({ id: n.id, label: n.label, color: layerColors[n.layer] || "#64748b", font: { color: "#ffffff", size: 12 }, shape: "box", margin: 8 })));
-      const edges = new vis.DataSet(graphData.edges.map(e => ({ from: e.from, to: e.to, label: e.label, arrows: "to", font: { color: "#94a3b8", size: 10 }, color: { color: "#475569" } })));
-      if (network) network.destroy();
-      network = new vis.Network(document.getElementById('graph-container'), { nodes, edges }, { physics: { stabilization: true, barnesHut: { gravitationalConstant: -3000, springLength: 95 } } });
+      const nodes = new vis.DataSet(graphNodes.map(node => ({
+        id: node.id, label: node.label, color: layerColors[node.layer] || "#64748b",
+        font: { color: "#ffffff", size: 12 }, shape: "box", margin: 8
+      })));
+      const edges = new vis.DataSet(graphEdges.map(edge => ({
+        from: edge.from, to: edge.to, label: edge.label, arrows: "to",
+        font: { color: "#94a3b8", size: 10 }, color: { color: "#475569" }
+      })));
+      graph.classList.remove('hidden');
+      network = new vis.Network(graph, { nodes, edges }, {
+        physics: { stabilization: true, barnesHut: { gravitationalConstant: -3000, springLength: 95 } }
+      });
     }
 
     async function runForwardReasoning() {
       const start = document.getElementById('forward-start-input').value;
       const change = document.getElementById('forward-change-input').value;
-      const res = await fetch(`/api/v1/reasoning/forward?starting_entity=${encodeURIComponent(start)}&property_change=${encodeURIComponent(change)}`, { method: 'POST' });
+      const res = await fetchApi(`/api/v1/reasoning/forward?starting_entity=${encodeURIComponent(start)}&property_change=${encodeURIComponent(change)}`, { method: 'POST' });
       const data = await res.json();
       const out = document.getElementById('forward-results');
       out.classList.remove('hidden');
@@ -1077,7 +2129,7 @@
     async function runBackwardReasoning() {
       const prod = document.getElementById('backward-product-input').value;
       const lim = document.getElementById('backward-limitation-input').value;
-      const res = await fetch(`/api/v1/reasoning/backward?product_name=${encodeURIComponent(prod)}&limitation=${encodeURIComponent(lim)}`, { method: 'POST' });
+      const res = await fetchApi(`/api/v1/reasoning/backward?product_name=${encodeURIComponent(prod)}&limitation=${encodeURIComponent(lim)}`, { method: 'POST' });
       const data = await res.json();
       const out = document.getElementById('backward-results');
       out.classList.remove('hidden');
@@ -1089,26 +2141,28 @@
     let lastReasoningExport = null;
 
     async function loadReasoningReadiness() {
+      const banner = document.getElementById('reasoning-readiness-banner');
       try {
-        const res = await fetch('/api/v1/reasoning/models');
-        const data = await res.json();
-        const dr = data.data_readiness || {};
-        const banner = document.getElementById('reasoning-readiness-banner');
-        if (!banner) return;
-        if (dr.ready_for_production_quantitative) {
-          banner.className = 'bg-slate-800 p-4 rounded-xl border border-emerald-500/40 text-xs text-emerald-200';
-          banner.innerHTML = `Production Quantitative Graph Ready: ${dr.approved_models_count} approved model(s), ${dr.approved_properties_count} approved properties, ${dr.approved_causal_edges_count} approved causal edge(s).`;
-        } else {
-          banner.className = 'bg-slate-800 p-4 rounded-xl border border-amber-500/40 text-xs text-amber-200';
-          banner.innerHTML = `<strong>Production Data Readiness Notice:</strong> Approved models=${dr.approved_models_count || 0}, approved properties=${dr.approved_properties_count || 0}, approved causal edges=${dr.approved_causal_edges_count || 0}. Production quantitative chains are incomplete until scientific review approves causal links and properties. You can still test the solver using the isolated <em>Synthetic Software Test Fixture</em> below.`;
-        }
-      } catch (e) {}
-    }
-    loadReasoningReadiness();
-
-    function _quantContext() {
-      const ok = document.getElementById('q-ctx-ss').checked;
-      return ok ? { steady_state: true, one_dimensional: true, constant_conductivity: true, negligible_contact_resistance: true } : {};
+        const data = await apiJson('/api/v1/reasoning/models');
+        const readiness = data.data_readiness || {};
+        const reviewed = (data.approved_models || []).filter(model => model.evaluable);
+        banner.textContent = 'Calculable reviewed models: ' + reviewed.length
+          + ' · Reviewed causal edges: ' + (readiness.approved_causal_edges_count ?? 0)
+          + (readiness.ready_for_production_quantitative ? '.' : '. Complete quantitative chains need source-backed causal links and models.');
+        banner.classList.toggle('border-emerald-500/40', !!readiness.ready_for_production_quantitative);
+        document.getElementById('reasoning-model-list').innerHTML = reviewed.map(model => {
+          const formatVariable = variable => escapeHtml(variable.parameter_id + ' · ' + variable.unit);
+          return [
+            '<li><strong class="text-white">', escapeHtml(model.model_name), '</strong>',
+            '<p>', escapeHtml(model.equation), '</p>',
+            model.output ? '<p>Output · ' + formatVariable(model.output) + '</p>' : '',
+            '<p>Inputs · ', (model.inputs || []).map(formatVariable).join(', ') || 'No external input parameters', '</p></li>'
+          ].join('');
+        }).join('');
+        document.getElementById('reasoning-models').classList.toggle('hidden', !reviewed.length);
+      } catch {
+        banner.textContent = 'Could not check whether approved quantitative models are available.';
+      }
     }
 
     function renderQuantResult(data) {
@@ -1119,7 +2173,7 @@
       const pathsHtml = (data.paths || []).map(p => {
         const stepsHtml = (p.steps || []).map(s => {
           const calc = s.calculation;
-          const calcHtml = calc && calc.baseline_output ? `<div>Baseline: <b>${calc.baseline_output.value} ${escapeHtml(calc.baseline_output.unit)}</b>${calc.changed_output ? ` &rarr; Changed: <b>${calc.changed_output.value} ${escapeHtml(calc.changed_output.unit)}</b> (Delta: ${calc.absolute_delta.value}, Rel: ${calc.relative_change !== null ? (calc.relative_change * 100).toFixed(2) + '%' : calc.relative_change_status})` : ''}</div>${calc.sensitivity ? `<div>Sensitivity dy/dx = <b>${calc.sensitivity.dy_dx}</b> ${escapeHtml(calc.sensitivity.unit)}, Elasticity = <b>${calc.sensitivity.elasticity}</b></div>` : ''}` : '';
+          const calcHtml = calc && calc.baseline_output ? `<div>Baseline: <b>${calc.baseline_output.value} ${escapeHtml(calc.baseline_output.unit)}</b>${calc.changed_output ? ` &rarr; Changed: <b>${calc.changed_output.value} ${escapeHtml(calc.changed_output.unit)}</b> (Delta: ${calc.absolute_delta?.value ?? 'unavailable'}, Rel: ${calc.relative_change != null ? (calc.relative_change * 100).toFixed(2) + '%' : calc.relative_change_status})` : ''}</div>${calc.sensitivity ? `<div>Sensitivity dy/dx = <b>${calc.sensitivity.dy_dx}</b> ${escapeHtml(calc.sensitivity.unit)}, Elasticity = <b>${calc.sensitivity.elasticity}</b></div>` : ''}` : '';
           return `<div class="pl-3 border-l border-slate-700 my-1">
             <div><span class="text-cyan-300">${escapeHtml(s.from_entity_name)}</span> --[${escapeHtml(s.predicate)}]--> <span class="text-cyan-300">${escapeHtml(s.to_entity_name)}</span> (${escapeHtml(s.status_code)})</div>
             ${calcHtml}
@@ -1137,69 +2191,108 @@
       box.innerHTML = `<div class="flex items-center justify-between"><div>Status: <b>${escapeHtml(data.status)}</b> | Epistemic: <b>${escapeHtml(data.epistemic_status)}</b> | Snapshot: <code>${escapeHtml(data.graph_snapshot_id)}</code></div>${badge}</div>${pathsHtml}${bwdHtml}${unresHtml}`;
     }
 
-    async function runQuantitativeForward() {
-      const mode = document.getElementById('quant-mode').value;
-      const endpoint = mode === 'synthetic' ? '/api/v1/reasoning/synthetic-demo/forward' : '/api/v1/reasoning/v2/forward';
-      const payload = {
-        scenario_id: 'ui-forward-' + Date.now(),
-        start_entity_id: document.getElementById('q-fwd-entity').value,
-        start_entity_name: document.getElementById('q-fwd-entity').value,
-        start_parameter_id: document.getElementById('q-fwd-param').value,
-        change: { kind: 'absolute_value', value: parseFloat(document.getElementById('q-fwd-mod-val').value), unit: document.getElementById('q-fwd-unit').value },
-        baseline: {
-          'fixture.conductivity': { value: parseFloat(document.getElementById('q-fwd-base-val').value), unit: document.getElementById('q-fwd-unit').value },
-          'fixture.area': { value: parseFloat(document.getElementById('q-fwd-A').value), unit: 'm^2' },
-          'fixture.temperature_difference': { value: parseFloat(document.getElementById('q-fwd-dT').value), unit: 'K' },
-          'fixture.thickness': { value: parseFloat(document.getElementById('q-fwd-L').value), unit: document.getElementById('q-fwd-L-unit').value }
-        },
-        context: _quantContext()
-      };
-      const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      renderQuantResult(await res.json());
+    function readQuantObject(id, label) {
+      const value = document.getElementById(id).value.trim();
+      if (!value) return {};
+      try {
+        const parsed = JSON.parse(value);
+        if (!parsed || Array.isArray(parsed) || typeof parsed !== 'object') throw new Error();
+        return parsed;
+      } catch {
+        throw new Error(label + ' must be a JSON object.');
+      }
     }
 
-    async function runQuantitativeBackward() {
-      const mode = document.getElementById('quant-mode').value;
-      const endpoint = mode === 'synthetic' ? '/api/v1/reasoning/synthetic-demo/backward' : '/api/v1/reasoning/v2/backward';
-      const adj = document.getElementById('q-bwd-adj').value;
-      const payload = {
-        scenario_id: 'ui-backward-' + Date.now(),
-        target: {
-          entity_id: document.getElementById('q-bwd-entity').value,
-          entity_name: document.getElementById('q-bwd-entity').value,
-          parameter_id: document.getElementById('q-bwd-param').value,
-          operator: document.getElementById('q-bwd-op').value,
-          value: parseFloat(document.getElementById('q-bwd-val').value),
-          unit: document.getElementById('q-bwd-unit').value
-        },
-        adjustable_parameters: [adj],
-        fixed_values: {
-          'fixture.area': { value: parseFloat(document.getElementById('q-fwd-A').value), unit: 'm^2' },
-          'fixture.temperature_difference': { value: parseFloat(document.getElementById('q-fwd-dT').value), unit: 'K' },
-          'fixture.thickness': { value: parseFloat(document.getElementById('q-fwd-L').value), unit: document.getElementById('q-fwd-L-unit').value }
-        },
-        bounds: {
-          [adj]: { min: parseFloat(document.getElementById('q-bwd-min').value), max: parseFloat(document.getElementById('q-bwd-max').value), unit: document.getElementById('q-fwd-unit').value }
-        },
-        context: _quantContext()
+    function makeQuantPayload(form, direction) {
+      const fields = new FormData(form);
+      const value = field => String(fields.get(field) ?? '').trim();
+      const quantities = readQuantObject('quant-values', 'Known quantities');
+      const context = readQuantObject('quant-context', 'Model conditions');
+      const entity = value('entity');
+      const parameter = value('parameter');
+      const unit = value('unit') || 'dimensionless';
+      const common = { scenario_id: 'workspace-' + direction + '-' + Date.now(), context };
+
+      if (direction === 'forward') return {
+        ...common,
+        start_entity_id: entity,
+        start_entity_name: entity,
+        start_parameter_id: parameter,
+        change: { kind: 'absolute_value', value: Number(value('change')), unit },
+        baseline: { ...quantities, [parameter]: { value: Number(value('baseline')), unit } }
       };
-      const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      renderQuantResult(await res.json());
+      const adjustable = value('adjustable');
+      const min = value('minimum');
+      const max = value('maximum');
+      if ((min || max) && !adjustable) throw new Error('Enter an adjustable parameter to set its bounds.');
+      if (min && max && Number(min) > Number(max)) throw new Error('The minimum bound exceeds the maximum bound.');
+      return {
+        ...common,
+        target: { entity_id: entity, entity_name: entity, parameter_id: parameter, operator: value('operator'), value: Number(value('target')), unit },
+        adjustable_parameters: adjustable ? [adjustable] : [],
+        fixed_values: quantities,
+        bounds: min || max ? {
+          [adjustable]: {
+            min: min ? Number(min) : null,
+            max: max ? Number(max) : null,
+            unit: value('adjustable_unit') || 'dimensionless'
+          }
+        } : {}
+      };
+    }
+
+    for (const direction of ['forward', 'backward']) {
+      document.getElementById('quant-' + direction).addEventListener('submit', async event => {
+        event.preventDefault();
+        const status = document.getElementById('quant-status');
+        const buttons = document.querySelectorAll('#quant-forward button, #quant-backward button');
+        const results = document.getElementById('quant-results');
+        results.classList.add('hidden');
+        lastReasoningExport = null;
+        let payload;
+        try {
+          payload = makeQuantPayload(event.currentTarget, direction);
+        } catch (error) {
+          status.textContent = error.message;
+          return;
+        }
+        buttons.forEach(button => { button.disabled = true; });
+        status.textContent = 'Running quantitative analysis…';
+        try {
+          const result = await apiJson('/api/v1/reasoning/v2/' + direction, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            signal: AbortSignal.timeout(30000)
+          });
+          renderQuantResult(result);
+          status.textContent = '';
+        } catch (error) {
+          status.textContent = error.status === 422 ? 'Check the parameter IDs, quantities, units, and model conditions.'
+            : 'The quantitative analysis could not be completed.';
+        } finally {
+          buttons.forEach(button => { button.disabled = false; });
+        }
+      });
     }
 
     function exportLastReasoningJson() {
       if (!lastReasoningExport) { alert('Run a quantitative forward or backward query first.'); return; }
-      const blob = new Blob([JSON.stringify(lastReasoningExport, null, 2)], { type: 'application/json' });
+      downloadJson(lastReasoningExport, (lastReasoningExport.scenario_id || 'reasoning_export') + '.json');
+    }
+
+    function downloadJson(data, filename) {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${lastReasoningExport.scenario_id || 'reasoning_export'}.json`;
+      a.download = filename;
       a.click();
       URL.revokeObjectURL(url);
     }
 
     async function generateCustomReport() {
-      const res = await fetch('/api/v1/reports/generate', {
+      const res = await fetchApi('/api/v1/reports/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1214,7 +2307,7 @@
     }
 
     async function loadSavedReports() {
-      const res = await fetch('/api/v1/reports');
+      const res = await fetchApi('/api/v1/reports');
       const data = await res.json();
       const box = document.getElementById('saved-reports-container');
       if (!data.reports.length) { box.innerHTML = ''; return; }
@@ -1227,7 +2320,7 @@
     }
 
     async function loadInnovationOpportunities() {
-      const res = await fetch('/api/v1/innovation/opportunities');
+      const res = await fetchApi('/api/v1/innovation/opportunities');
       const data = await res.json();
       const container = document.getElementById('innovation-cards-container');
       if (!data.opportunities.length) {
@@ -1247,53 +2340,60 @@
     }
 
     async function loadReviews() {
-      const [revRes, dqRes] = await Promise.all([fetch('/api/v1/reviews/pending'), fetch('/api/v1/validation/data-quality')]);
-      const data = await revRes.json();
-      const dq = await dqRes.json();
-      document.getElementById('data-quality-banner').innerHTML = `
-        <div class="flex flex-wrap justify-between gap-2">
-          <span>Approved: <strong class="text-emerald-400">${dq.approved_counts.entities} entities</strong>, <strong class="text-emerald-400">${dq.approved_counts.relationships} relationships</strong>, <strong class="text-emerald-400">${dq.approved_counts.mathematical_models} models</strong></span>
-          <span class="text-amber-300">Heuristic/generic evidence flagged: ${dq.quality_findings.heuristic_or_generic_evidence_records}</span>
-        </div>`;
+      const { review } = await apiJson('/api/v1/graph/coverage?include_inventory=true');
+      const [data, quality] = await Promise.all([
+        apiJson('/api/v1/reviews/pending'),
+        apiJson('/api/v1/validation/data-quality')
+      ]);
+      const counts = quality.approved_counts;
+      document.getElementById('data-quality-banner').textContent = [
+        `${review.owner_approved} owner approvals`,
+        `${review.pending} records awaiting evidence evaluation`,
+        `${counts.entities} evidence-status approvals for entities`,
+        'Flagged evidence records: ' + quality.quality_findings.heuristic_or_generic_evidence_records
+      ].join(' · ');
       const container = document.getElementById('reviews-container');
       const items = [
-        ...(data.pending_entities || []).map(e => ({ type: 'ENTITY', id: e.id, title: e.name, badge: e.layer, desc: e.description, ev: e.evidence, status: e.review_status })),
-        ...(data.pending_relationships || []).map(r => ({ type: 'RELATIONSHIP', id: r.id, title: `${r.source} --[${r.predicate}]--> ${r.target}`, badge: 'Relationship', desc: r.explanation, ev: r.evidence, status: r.review_status })),
-        ...(data.pending_models || []).map(m => ({ type: 'MODEL', id: m.id, title: m.model_name, badge: 'Layer 6 Model', desc: m.equation, ev: m.evidence, status: m.review_status }))
+        ...(data.pending_relationships || []).map(item => ({
+          ...item, type: 'RELATIONSHIP', title: item.source + ' → ' + item.target, label: item.predicate,
+          description: item.explanation
+        })),
+        ...(data.pending_entities || []).map(item => ({
+          ...item, type: 'ENTITY', title: item.name, label: item.layer
+        })),
+        ...(data.pending_properties || []).map(item => ({
+          ...item, type: 'PROPERTY', title: item.property_name, label: 'Property',
+          description: [item.value, item.unit].filter(value => value != null).join(' ')
+        })),
+        ...(data.pending_models || []).map(item => ({
+          ...item, type: 'MODEL', title: item.model_name, label: 'Model', description: item.equation
+        }))
       ];
-      if (!items.length) {
-        container.innerHTML = '<div class="bg-slate-800 p-6 rounded-xl border border-slate-700 text-center text-slate-400 text-xs">No pending items in the review queue.</div>';
-        return;
-      }
-      container.innerHTML = items.map(it => `
-        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-wrap justify-between items-start gap-3 text-xs">
-          <div class="space-y-1 max-w-3xl">
-            <div class="flex items-center gap-2">
-              <span class="font-semibold text-white">${escapeHtml(it.title)}</span>
-              <span class="text-[10px] bg-slate-700 px-2 py-0.5 rounded">${escapeHtml(it.badge)}</span>
-              <span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded">${escapeHtml(it.status)}</span>
-            </div>
-            <div class="text-slate-300">${escapeHtml(it.desc || '')}</div>
-            ${it.ev ? `<div class="text-[11px] text-slate-400 bg-slate-900 p-2 rounded">Evidence (${escapeHtml(it.ev.validation_status)}): "${escapeHtml(it.ev.passage)}"</div>` : ''}
-          </div>
-          <div class="flex gap-2">
-            <button onclick="reviewAction('${it.type}','${escapeHtml(it.id)}','APPROVE')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded font-semibold">Approve</button>
-            <button onclick="reviewAction('${it.type}','${escapeHtml(it.id)}','REJECT')" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded font-semibold">Reject</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    async function reviewAction(type, id, action) {
-      await fetch(`/api/v1/reviews/${type}/${encodeURIComponent(id)}/action?action=${action}`, { method: 'POST' });
-      loadReviews();
-      loadOverview();
+      container.innerHTML = items.length ? items.map(item => {
+        const evidence = item.evidence;
+        const url = httpUrl(evidence?.original_url);
+        const source = escapeHtml(evidence?.source_title || 'Source document');
+        const sourceLabel = url ? '<a class="workspace-link" target="_blank" rel="noopener noreferrer" href="'
+          + escapeHtml(url) + '">' + source + '</a>' : source;
+        return [
+          '<article class="workspace-card space-y-3 p-4 text-sm"><div class="flex flex-wrap gap-2">',
+          '<strong class="text-white">', escapeHtml(item.title), '</strong> ',
+          '<span class="text-slate-300">', escapeHtml(item.label), '</span>',
+          '<span class="text-amber-200">', escapeHtml(statusText(item.review_status)), '</span></div>',
+          '<p class="text-slate-300">', escapeHtml(item.description), '</p>',
+          evidence ? '<div class="space-y-1 border-l border-slate-500 pl-3 text-slate-300"><p>' + sourceLabel + ' · '
+            + escapeHtml(statusText(evidence.validation_status)) + '</p><blockquote>' + escapeHtml(evidence.passage)
+            + '</blockquote>' + (evidence.validation_notes ? '<p>' + escapeHtml(evidence.validation_notes) + '</p>' : '') + '</div>'
+            : '<p class="text-amber-200">No source evidence is available for this candidate.</p>',
+          '</article>'
+        ].join('');
+      }).join('') : '<p class="workspace-card p-5 text-sm text-slate-300">No evidence exceptions to display.</p>';
     }
 
     async function loadStorage() {
       const [res, wRes] = await Promise.all([
-        fetch('/api/v1/storage/status'),
-        fetch('/api/v1/workers/status'),
+        fetchApi('/api/v1/storage/status'),
+        fetchApi('/api/v1/workers/status'),
       ]);
       const data = await res.json();
       const wData = wRes.ok ? await wRes.json() : { workers: [] };
@@ -1322,53 +2422,155 @@
     }
 
     async function createBackupNow() {
-      const res = await fetch('/api/v1/backups/create', { method: 'POST' });
+      const res = await fetchApi('/api/v1/backups/create', { method: 'POST' });
       const data = await res.json();
       alert(`Backup created: ${data.filename} (integrity=${data.integrity_check})`);
       loadStorage();
     }
 
     async function cleanupPendingNow() {
-      const res = await fetch('/api/v1/storage/cleanup-pending?dry_run=false', { method: 'POST' });
+      const res = await fetchApi('/api/v1/storage/cleanup-pending?dry_run=false', { method: 'POST' });
       const data = await res.json();
       alert(`Cleanup result: ${JSON.stringify(data)}`);
       loadStorage();
     }
 
+    function researchCandidateSummary(summary) {
+      if (summary.candidates_committed === 0 && summary.deduplicated_claims && !summary.automatically_validated && !summary.automatically_insufficient)
+        return `All ${summary.deduplicated_claims} candidates were already stored. No new evidence decisions recorded.`;
+      const parts = [`New candidates: ${summary.candidates_committed ?? 0}`];
+      if (summary.deduplicated_claims) parts.push(`Already stored: ${summary.deduplicated_claims}`);
+      if (summary.automatically_validated != null) parts.push(`Accepted by evidence rules: ${summary.automatically_validated}`);
+      const insufficient = summary.automatically_insufficient ?? summary.automatically_withheld;
+      if (insufficient != null) parts.push(`New insufficient-evidence decisions: ${insufficient}`);
+      return parts.join(' · ');
+    }
+
     async function loadJobs() {
-      const res = await fetch('/api/v1/jobs');
+      const res = await fetchApi('/api/v1/jobs');
       const jobs = await res.json();
       const container = document.getElementById('jobs-container');
       if (!jobs.length) {
         container.innerHTML = '<div class="bg-slate-800 p-6 rounded-xl border border-slate-700 text-center text-slate-400 text-xs">No background jobs recorded.</div>';
         return;
       }
-      container.innerHTML = jobs.map(j => `
+      container.innerHTML = jobs.map(j => {
+        const label = j.display_status || j.status;
+        const isPartial = j.outcome_status === 'COMPLETED_WITH_ISSUES';
+        const statusCls = isPartial ? 'text-amber-300' : j.status === 'FAILED' ? 'text-rose-300' : 'text-cyan-300';
+        const failedDocs = (j.checkpoint && j.checkpoint.failed_extraction_document_ids) || [];
+        const sum = j.outcome_summary;
+        const summaryLine = sum
+          ? `<div class="text-[11px] text-slate-300">Docs: ${sum.collected ?? 0} collected (${sum.full_text ?? 0} full text, ${sum.metadata_only ?? 0} metadata-only) · Extracted: ${sum.extracted ?? 0} · Failed: ${sum.failed ?? 0} · ${researchCandidateSummary(sum)} · Deduplicated: ${sum.deduplicated_claims ?? 0} · Unresolved edges: ${sum.unresolved_relationship_endpoints ?? 0}</div>`
+          : '';
+        return `
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2 text-xs">
-          <div class="flex justify-between items-center">
+          <div class="flex justify-between items-center gap-2">
             <span class="font-semibold text-white">${escapeHtml(j.job_type)}: "${escapeHtml(j.query)}"</span>
-            <span class="font-mono text-cyan-300">${escapeHtml(j.status)} (${escapeHtml(j.current_stage || '')})</span>
+            <span class="font-mono ${statusCls}">${escapeHtml(label)} (${escapeHtml(j.current_stage || '')})</span>
           </div>
           <div class="w-full bg-slate-900 rounded-full h-2"><div class="bg-indigo-600 h-2 rounded-full" style="width:${j.progress_pct}%"></div></div>
-          <div class="flex justify-between items-center text-[11px] text-slate-400">
-            <span>Progress: ${j.progress_pct}% | Items: ${j.processed_items || 0}/${j.total_items || 0}</span>
-            <div class="flex gap-1.5">
-              <button onclick="jobAction('${escapeHtml(j.id)}','pause')" class="bg-slate-700 px-2 py-0.5 rounded text-white">Pause</button>
-              <button onclick="jobAction('${escapeHtml(j.id)}','resume')" class="bg-slate-700 px-2 py-0.5 rounded text-white">Resume</button>
-              <button onclick="jobAction('${escapeHtml(j.id)}','retry')" class="bg-slate-700 px-2 py-0.5 rounded text-white">Retry</button>
-              <button onclick="jobAction('${escapeHtml(j.id)}','cancel')" class="bg-rose-700 px-2 py-0.5 rounded text-white">Cancel</button>
+          ${summaryLine}
+          <div class="flex flex-wrap justify-between items-center gap-2 text-[11px] text-slate-400">
+            <span>Progress: ${j.progress_pct}% | Processed: ${j.processed_items || 0}/${sum?.collected ?? (j.total_items || 0)}</span>
+            <div class="flex flex-wrap gap-1.5">
+              ${failedDocs.length ? `<button data-job-id="${escapeHtml(j.id)}" data-job-action="retry-failed" class="bg-amber-700 px-2 py-0.5 rounded text-white">Retry Failed Docs (${failedDocs.length})</button>` : ''}
+              <button data-job-trace="${escapeHtml(j.id)}" class="bg-indigo-700 px-2 py-0.5 rounded text-white">Inspect Candidates</button>
+              <button data-job-id="${escapeHtml(j.id)}" data-job-action="pause" class="bg-slate-700 px-2 py-0.5 rounded text-white">Pause</button>
+              <button data-job-id="${escapeHtml(j.id)}" data-job-action="resume" class="bg-slate-700 px-2 py-0.5 rounded text-white">Resume</button>
+              <button data-job-id="${escapeHtml(j.id)}" data-job-action="retry" class="bg-slate-700 px-2 py-0.5 rounded text-white">Retry</button>
+              <button data-job-id="${escapeHtml(j.id)}" data-job-action="cancel" class="bg-rose-700 px-2 py-0.5 rounded text-white">Cancel</button>
             </div>
           </div>
-        </div>
-      `).join('');
+          <div id="job-trace-${escapeHtml(j.id)}" class="hidden pt-2 border-t border-slate-700 space-y-2"></div>
+        </div>`;
+      }).join('');
+    }
+
+    async function openJobCandidatesFromDiscovery(jobId) {
+      switchTab('jobs', true, false);
+      await loadJobs();
+      await loadJobCandidatesTrace(jobId);
+      document.getElementById('job-trace-' + jobId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function archiveStaleJobs() {
+      await apiJson('/api/v1/jobs/archive-stale', { method: 'POST' });
+      await loadJobs();
+    }
+
+    async function loadJobCandidatesTrace(jobId) {
+      const panel = document.getElementById('job-trace-' + jobId);
+      if (!panel) return;
+      panel.classList.remove('hidden');
+      panel.innerHTML = '<div class="text-slate-400">Loading job candidate trace…</div>';
+      const data = await apiJson(`/api/v1/jobs/${encodeURIComponent(jobId)}/candidates`);
+      const docsHtml = (data.documents || []).map(d => `
+        <div class="bg-slate-900 p-2 rounded border border-slate-700 flex flex-wrap justify-between gap-2">
+          <span class="text-white">${escapeHtml(d.title)}</span>
+          <span class="font-mono text-slate-300">${escapeHtml(d.source_scope)} · storage: ${escapeHtml(d.storage_status)} · extraction: ${escapeHtml(d.extraction_status || 'PENDING')} · ents: ${d.entities_count} · rels: ${d.relationships_count}</span>
+          ${d.outcome?.error_message ? `<p class="text-xs text-amber-200">${escapeHtml(d.outcome.error_message)}</p>` : ''}
+        </div>`).join('');
+      const entsHtml = (data.entities || []).length
+        ? data.entities.map(e => {
+            const ev = e.evidence;
+            return `
+            <div class="bg-slate-900 p-2.5 rounded border border-slate-700 space-y-1">
+              <div class="flex flex-wrap justify-between gap-2">
+                <strong class="text-white">${escapeHtml(e.name)} <span class="font-normal text-slate-400">(${escapeHtml(e.layer)})</span></strong>
+                <span class="font-mono ${e.review_status === 'APPROVED' ? 'text-emerald-300' : 'text-amber-300'}">${escapeHtml(statusText(e.review_status))}</span>
+              </div>
+              ${ev ? `<blockquote class="border-l-2 border-slate-600 pl-2 text-slate-300">${escapeHtml(ev.supporting_passage)}</blockquote>` : '<div class="text-amber-300">No linked evidence record.</div>'}
+            </div>`;
+          }).join('')
+        : '<div class="text-slate-400">No candidate entities linked to this job\'s documents.</div>';
+      const relsHtml = (data.relationships || []).length
+        ? data.relationships.map(r => {
+            const ev = r.evidence;
+            const semBadge = `${r.predicate_semantics?.category || 'unknown'} (${r.predicate_semantics?.forward_allowed ? 'causal/dependency' : 'non-causal'})`;
+            return `
+            <div class="bg-slate-900 p-3 rounded border border-slate-700 space-y-1.5">
+              <div class="flex flex-wrap justify-between gap-2">
+                <strong class="text-white">${escapeHtml(r.source)} → ${escapeHtml(r.predicate)} → ${escapeHtml(r.target)}</strong>
+                <span class="font-mono ${r.graph_eligible ? 'text-emerald-300' : 'text-amber-300'}">${escapeHtml(statusText(r.review_status))} · ${r.graph_eligible ? 'Graph eligible' : 'Evidence check: ' + escapeHtml((r.graph_eligibility_reasons || []).join('; '))}</span>
+              </div>
+              <div class="text-[11px] text-slate-400">Document: ${escapeHtml(r.document_title || r.document_id)} · Semantics: ${escapeHtml(semBadge)} · Endpoints: ${escapeHtml(r.source_review_status || 'N/A')} / ${escapeHtml(r.target_review_status || 'N/A')}</div>
+              ${ev ? `<blockquote class="border-l-2 border-slate-600 pl-2 text-slate-300">${escapeHtml(ev.supporting_passage)}</blockquote>
+              <div class="text-[11px] text-slate-400">Passage validation: ${escapeHtml(ev.validation_status)} · Evidence decision: ${escapeHtml(ev.human_review_status)}</div>` : '<div class="text-amber-300">No linked evidence record.</div>'}
+            </div>`;
+          }).join('')
+        : '<div class="text-slate-400">No candidate relationships linked to this job\'s documents.</div>';
+      panel.innerHTML = `
+        <div class="text-slate-200 font-semibold">Documents (${(data.documents || []).length})</div>
+        <div class="space-y-1">${docsHtml}</div>
+        <div class="text-slate-200 font-semibold pt-2">Candidate Entities (${(data.entities || []).length})</div>
+        <div class="space-y-2">${entsHtml}</div>
+        <div class="text-slate-200 font-semibold pt-2">Candidate Relationships (${(data.relationships || []).length})</div>
+        <div class="space-y-2">${relsHtml}</div>`;
     }
 
     async function jobAction(id, act) {
-      await fetch(`/api/v1/jobs/${encodeURIComponent(id)}/${act}`, { method: 'POST' });
+      const url = act === 'retry-failed'
+        ? `/api/v1/jobs/${encodeURIComponent(id)}/retry?failed_only=true`
+        : `/api/v1/jobs/${encodeURIComponent(id)}/${act}`;
+      await fetchApi(url, { method: 'POST' });
       loadJobs();
     }
 
-    loadOverview();
+    async function initializeWorkspace() {
+      try {
+        const access = await apiJson('/api/v1/access', { signal: AbortSignal.timeout(10000) });
+        isOperator = access.role === 'operator';
+      } catch {
+        isOperator = false;
+      }
+      for (const control of document.querySelectorAll('[data-operator-only]')) control.hidden = !isOperator;
+      switchTab(location.hash.slice(1), false);
+      loadOverview();
+      if (isOperator) loadDiagnostics({ startup: true });
+    }
+
+    initializeWorkspace();
   </script>
 </body>
 </html>

@@ -188,7 +188,7 @@ class DocumentPipeline:
         suffix = file_path.suffix.lower()
         if suffix == ".pdf":
             return DocumentExtractor.extract_from_pdf(file_path)
-        if suffix in [".htm", ".html"]:
+        if suffix in [".htm", ".html", ".xml"]:
             return DocumentExtractor.extract_from_html(file_path)
         if suffix == ".json":
             return DocumentExtractor.extract_from_json(file_path)

@@ -2,7 +2,7 @@
 
 from typing import Dict, List, Tuple
 from sqlalchemy import inspect, text
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Connection
 from app.core.logging_config import logger
 
 
@@ -106,33 +106,49 @@ ADDITIVE_COLUMN_MIGRATIONS: Dict[str, List[Tuple[str, str]]] = {
 }
 
 
-def run_safe_migrations(engine: Engine) -> List[str]:
+def run_safe_migrations(connection: Connection, *, schema: str | None = None) -> List[str]:
     """
-    Apply additive non-destructive migrations on existing tables without touching existing rows.
+    Apply additive migrations and normalize legacy automatic decision labels.
     Returns list of applied migration descriptions.
     """
-    from app.core.config import settings
-
     applied: List[str] = []
-    inspector = inspect(engine)
-    is_pg = engine.dialect.name == "postgresql"
-    pg_schema = (settings.DATABASE_SCHEMA or "chainreaction") if is_pg else None
-    existing_tables = set(inspector.get_table_names(schema=pg_schema))
-
-    with engine.begin() as conn:
-        for table_name, columns in ADDITIVE_COLUMN_MIGRATIONS.items():
-            if table_name not in existing_tables:
+    inspector = inspect(connection)
+    is_pg = connection.dialect.name == "postgresql"
+    quote = connection.dialect.identifier_preparer.quote_identifier
+    existing_tables = set(inspector.get_table_names(schema=schema))
+    for table_name, columns in ADDITIVE_COLUMN_MIGRATIONS.items():
+        if table_name not in existing_tables:
+            continue
+        existing_cols = {c["name"] for c in inspector.get_columns(table_name, schema=schema)}
+        table = quote(table_name)
+        if schema is not None:
+            table = f"{quote(schema)}.{table}"
+        for col_name, col_ddl in columns:
+            if col_name in existing_cols:
                 continue
-            existing_cols = {c["name"] for c in inspector.get_columns(table_name, schema=pg_schema)}
-            for col_name, col_ddl in columns:
-                if col_name not in existing_cols:
-                    ddl = col_ddl
-                    if is_pg:
-                        ddl = ddl.replace("DATETIME", "TIMESTAMP").replace("BOOLEAN DEFAULT 0", "BOOLEAN DEFAULT FALSE")
-                    stmt = f'ALTER TABLE "{table_name}" ADD COLUMN "{col_name}" {ddl}'
-                    conn.execute(text(stmt))
-                    msg = f"{table_name}.{col_name}"
-                    applied.append(msg)
-                    logger.info(f"Applied additive schema migration: {msg}")
+            if is_pg:
+                col_ddl = col_ddl.replace("DATETIME", "TIMESTAMP").replace("BOOLEAN DEFAULT 0", "BOOLEAN DEFAULT FALSE")
+            connection.execute(text(f"ALTER TABLE {table} ADD COLUMN {quote(col_name)} {col_ddl}"))
+            msg = f"{table_name}.{col_name}"
+            applied.append(msg)
+            logger.info(f"Applied additive schema migration: {msg}")
+    for name, column in (
+        ("extracted_entities", "review_status"),
+        ("extracted_relationships", "review_status"),
+        ("extracted_properties", "review_status"),
+        ("mathematical_models", "review_status"),
+        ("evidence_records", "human_review_status"),
+    ):
+        if name not in existing_tables or column not in {
+            field["name"] for field in inspector.get_columns(name, schema=schema)
+        }:
+            continue
+        table = f"{quote(schema)}.{quote(name)}" if schema is not None else quote(name)
+        status = quote(column)
+        result = connection.execute(text(
+            f"UPDATE {table} SET {status} = :decision WHERE {status} IN ('WITHHELD')"
+        ), {"decision": "INSUFFICIENT_EVIDENCE"})
+        if result.rowcount > 0:
+            applied.append(f"{name}: {result.rowcount} legacy evidence decisions normalized")
     return applied
 

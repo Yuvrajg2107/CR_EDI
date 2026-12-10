@@ -1,15 +1,23 @@
-"""Agent 5.7: Knowledge Validation Agent (deterministic grounding + optional AI review)."""
+"""Deterministically check extracted knowledge against its source."""
 
+import re
 from typing import Any, Dict, List, Optional
 from app.models.schemas import DocumentExtractionResult, VerificationStatus
 from app.validation.evidence_validator import evidence_validator
+
+
+def _publisher_equation_passage(equation: str, source_text: str) -> str | None:
+    source = " ".join(source_text.split())
+    pattern = rf"\[Source equation\] (?P<passage>{re.escape(equation.strip())} (?:where|with) [^\[\]]{{8,600}}?)(?=\.\s|\.$)"
+    matches = list(re.finditer(pattern, source, re.IGNORECASE))
+    return matches[0]["passage"] if len(matches) == 1 else None
 
 
 class KnowledgeValidationAgent:
     """
     Validates extracted candidate entities, properties, relationships, and equations.
     Keeps AI confidence strictly separate from scientific validation status.
-    Never promotes unverified candidates directly to APPROVED without human review.
+    Leaves final evidence decisions to the automatic persistence step.
     """
 
     role = "knowledge_validation_agent"
@@ -31,6 +39,9 @@ class KnowledgeValidationAgent:
 
         for ent in extraction.entities:
             rep = evidence_validator.validate_entity(ent, source_text)
+            passage_matched = evidence_validator.passage_matches_source(ent.evidence_passage or "", source_text)
+            if not passage_matched:
+                rep.warnings.append("Entity evidence passage not matched verbatim in source text.")
             # Never auto-approve via validator; mark PENDING if grounded, NEEDS_REVIEW if issues
             status = VerificationStatus.NEEDS_REVIEW.value if (rep.issues or rep.warnings) else VerificationStatus.PENDING.value
             validated_entities.append({
@@ -38,6 +49,11 @@ class KnowledgeValidationAgent:
                 "validation_report": rep,
                 "review_status": status,
                 "evidence_validation_status": rep.status.value,
+                "passage_matched": passage_matched,
+                "verified_property_passages": {
+                    prop.evidence_passage for prop in ent.properties
+                    if evidence_validator.passage_matches_source(prop.evidence_passage, source_text)
+                },
             })
 
         for rel in extraction.relationships:
@@ -71,6 +87,10 @@ class KnowledgeValidationAgent:
             })
 
         for mod in extraction.mathematical_models:
+            if source_text and mod.evidence_passage.strip() == mod.equation.strip():
+                passage = _publisher_equation_passage(mod.equation, source_text)
+                if passage:
+                    mod = mod.model_copy(update={"evidence_passage": passage})
             rep = evidence_validator.validate_mathematical_model(mod)
             passage_matched = bool(
                 mod.evidence_passage
@@ -89,6 +109,7 @@ class KnowledgeValidationAgent:
             })
 
         return {
+            "source_text": source_text,
             "entities": validated_entities,
             "relationships": validated_relationships,
             "mathematical_models": validated_models,

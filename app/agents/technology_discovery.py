@@ -115,26 +115,35 @@ class AutonomousTechnologyDiscoveryAgent:
                     for c in novel_candidates[:6]
                 )
                 bg_provider = (settings.BACKGROUND_AGENT_PROVIDER or "ollama").strip().lower()
-                bg_model = settings.OLLAMA_PRIMARY_MODEL if bg_provider == "ollama" else settings.GEMINI_FORGER_MODEL
-                req = AIRequest(
-                    provider=bg_provider,
-                    workload=AIWorkload.FORGER.value,
-                    model=bg_model,
-                    agent_role=self.role,
-                    request_type=AITaskType.RESEARCH_PLANNING,
-                    request_purpose=f"mode_a_technology_discovery:{target_domain.name[:40]}",
-                    system_prompt=(
-                        "You are an engineering technology scout. Given real open-access paper/patent titles, "
-                        "identify up to 3 specific emerging engineering technologies, materials, or architectures. "
-                        "Return strict JSON: {\"technologies\": [{\"name\": str, \"reason\": str, \"priority\": int}]}"
-                    ),
-                    prompt=f"Domain: {target_domain.name}\nRecent source candidates:\n{snippet}",
-                    max_output_tokens=600,
+                bg_model = (
+                    settings.OLLAMA_PRIMARY_MODEL if bg_provider == "ollama"
+                    else settings.GROQ_LIGHT_MODEL if bg_provider == "groq"
+                    else settings.GEMINI_FORGER_MODEL
                 )
-                resp = gw.execute(req)
-                if resp.status == "OK" and resp.text:
-                    used_ai = True
-                    ai_items = self._parse_ai_technologies(resp.text)
+                attempts = [(bg_provider, bg_model)]
+                if bg_provider == "groq" and settings.OLLAMA_ENABLED:
+                    attempts.append(("ollama", settings.OLLAMA_PRIMARY_MODEL))
+                for att_provider, att_model in attempts:
+                    req = AIRequest(
+                        provider=att_provider,
+                        workload=AIWorkload.FORGER.value,
+                        model=att_model,
+                        agent_role=self.role,
+                        request_type=AITaskType.RESEARCH_PLANNING,
+                        request_purpose=f"mode_a_technology_discovery:{target_domain.name[:40]}",
+                        system_prompt=(
+                            "You are an engineering technology scout. Given real open-access paper/patent titles, "
+                            "identify up to 3 specific emerging engineering technologies, materials, or architectures. "
+                            "Return strict JSON: {\"technologies\": [{\"name\": str, \"reason\": str, \"priority\": int}]}"
+                        ),
+                        prompt=f"Domain: {target_domain.name}\nRecent source candidates:\n{snippet}",
+                        max_output_tokens=600,
+                    )
+                    resp = gw.execute(req)
+                    if resp.status == "OK" and resp.text:
+                        used_ai = True
+                        ai_items = self._parse_ai_technologies(resp.text)
+                        break
 
         # Persist AI-identified or deterministic metadata-backed technology hypotheses
         if ai_items:
@@ -245,25 +254,34 @@ class AutonomousTechnologyDiscoveryAgent:
                 for d in docs[:5]
             )
             bg_provider = (settings.BACKGROUND_AGENT_PROVIDER or "ollama").strip().lower()
-            bg_model = settings.OLLAMA_PRIMARY_MODEL if bg_provider == "ollama" else settings.GEMINI_FORGER_MODEL
-            req = AIRequest(
-                provider=bg_provider,
-                workload=AIWorkload.FORGER.value,
-                model=bg_model,
-                agent_role=self.role,
-                request_type=AITaskType.RESEARCH_PLANNING,
-                request_purpose=f"mode_a_doc_technology_discovery:{domain_name[:40]}",
-                system_prompt=(
-                    "You are an engineering technology scout. Given collected technical document titles and previews, "
-                    "identify up to 3 specific emerging engineering technologies, materials, or architectures actually mentioned. "
-                    "Return strict JSON: {\"technologies\": [{\"name\": str, \"reason\": str, \"priority\": int}]}"
-                ),
-                prompt=f"Domain: {domain_name}\nCollected documents:\n{snippet}",
-                max_output_tokens=600,
+            bg_model = (
+                settings.OLLAMA_PRIMARY_MODEL if bg_provider == "ollama"
+                else settings.GROQ_LIGHT_MODEL if bg_provider == "groq"
+                else settings.GEMINI_FORGER_MODEL
             )
-            resp = gw.execute(req)
-            if resp.status == "OK" and resp.text:
-                ai_items = self._parse_ai_technologies(resp.text)
+            attempts = [(bg_provider, bg_model)]
+            if bg_provider == "groq" and settings.OLLAMA_ENABLED:
+                attempts.append(("ollama", settings.OLLAMA_PRIMARY_MODEL))
+            for att_provider, att_model in attempts:
+                req = AIRequest(
+                    provider=att_provider,
+                    workload=AIWorkload.FORGER.value,
+                    model=att_model,
+                    agent_role=self.role,
+                    request_type=AITaskType.RESEARCH_PLANNING,
+                    request_purpose=f"mode_a_doc_technology_discovery:{domain_name[:40]}",
+                    system_prompt=(
+                        "You are an engineering technology scout. Given collected technical document titles and previews, "
+                        "identify up to 3 specific emerging engineering technologies, materials, or architectures actually mentioned. "
+                        "Return strict JSON: {\"technologies\": [{\"name\": str, \"reason\": str, \"priority\": int}]}"
+                    ),
+                    prompt=f"Domain: {domain_name}\nCollected documents:\n{snippet}",
+                    max_output_tokens=600,
+                )
+                resp = gw.execute(req)
+                if resp.status == "OK" and resp.text:
+                    ai_items = self._parse_ai_technologies(resp.text)
+                    break
 
         created: List[Dict[str, Any]] = []
         ref_doc = docs[0]

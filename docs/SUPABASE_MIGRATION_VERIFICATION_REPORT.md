@@ -48,3 +48,22 @@
 
 - Zero source PDFs, patents, datasheets, or Google Drive archive files were uploaded to Supabase Storage.
 - All `documents` records were migrated with `archive_status = 'LEGACY_SOURCE_METADATA'` and `lifecycle_status = 'LEGACY_MIGRATED'`.
+
+## RLS event-trigger permissions
+
+Supabase migration `20261209073808` (`004_restrict_rls_trigger_execute`) revoked Data API roles' direct execution access to the existing RLS event-trigger helper. For a Supabase project with the same `public.rls_auto_enable()` helper, the migration SQL can be reapplied safely.
+
+```sql
+REVOKE EXECUTE ON FUNCTION public.rls_auto_enable()
+FROM PUBLIC, anon, authenticated;
+```
+
+Verify the two client roles cannot execute the helper directly and the event trigger remains enabled. On the connected project, the query returned `false`, `false`, and `O` for the `ensure_rls` trigger.
+
+```sql
+SELECT has_function_privilege('anon', 'public.rls_auto_enable()', 'EXECUTE') AS anon_execute,
+       has_function_privilege('authenticated', 'public.rls_auto_enable()', 'EXECUTE') AS authenticated_execute,
+       evtenabled
+FROM pg_event_trigger
+WHERE evtfoid = 'public.rls_auto_enable()'::regprocedure;
+```

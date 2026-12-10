@@ -136,6 +136,13 @@ def test_end_to_end_autonomous_cycle_with_mocked_groq(isolated_env, monkeypatch)
                         "properties": [],
                     },
                     {
+                        "name": "Unverified Cooler",
+                        "layer": EngineeringLayer.LAYER_3_COMPONENT.value,
+                        "description": "Unsupported extraction result.",
+                        "evidence_passage": "The inverter contains an unverified cooler.",
+                        "properties": [],
+                    },
+                    {
                         "name": "Gallium Nitride",
                         "layer": EngineeringLayer.LAYER_4_MATERIAL.value,
                         "description": "Wide bandgap semiconductor.",
@@ -174,11 +181,13 @@ def test_end_to_end_autonomous_cycle_with_mocked_groq(isolated_env, monkeypatch)
     assert summary["documents_extracted"] == 1
     assert summary["entities_staged"] >= 2
 
-    # Unverified extracted entities MUST NOT be APPROVED yet!
+    # Approval depends on source evidence even when an old config requests human review.
     with isolated_env() as db:
         staged = db.query(ExtractedEntityModel).filter(ExtractedEntityModel.name == "Power Stage Subsystem").first()
         assert staged is not None
-        assert staged.review_status in ("PENDING", "NEEDS_REVIEW")
+        assert staged.review_status == "APPROVED"
+        unsupported = db.query(ExtractedEntityModel).filter_by(name="Unverified Cooler").one()
+        assert unsupported.review_status == "INSUFFICIENT_EVIDENCE"
 
 
 def test_domain_seeding_and_offline_non_ai_continuation(isolated_env):

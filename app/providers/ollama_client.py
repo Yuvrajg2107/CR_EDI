@@ -21,7 +21,7 @@ from app.ai.schemas import (
     AIToolCall,
     ModelCapability,
 )
-from app.core.config import settings
+from app.core.config import is_loopback_ollama_url, settings
 from app.core.logging_config import logger
 
 
@@ -54,7 +54,7 @@ class OllamaProviderAdapter(BaseAIProviderAdapter):
         if not settings.OLLAMA_ENABLED:
             return False
         if not settings.OLLAMA_ALLOW_CLOUD_MODELS:
-            return self.base_url.startswith("http://127.0.0.1") or self.base_url.startswith("http://localhost")
+            return is_loopback_ollama_url(self.base_url)
         return True
 
     def get_model_capabilities(self, model: str) -> ModelCapability:

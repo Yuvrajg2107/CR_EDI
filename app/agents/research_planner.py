@@ -44,7 +44,10 @@ class ResearchPlanningAgent:
         max_docs = max(1, min(settings.MAX_DOCUMENTS_PER_TASK, 5))
 
         provider = settings.BACKGROUND_AGENT_PROVIDER.strip().lower()
-        model = settings.OLLAMA_PRIMARY_MODEL if provider == "ollama" else settings.GEMINI_FORGER_MODEL
+        model = {
+            "ollama": settings.OLLAMA_PRIMARY_MODEL,
+            "groq": settings.GROQ_LIGHT_MODEL,
+        }.get(provider, settings.GEMINI_FORGER_MODEL)
 
         if use_ai:
             prompt = (
@@ -58,32 +61,37 @@ class ResearchPlanningAgent:
                 f"required evidence, and stopping criteria."
             )
 
-            req = AIRequest(
-                provider=provider,
-                workload="FORGER",
-                model=model,
-                agent_role=self.role,
-                job_id=job_id,
-                task_type=AITaskType.RESEARCH_PLANNING,
-                request_purpose=f"Plan research for '{entity_or_topic[:50]}'",
-                system_prompt=(
-                    "You are an Engineering Research Planning Agent. Formulate concise, bounded, "
-                    "evidence-seeking search plans across papers, patents, datasheets, technical reports, and material databases."
-                ),
-                prompt=prompt,
-                response_schema=BoundedResearchPlanSchema,
-                temperature=0.1,
-                max_output_tokens=600,
-            )
-            resp = gw.generate_structured(req)
-            if resp.status == "OK" and resp.parsed_json:
-                plan = dict(resp.parsed_json)
-                plan["max_documents"] = min(max_docs, int(plan.get("max_documents", max_docs)))
-                plan["planning_method"] = f"AI_{resp.provider.upper()}_FORGER"
-                plan["model"] = resp.model
-                plan["tokens_used"] = (resp.actual_input_tokens or 0) + (resp.actual_output_tokens or 0)
-                return plan
-            logger.info(f"Using deterministic bounded plan for '{entity_or_topic}' ({resp.status}).")
+            attempts = [(provider, model)]
+            if provider == "groq" and settings.OLLAMA_ENABLED:
+                attempts.append(("ollama", settings.OLLAMA_PRIMARY_MODEL))
+            resp = None
+            for att_provider, att_model in attempts:
+                req = AIRequest(
+                    provider=att_provider,
+                    workload="FORGER",
+                    model=att_model,
+                    agent_role=self.role,
+                    job_id=job_id,
+                    task_type=AITaskType.RESEARCH_PLANNING,
+                    request_purpose=f"Plan research for '{entity_or_topic[:50]}'",
+                    system_prompt=(
+                        "You are an Engineering Research Planning Agent. Formulate concise, bounded, "
+                        "evidence-seeking search plans across papers, patents, datasheets, technical reports, and material databases."
+                    ),
+                    prompt=prompt,
+                    response_schema=BoundedResearchPlanSchema,
+                    temperature=0.1,
+                    max_output_tokens=600,
+                )
+                resp = gw.generate_structured(req)
+                if resp.status == "OK" and resp.parsed_json:
+                    plan = dict(resp.parsed_json)
+                    plan["max_documents"] = min(max_docs, int(plan.get("max_documents", max_docs)))
+                    plan["planning_method"] = f"AI_{resp.provider.upper()}_FORGER"
+                    plan["model"] = resp.model
+                    plan["tokens_used"] = (resp.actual_input_tokens or 0) + (resp.actual_output_tokens or 0)
+                    return plan
+            logger.info(f"Using deterministic bounded plan for '{entity_or_topic}' ({resp.status if resp else 'NONE'}).")
 
         clean = entity_or_topic.replace("->", " ").strip()
         return {

@@ -433,8 +433,11 @@ class ConversationalEngineeringAgent:
         provider: Optional[str] = None,
         model: Optional[str] = None,
     ) -> Dict[str, Any]:
-        target_provider = (provider or settings.CONVERSATIONAL_AGENT_PROVIDER or "ollama").strip().lower()
-        default_model = settings.OLLAMA_CHAT_MODEL if target_provider == "ollama" else settings.GEMINI_CHAT_MODEL
+        target_provider = (provider or settings.CONVERSATIONAL_AGENT_PROVIDER or "groq").strip().lower()
+        default_model = {
+            "ollama": settings.OLLAMA_PRIMARY_MODEL,
+            "groq": settings.GROQ_MODEL,
+        }.get(target_provider, settings.GEMINI_CHAT_MODEL)
         target_model = model or default_model
 
         # Retrieve or create persistent chat session
@@ -488,6 +491,16 @@ class ConversationalEngineeringAgent:
                 max_output_tokens=1500,
             )
             resp = self.gateway.generate_with_tools(req)
+            if (
+                resp.status != "OK"
+                and target_provider == "groq"
+                and provider is None
+                and settings.OLLAMA_ENABLED
+            ):
+                target_provider = "ollama"
+                target_model = settings.OLLAMA_PRIMARY_MODEL
+                req = req.model_copy(update={"provider": target_provider, "model": target_model, "request_id": str(uuid.uuid4())})
+                resp = self.gateway.generate_with_tools(req)
             used_model = resp.model
 
             if resp.status != "OK":

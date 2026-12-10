@@ -1,21 +1,115 @@
 """Phase 16 Provider Gateway & Persistent Quota Management Tests (Zero Live API Calls)."""
 
 from concurrent.futures import ThreadPoolExecutor
+from types import SimpleNamespace
 import pytest
 from pydantic import BaseModel
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from app.ai.adapters.mock_adapter import MockAIProviderAdapter
+from app.ai.adapters.groq_adapter import GroqProviderAdapter
+from app.agents.knowledge_extractor import CompactDocumentExtractionResult, knowledge_extraction_agent
 from app.ai.gateway import CentralAIGateway
 from app.ai.quota_manager import PersistentQuotaManager
 from app.ai.schemas import AIErrorCategory, AIRequest, AIResponse, AITaskType, AIToolCall
 from app.core.config import Settings
 from app.database.session import init_db
+from app.models.database import DocumentRecord
 
 
 class SampleSchema(BaseModel):
     material: str
     bandgap_ev: float
+
+
+def test_groq_strict_extraction_reports_usage(monkeypatch):
+    adapter = GroqProviderAdapter(api_key="")
+
+    def create(**kwargs):
+        fmt = kwargs["response_format"]
+        assert fmt["type"] == "json_schema"
+        assert fmt["json_schema"]["strict"] is True
+        schema = fmt["json_schema"]["schema"]
+        objects = [obj for obj in (schema, *schema["$defs"].values()) if obj.get("type") == "object"]
+        assert all(not obj["additionalProperties"] for obj in objects)
+        assert all(set(obj["required"]) == set(obj["properties"]) for obj in objects)
+        return SimpleNamespace(
+            headers={"x-ratelimit-remaining-tokens": "4567"},
+            parse=lambda: SimpleNamespace(
+                choices=[SimpleNamespace(finish_reason="stop", message=SimpleNamespace(
+                    content='{"entities":[],"relationships":[],"mathematical_models":[]}'
+                ))],
+                usage=SimpleNamespace(
+                    prompt_tokens=100, completion_tokens=60,
+                    completion_tokens_details=SimpleNamespace(reasoning_tokens=25),
+                ),
+            ),
+        )
+
+    monkeypatch.setattr(adapter, "_client", SimpleNamespace(chat=SimpleNamespace(
+        completions=SimpleNamespace(with_raw_response=SimpleNamespace(create=create))
+    )))
+    response = adapter.generate_structured(AIRequest(
+        provider="groq", model="openai/gpt-oss-20b", prompt="Extract",
+        response_schema=CompactDocumentExtractionResult,
+    ))
+    assert response.status == "OK", response.error_message
+    assert response.rate_limit_headers == {"remaining_tokens": 4567}
+    assert (response.actual_input_tokens, response.actual_output_tokens, response.reasoning_tokens) == (100, 35, 25)
+
+
+def test_research_extraction_falls_back_from_cloud_limit_to_local_4b_model(monkeypatch):
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "GROQ_LIGHT_MODEL", "openai/gpt-oss-20b")
+    monkeypatch.setattr(settings, "OLLAMA_PRIMARY_MODEL", "qwen3:4b")
+    monkeypatch.setattr(settings, "OLLAMA_ENABLED", True)
+    calls = []
+
+    def generate(request):
+        calls.append((request.provider, request.model))
+        errors = {
+            "openai/gpt-oss-20b": AIErrorCategory.RATE_LIMITED,
+        }
+        error = errors.get(request.model)
+        return AIResponse(
+            provider=request.provider, model=request.model, agent_role=request.agent_role,
+            request_id=request.request_id, task_type=request.task_type,
+            status="ERROR" if error else "OK", error_category=error or AIErrorCategory.NONE,
+            parsed_json=None if error else {"entities": [], "relationships": [], "mathematical_models": []},
+        )
+
+    result, meta = knowledge_extraction_agent.extract_for_document(
+        DocumentRecord(id="test-doc", title="An engineering study", source_category="research_paper"),
+        gateway=SimpleNamespace(generate_structured=generate), provider="groq",
+    )
+    assert result is not None
+    assert calls == [("groq", "openai/gpt-oss-20b"), ("ollama", "qwen3:4b")]
+    assert (meta["provider"], meta["model"]) == ("ollama", "qwen3:4b")
+
+
+def test_groq_bad_request_json_validate_failed_classifies_and_strips_max_items(monkeypatch):
+    adapter = GroqProviderAdapter(api_key="")
+    seen_schemas = []
+
+    def create(**kwargs):
+        seen_schemas.append(kwargs["response_format"]["json_schema"]["schema"])
+        err = RuntimeError("Error code: 400 - jsonschema validation failed")
+        err.status_code = 400
+        err.body = {"error": {"code": "json_validate_failed", "message": "maxItems exceeded"}}
+        raise err
+
+    monkeypatch.setattr(adapter, "_client", SimpleNamespace(chat=SimpleNamespace(
+        completions=SimpleNamespace(with_raw_response=SimpleNamespace(create=create))
+    )))
+    response = adapter.generate_structured(AIRequest(
+        provider="groq", model="openai/gpt-oss-20b", prompt="Extract",
+        response_schema=CompactDocumentExtractionResult,
+    ))
+    assert response.status == "ERROR"
+    assert response.error_category == AIErrorCategory.SCHEMA_VALIDATION_ERROR
+    entity_props = seen_schemas[0]["$defs"]["CompactEntity"]["properties"]["properties"]
+    assert "maxItems" not in entity_props
 
 
 @pytest.fixture
@@ -68,6 +162,16 @@ def test_gemini_blocked_without_verified_quota_limits():
     gem = s.evaluate_workload_readiness("FORGER")
     assert gem["live_eligible"] is False
     assert gem["quota_configured"] is False
+
+
+def test_groq_requires_its_own_free_tier_confirmation():
+    config = Settings(
+        _env_file=None, LIVE_AI_ENABLED=True, GROQ_ENABLED=True, FREE_TIER_CONFIRMED=True,
+        GROQ_API_KEY="test-key", GROQ_FREE_TIER_CONFIRMED=False, ALLOW_PAID_FALLBACK=False,
+    )
+    assert not config.evaluate_provider_readiness("groq")["live_eligible"]
+    config.GROQ_FREE_TIER_CONFIRMED = True
+    assert config.evaluate_provider_readiness("groq")["live_eligible"]
 
 
 def test_dual_gemini_workload_isolation(quota_env):
@@ -191,4 +295,81 @@ def test_persistent_quota_atomic_concurrency_and_restart_recovery(quota_env, mon
     )
     assert allowed_after_restart is False
     assert info["reason"] == "RPM_LIMIT"
+
+
+def test_groq_failed_generation_salvages_predicate_synonyms(monkeypatch):
+    from app.agents.knowledge_extractor import CompactDocumentExtractionResult
+
+    adapter = GroqProviderAdapter(api_key="")
+    failed_json = (
+        '{"entities":['
+        '{"name":"SiC MOSFET","layer":"Layer 3: Component","description":"Switch","evidence_passage":"SiC MOSFET reduces switching loss.","properties":[]},'
+        '{"name":"switching loss","layer":"Layer 5: Physical/Chemical Principle","description":"Loss","evidence_passage":"SiC MOSFET reduces switching loss.","properties":[]}'
+        '],"relationships":['
+        '{"source_entity":"SiC MOSFET","target_entity":"switching loss","predicate":"reduces","explanation":"Lowers switching loss.","evidence_passage":"SiC MOSFET reduces switching loss."}'
+        '],"mathematical_models":[]}'
+    )
+
+    def create(**kwargs):
+        err = RuntimeError("Error code: 400 - jsonschema validation failed")
+        err.status_code = 400
+        err.body = {
+            "error": {
+                "code": "json_validate_failed",
+                "message": "Generated JSON does not match the expected schema",
+                "failed_generation": failed_json,
+            }
+        }
+        raise err
+
+    monkeypatch.setattr(adapter, "_client", SimpleNamespace(chat=SimpleNamespace(
+        completions=SimpleNamespace(with_raw_response=SimpleNamespace(create=create))
+    )))
+    response = adapter.generate_structured(AIRequest(
+        provider="groq", model="openai/gpt-oss-20b", prompt="Extract",
+        response_schema=CompactDocumentExtractionResult,
+    ))
+    assert response.status == "OK"
+    assert response.parsed_json["relationships"][0]["predicate"] == "influences"
+
+
+def test_groq_tpm_cap_paces_and_retries_before_ollama(monkeypatch):
+    from app.core import config
+    from app.agents.knowledge_extractor import knowledge_extraction_agent
+    from app.models.database import DocumentRecord
+    from app.ai import quota_manager as _qm  # noqa: F401
+
+    monkeypatch.setattr(config.settings, "GROQ_LIGHT_MODEL", "openai/gpt-oss-20b")
+    monkeypatch.setattr(config.settings, "OLLAMA_PRIMARY_MODEL", "qwen3:4b")
+    monkeypatch.setattr(config.settings, "OLLAMA_ENABLED", True)
+    sleeps = []
+    monkeypatch.setattr("app.agents.knowledge_extractor.time.sleep", lambda s: sleeps.append(s))
+
+    calls = []
+
+    def generate(request):
+        calls.append((request.provider, request.model))
+        if len(calls) == 1:
+            return AIResponse(
+                provider="groq", model="openai/gpt-oss-20b", agent_role=request.agent_role,
+                request_id=request.request_id, task_type=request.task_type,
+                status="ERROR", error_category=AIErrorCategory.QUOTA_EXHAUSTED,
+                error_message="groq:FORGER TPM cap reached (3100+2500>4800 effective).",
+                retry_after_seconds=12.0,
+            )
+        return AIResponse(
+            provider=request.provider, model=request.model, agent_role=request.agent_role,
+            request_id=request.request_id, task_type=request.task_type,
+            status="OK", parsed_json={"entities": [], "relationships": [], "mathematical_models": []},
+        )
+
+    res, meta = knowledge_extraction_agent.extract_for_document(
+        DocumentRecord(id="tpm-doc", title="TPM pacing test", source_category="category1_papers", extracted_text_preview="SiC MOSFET reduces switching loss in inverters."),
+        gateway=SimpleNamespace(generate_structured=generate),
+        provider="groq",
+    )
+    assert res is not None
+    assert calls == [("groq", "openai/gpt-oss-20b"), ("groq", "openai/gpt-oss-20b")]
+    assert len(sleeps) == 1 and sleeps[0] == 12.5
+    assert meta["provider"] == "groq"
 

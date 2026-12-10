@@ -1,6 +1,6 @@
 """Database engine, sessionmaker, dialect-aware concurrency settings, and migration runner."""
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.orm import sessionmaker, Session
 from app.core.config import settings
 from app.models.database import Base
@@ -29,8 +29,16 @@ engine_kwargs = {"pool_pre_ping": True}
 if _is_sqlite:
     connect_args = {"check_same_thread": False, "timeout": 30}
 elif _is_postgres:
-    engine_kwargs["pool_size"] = 5
-    engine_kwargs["max_overflow"] = 10
+    connect_args = {
+        "keepalives": 1,
+        "keepalives_idle": 30,
+        "keepalives_interval": 10,
+        "keepalives_count": 5,
+    }
+    engine_kwargs["pool_size"] = 3
+    engine_kwargs["max_overflow"] = 3
+    engine_kwargs["pool_timeout"] = 30
+    engine_kwargs["pool_recycle"] = 180
 
 engine = create_engine(
     _db_url,
@@ -50,10 +58,8 @@ elif _is_postgres:
     @event.listens_for(engine, "connect")
     def _set_postgres_search_path(dbapi_conn, _connection_record):
         schema = settings.DATABASE_SCHEMA or "chainreaction"
-        cursor = dbapi_conn.cursor()
-        cursor.execute(f'SET search_path TO "{schema}", public;')
-        cursor.close()
-        dbapi_conn.commit()
+        with dbapi_conn.cursor() as cursor:
+            cursor.execute("SELECT set_config('search_path', quote_ident(%s), false)", (schema,))
         dbapi_conn.commit()
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -62,13 +68,20 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 def init_db(target_engine=None):
     """Create missing tables and apply safe additive schema migrations."""
     eng = target_engine or engine
-    if eng.dialect.name == "postgresql":
-        from sqlalchemy import text
-        schema = settings.DATABASE_SCHEMA or "chainreaction"
-        with eng.begin() as conn:
-            conn.execute(text(f'CREATE SCHEMA IF NOT EXISTS "{schema}"'))
-    Base.metadata.create_all(bind=eng)
-    run_safe_migrations(eng)
+    with eng.begin() as conn:
+        schema = None
+        if conn.dialect.name == "postgresql":
+            schema = settings.DATABASE_SCHEMA or "chainreaction"
+            identifier = conn.dialect.identifier_preparer.quote_identifier(schema)
+            conn.execute(
+                text("SELECT pg_advisory_xact_lock(hashtextextended(:lock_name, 0))"),
+                {"lock_name": f"chainreaction-schema:{schema}"},
+            )
+            if not inspect(conn).has_schema(schema):
+                conn.execute(text(f"CREATE SCHEMA IF NOT EXISTS {identifier}"))
+            conn.execute(text(f"SET LOCAL search_path TO {identifier}"))
+        Base.metadata.create_all(bind=conn)
+        run_safe_migrations(conn, schema=schema)
 
 
 def get_db():

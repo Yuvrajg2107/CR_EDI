@@ -7,6 +7,7 @@ import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Callable, Dict, List, Optional
+from sqlalchemy import text
 from sqlalchemy.orm import Session, sessionmaker
 from app.core.config import settings
 from app.core.logging_config import logger
@@ -21,6 +22,8 @@ JOB_STATES = {
     "WAITING_FOR_NETWORK",
     "WAITING_FOR_CONFIGURATION",
     "WAITING_FOR_REVIEW",
+    "WAITING_FOR_RESOURCES",
+    "WAITING_FOR_MODEL",
     "PAUSED",
     "COMPLETED",
     "FAILED",
@@ -33,6 +36,8 @@ ACTIVE_NON_TERMINAL_STATES = {
     "RUNNING",
     "WAITING_FOR_QUOTA",
     "WAITING_FOR_NETWORK",
+    "WAITING_FOR_RESOURCES",
+    "WAITING_FOR_MODEL",
     "WAITING_FOR_CONFIGURATION",
     "WAITING_FOR_REVIEW",
     "PAUSED",
@@ -145,6 +150,9 @@ class PersistentJobQueue:
 
         with self._session_factory() as db:
             if dedup_key:
+                if db.get_bind().dialect.name == "postgresql":
+                    db.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+                        {"key": f"chainreaction-job:{dedup_key}"})
                 existing = (
                     db.query(ProcessingJobModel)
                     .filter(
@@ -191,19 +199,41 @@ class PersistentJobQueue:
             if self._shutdown or job_id in self._active_flags:
                 return
             self._active_flags[job_id] = "RUN"
+        try:
+            with self._session_factory() as db:
+                if db.get_bind().dialect.name == "postgresql":
+                    job = db.query(ProcessingJobModel).filter_by(id=job_id, status="PENDING").with_for_update(skip_locked=True).first()
+                    if not job:
+                        with self._lock:
+                            self._active_flags.pop(job_id, None)
+                        return
+                    self._mark_claimed(job, self._now())
+                    db.commit()
+        except Exception:
+            with self._lock:
+                self._active_flags.pop(job_id, None)
+            raise
         self.executor.submit(self._execute_wrapper, job_id, worker_func)
+
+    def _mark_claimed(self, job: ProcessingJobModel, now: datetime.datetime) -> None:
+        job.status = "RUNNING"
+        job.worker_id = f"{settings.get_persistent_worker_id()}:{threading.current_thread().name}"
+        job.heartbeat_at = now
+        job.lease_expires_at = now + datetime.timedelta(seconds=self.LEASE_SECONDS)
+        job.quota_restriction_type = None
 
     def dispatch_eligible_jobs(self, limit: int = 2) -> int:
         """Pick eligible PENDING or expired WAITING_FOR_* jobs and dispatch up to limit."""
         if self._shutdown:
             return 0
         now = self._now()
-        dispatched = 0
+        claimed = []
         with self._session_factory() as db:
             q = (
                 db.query(ProcessingJobModel)
                 .filter(
                     ProcessingJobModel.status.in_(["PENDING", "WAITING_FOR_QUOTA", "WAITING_FOR_RESOURCES", "WAITING_FOR_MODEL", "WAITING_FOR_NETWORK"]),
+                    (ProcessingJobModel.next_eligible_at.is_(None)) | (ProcessingJobModel.next_eligible_at <= now),
                 )
                 .order_by(ProcessingJobModel.priority.asc(), ProcessingJobModel.created_at.asc())
             )
@@ -211,10 +241,8 @@ class PersistentJobQueue:
                 q = q.with_for_update(skip_locked=True)
             candidates = q.limit(limit * 3).all()
             for job in candidates:
-                if dispatched >= limit:
+                if len(claimed) >= limit:
                     break
-                if job.next_eligible_at and job.next_eligible_at > now:
-                    continue
                 if job.depends_on_job_id:
                     dep = db.query(ProcessingJobModel).filter(ProcessingJobModel.id == job.depends_on_job_id).first()
                     if dep and dep.status != "COMPLETED":
@@ -226,15 +254,18 @@ class PersistentJobQueue:
                     if job.id in self._active_flags:
                         continue
                     self._active_flags[job.id] = "RUN"
-                # Claim atomically before releasing row lock
-                job.status = "RUNNING"
-                job.worker_id = f"{settings.get_persistent_worker_id()}:{threading.current_thread().name}"
-                job.heartbeat_at = now
-                job.lease_expires_at = now + datetime.timedelta(seconds=self.LEASE_SECONDS)
+                self._mark_claimed(job, now)
+                claimed.append((job.id, handler))
+            try:
                 db.commit()
-                self.executor.submit(self._execute_wrapper, job.id, handler)
-                dispatched += 1
-        return dispatched
+            except Exception:
+                with self._lock:
+                    for job_id, _handler in claimed:
+                        self._active_flags.pop(job_id, None)
+                raise
+        for job_id, handler in claimed:
+            self.executor.submit(self._execute_wrapper, job_id, handler)
+        return len(claimed)
 
     def _execute_wrapper(self, job_id: str, worker_func: Callable) -> None:
         worker_id = f"{settings.get_persistent_worker_id()}:{threading.current_thread().name}"
@@ -292,12 +323,13 @@ class PersistentJobQueue:
 
             with self._session_factory() as db:
                 j = db.query(ProcessingJobModel).filter(ProcessingJobModel.id == job_id).first()
-                if j and j.status not in {"CANCELLED", "PAUSED", "WAITING_FOR_QUOTA", "WAITING_FOR_CONFIGURATION", "WAITING_FOR_REVIEW", "WAITING_FOR_NETWORK"}:
+                if j and j.status == "RUNNING":
                     j.status = "COMPLETED"
                     j.progress_pct = 100
                     j.current_stage = "COMPLETED"
                     j.completed_at = utcnow()
                     j.lease_expires_at = None
+                    j.quota_restriction_type = None
                     db.commit()
             logger.info(f"Job {job_id} completed.")
 
@@ -367,11 +399,27 @@ class PersistentJobQueue:
             self._dispatch_specific(job_id, handler)
         return True
 
-    def retry_job(self, job_id: str) -> bool:
+    def retry_job(self, job_id: str, failed_only: bool = False) -> bool:
         with self._session_factory() as db:
             job = db.query(ProcessingJobModel).filter(ProcessingJobModel.id == job_id).first()
-            if not job or job.status not in {"FAILED", "CANCELLED", "WAITING_FOR_QUOTA", "WAITING_FOR_NETWORK", "WAITING_FOR_CONFIGURATION"}:
+            if not job:
                 return False
+            checkpoint = {}
+            if job.checkpoint_json:
+                try:
+                    checkpoint = json.loads(job.checkpoint_json)
+                except Exception:
+                    checkpoint = {}
+            has_failed_docs = bool(checkpoint.get("failed_extraction_document_ids")) or (
+                (checkpoint.get("stage_states") or {}).get("extraction") == "PARTIAL"
+            )
+            allowed_statuses = {"FAILED", "CANCELLED", "WAITING_FOR_QUOTA", "WAITING_FOR_NETWORK", "WAITING_FOR_CONFIGURATION"}
+            if job.status not in allowed_statuses and not (job.status == "COMPLETED" and has_failed_docs):
+                return False
+            if failed_only or (job.status == "COMPLETED" and has_failed_docs):
+                checkpoint["retry_failed_only"] = True
+                job.checkpoint_json = json.dumps(checkpoint)
+                job.completed_at = None
             job.status = "PENDING"
             job.error_message = None
             job.next_eligible_at = utcnow()
@@ -420,6 +468,16 @@ class PersistentJobQueue:
                 checkpoint = json.loads(job.checkpoint_json)
             except Exception:
                 checkpoint = {}
+        stage_states = checkpoint.get("stage_states") or {}
+        has_partial = (
+            checkpoint.get("outcome_status") == "COMPLETED_WITH_ISSUES"
+            or stage_states.get("extraction") == "PARTIAL"
+            or bool(checkpoint.get("failed_extraction_document_ids"))
+        )
+        outcome_status = (
+            "COMPLETED_WITH_ISSUES" if (job.status == "COMPLETED" and has_partial) else job.status
+        )
+        display_status = "Completed with issues" if outcome_status == "COMPLETED_WITH_ISSUES" else job.status
         return {
             "id": job.id,
             "job_type": job.job_type,
@@ -428,6 +486,8 @@ class PersistentJobQueue:
             "research_objective": job.research_objective,
             "priority": job.priority,
             "status": job.status,
+            "outcome_status": outcome_status,
+            "display_status": display_status,
             "current_stage": job.current_stage,
             "progress_pct": job.progress_pct,
             "total_items": job.total_items,
@@ -437,7 +497,10 @@ class PersistentJobQueue:
             "document_id": job.document_id,
             "quota_restriction_type": job.quota_restriction_type,
             "checkpoint": checkpoint,
-            "next_eligible_at": job.next_eligible_at.isoformat() if job.next_eligible_at else None,
+            "outcome_summary": checkpoint.get("outcome_summary"),
+            "document_outcomes": checkpoint.get("document_outcomes") or {},
+            "next_eligible_at": job.next_eligible_at.isoformat() + "Z"
+            if job.next_eligible_at and job.status.startswith("WAITING_FOR_") else None,
             "created_at": job.created_at.isoformat() if job.created_at else None,
             "updated_at": job.updated_at.isoformat() if job.updated_at else None,
             "completed_at": job.completed_at.isoformat() if job.completed_at else None,

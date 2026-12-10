@@ -64,10 +64,20 @@ def safe_file_path(base_dir: str, filename: str) -> Path:
     return target
 
 
+_NAT64_WKP = ipaddress.IPv6Network("64:ff9b::/96")
+
+
 def is_private_or_loopback_ip(ip_str: str) -> bool:
     """Return True if IP address is loopback, private, link-local, multicast, or reserved."""
     try:
         ip_obj = ipaddress.ip_address(ip_str)
+        if isinstance(ip_obj, ipaddress.IPv6Address):
+            if ip_obj.ipv4_mapped is not None:
+                return is_private_or_loopback_ip(str(ip_obj.ipv4_mapped))
+            # DNS64/NAT64 (RFC 6052): verify the embedded IPv4 address is public.
+            if ip_obj in _NAT64_WKP:
+                embedded_v4 = ipaddress.IPv4Address(int(ip_obj) & 0xFFFFFFFF)
+                return is_private_or_loopback_ip(str(embedded_v4))
         return (
             ip_obj.is_private
             or ip_obj.is_loopback

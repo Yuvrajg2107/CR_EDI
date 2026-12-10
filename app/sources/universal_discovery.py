@@ -1,6 +1,7 @@
 """Universal Discovery Engine: Query expansion, category routing, and cross-source discovery."""
 
 from typing import List, Dict, Any, Optional
+import re
 from app.sources.base import SearchResultItem, SourceCategory
 from app.sources.registry import source_registry
 from app.models.schemas import DiscoveryQueryPlan
@@ -123,14 +124,28 @@ class UniversalDiscoveryEngine:
         total_adapters = len(adapters_to_query)
         logger.info(f"Executing discovery for '{query}' across {total_adapters} adapters")
 
+        search_query = query
+        if len(query.split()) > 6:
+            stop = {
+                "a", "an", "the", "and", "or", "to", "for", "of", "in", "on", "with", "from", "by",
+                "use", "using", "reduce", "improve", "increase", "decrease", "what", "which", "how",
+                "can", "you", "trace", "replace", "add", "do", "does", "affect", "conditions", "limit",
+                "effects", "effect", "downstream", "upstream", "constraints", "design",
+            }
+            terms = [w for w in re.findall(r"[A-Za-z0-9-]+", query) if w.lower() not in stop and len(w) >= 2]
+            if len(terms) >= 2:
+                search_query = " ".join(list(dict.fromkeys(w.casefold() for w in terms))[:12])
+
         for idx, adapter in enumerate(adapters_to_query):
             if progress_callback:
                 progress = int((idx / max(total_adapters, 1)) * 100)
                 progress_callback(progress, f"Searching {adapter.name} ({adapter.category.value})...")
                 
             try:
-                # Query with primary terms
-                results = adapter.search(query, limit=max_results_per_source)
+                # Query with concise engineering terms for better open-access PDF recall
+                results = adapter.search(search_query, limit=max_results_per_source)
+                if not results and search_query != query:
+                    results = adapter.search(query, limit=max_results_per_source)
                 for item in results:
                     key = item.identifier or item.url or item.title
                     if key not in seen_identifiers:

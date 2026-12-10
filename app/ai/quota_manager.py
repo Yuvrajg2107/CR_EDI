@@ -1,10 +1,12 @@
 """Persistent, Atomic Workload-Scoped API Quota, Budget, and Circuit-Breaker Management."""
 
 import datetime
+import hashlib
 import re
 import threading
 import uuid
 from typing import Any, Callable, Dict, Optional, Tuple
+from sqlalchemy import func
 from sqlalchemy.orm import sessionmaker
 from app.core.config import settings
 from app.core.logging_config import logger
@@ -89,6 +91,10 @@ class PersistentQuotaManager:
             return f"gemini:{'CHAT' if 'chat' in p else 'FORGER'}"
         if p == "gemini":
             return f"gemini:{w}"
+        if p == "groq":
+            key = (settings.GROQ_API_KEY or "").strip()
+            fingerprint = hashlib.sha256(key.encode("utf-8")).hexdigest()[:24] if key else "unconfigured"
+            return f"groq:{fingerprint}"
         return f"{p}:{w}"
 
     def _expire_stale_reservations(self, db, now: datetime.datetime) -> None:
@@ -160,7 +166,7 @@ class PersistentQuotaManager:
         p = provider.strip().lower()
         w = workload.strip().upper()
         scope = quota_scope or self.resolve_scope(p, w)
-        req_id = request_id or str(uuid.uuid4())
+        req_id = request_id if request_id and len(request_id) <= 36 else str(uuid.uuid4())
         is_gemini_scope = p in ("gemini", "gemini_chat", "gemini_forger") or scope.startswith("gemini:")
         reserved_tpm_tokens = max(1, estimated_input_tokens) if is_gemini_scope else max(1, estimated_input_tokens + reserved_output_tokens)
         reserved_total = max(1, estimated_input_tokens + reserved_output_tokens)
@@ -177,7 +183,7 @@ class PersistentQuotaManager:
                     .first()
                 )
                 if circuit and circuit.circuit_state == "OPEN":
-                    if circuit.last_error_category == "AUTH_ERROR":
+                    if circuit.last_error_category == "AUTH_ERROR" and p != "groq":
                         return False, None, {
                             "reason": "AUTH_ERROR",
                             "message": f"Scope '{scope}' blocked due to authentication failure. Update credentials to reset.",
@@ -227,15 +233,15 @@ class PersistentQuotaManager:
                 if is_gemini_scope:
                     # Gemini TPM applies to input tokens (prompt_token_count)
                     min_tokens = sum(
-                        (r.actual_input_tokens or r.estimated_input_tokens)
+                        (r.actual_input_tokens if r.actual_input_tokens is not None else r.estimated_input_tokens)
                         if r.status == "RECONCILED"
                         else (r.estimated_input_tokens or r.reserved_total_tokens)
                         for r in recent_rows
                     )
                 else:
                     min_tokens = sum(
-                        (r.actual_input_tokens or r.estimated_input_tokens)
-                        + (r.actual_output_tokens or r.reserved_output_tokens)
+                        (r.actual_input_tokens if r.actual_input_tokens is not None else r.estimated_input_tokens)
+                        + (r.actual_output_tokens if r.actual_output_tokens is not None else r.reserved_output_tokens)
                         + (r.reasoning_tokens or 0)
                         if r.status == "RECONCILED"
                         else r.reserved_total_tokens
@@ -275,8 +281,8 @@ class PersistentQuotaManager:
                 )
                 day_reqs = len(day_rows)
                 day_tokens = sum(
-                    (r.actual_input_tokens or r.estimated_input_tokens)
-                    + (r.actual_output_tokens or r.reserved_output_tokens)
+                    (r.actual_input_tokens if r.actual_input_tokens is not None else r.estimated_input_tokens)
+                    + (r.actual_output_tokens if r.actual_output_tokens is not None else r.reserved_output_tokens)
                     + (r.reasoning_tokens or 0)
                     if r.status == "RECONCILED"
                     else r.reserved_total_tokens
@@ -319,7 +325,9 @@ class PersistentQuotaManager:
                         "retry_after_seconds": round(wait_s, 1),
                     }
 
-                # 3. Create reservation atomically
+                # 3. Create reservation atomically (ensure unique reservation PK across fallbacks/retries)
+                if db.get(QuotaReservationModel, req_id) is not None:
+                    req_id = str(uuid.uuid4())
                 win = self._get_or_create_day_window(db, p, w, scope, model, now)
                 win.requests_reserved += 1
                 win.tokens_reserved += reserved_total
@@ -434,14 +442,18 @@ class PersistentQuotaManager:
                     circuit.consecutive_failures = cur_failures + 1
                     circuit.last_error_category = "AUTH_ERROR"
                     circuit.last_error_message = (error_message or "Authentication failed")[:500]
-                    circuit.cooldown_until = None
+                    circuit.cooldown_until = (
+                        now + datetime.timedelta(seconds=self.CIRCUIT_COOLDOWN_SECONDS)
+                        if res.provider == "groq" else None
+                    )
                 elif error_category == "RATE_LIMITED":
                     circuit.consecutive_failures = cur_failures + 1
                     circuit.last_rate_limit_at = now
                     circuit.last_error_category = "RATE_LIMITED"
                     circuit.last_error_message = (error_message or "Rate limited")[:500]
                     if res.provider != "ollama":
-                        cooldown = reset_sec if reset_sec is not None else 60.0
+                        retry_sec = _parse_reset_seconds(hdrs.get("retry_after"))
+                        cooldown = retry_sec if retry_sec is not None else (reset_sec or 60.0)
                         circuit.circuit_state = "OPEN"
                         circuit.cooldown_until = now + datetime.timedelta(seconds=max(5.0, cooldown))
                 elif error_category == "INVALID_RESPONSE" and res.provider == "ollama":
@@ -509,7 +521,37 @@ class PersistentQuotaManager:
             return self.get_workload_status("CHAT")
         readiness = settings.evaluate_provider_readiness(p)
         limits = settings.get_provider_quota_config(p)
-        return self._build_scope_status(scope=f"{p}:FORGER", provider=p, workload="DISABLED", readiness=readiness, limits=limits)
+        return self._build_scope_status(scope=self.resolve_scope(p, "FORGER"), provider=p, workload="FORGER", readiness=readiness, limits=limits)
+
+    def get_inference_activity(self) -> Dict[str, Any]:
+        now = self._now()
+        reservation = QuotaReservationModel
+        log = AIRequestLogModel
+        with self._session_factory() as db:
+            active = db.query(reservation.provider, reservation.model, reservation.task_type).filter(
+                reservation.status == "RESERVED",
+                reservation.created_at >= now - datetime.timedelta(minutes=self.STALE_RESERVATION_MINUTES),
+            ).order_by(reservation.created_at.desc()).limit(20).all()
+            last = db.query(log.provider, log.model, log.error_category, log.created_at).filter(
+                log.task_type == "EXTRACTION",
+            ).order_by(log.created_at.desc()).first()
+            usage = db.query(
+                log.provider, log.model, func.count(log.id),
+                func.sum(log.actual_input_tokens), func.sum(log.actual_output_tokens),
+                func.sum(log.reasoning_tokens),
+            ).filter(log.created_at >= now - datetime.timedelta(hours=24)).group_by(
+                log.provider, log.model,
+            ).order_by(log.provider, log.model).all()
+        return {
+            "active": [{"provider": p, "model": m, "task": task} for p, m, task in active],
+            "last_extraction": {
+                "provider": last[0], "model": last[1], "result": last[2], "at": last[3],
+            } if last else None,
+            "usage": [
+                {"provider": p, "model": m, "requests": count, "tokens": sum(n or 0 for n in (inp, out, reasoning))}
+                for p, m, count, inp, out, reasoning in usage
+            ],
+        }
 
     def _build_scope_status(
         self,
@@ -524,11 +566,7 @@ class PersistentQuotaManager:
             one_min_ago = now - datetime.timedelta(seconds=60)
             day_ago = now - datetime.timedelta(hours=24)
 
-            q_filter = (
-                QuotaReservationModel.provider == "groq"
-                if provider == "groq"
-                else QuotaReservationModel.quota_scope == scope
-            )
+            q_filter = QuotaReservationModel.quota_scope == scope
             min_rows = (
                 db.query(QuotaReservationModel)
                 .filter(
@@ -555,8 +593,8 @@ class PersistentQuotaManager:
 
             day_reqs = len(day_rows)
             day_tokens = sum(
-                (r.actual_input_tokens or r.estimated_input_tokens)
-                + (r.actual_output_tokens or r.reserved_output_tokens)
+                (r.actual_input_tokens if r.actual_input_tokens is not None else r.estimated_input_tokens)
+                + (r.actual_output_tokens if r.actual_output_tokens is not None else r.reserved_output_tokens)
                 + (r.reasoning_tokens or 0)
                 if r.status == "RECONCILED"
                 else r.reserved_total_tokens
@@ -564,8 +602,8 @@ class PersistentQuotaManager:
             )
             min_reqs = len(min_rows)
             min_tokens = sum(
-                (r.actual_input_tokens or r.estimated_input_tokens)
-                + (r.actual_output_tokens or r.reserved_output_tokens)
+                (r.actual_input_tokens if r.actual_input_tokens is not None else r.estimated_input_tokens)
+                + (r.actual_output_tokens if r.actual_output_tokens is not None else r.reserved_output_tokens)
                 + (r.reasoning_tokens or 0)
                 if r.status == "RECONCILED"
                 else r.reserved_total_tokens
@@ -599,11 +637,7 @@ class PersistentQuotaManager:
                 .order_by(QuotaUsageWindowModel.updated_at.desc())
                 .first()
             )
-            err_filter = (
-                AIRequestLogModel.provider == "groq"
-                if provider == "groq"
-                else AIRequestLogModel.quota_scope == scope
-            )
+            err_filter = AIRequestLogModel.quota_scope == scope
             recent_errors = (
                 db.query(AIRequestLogModel)
                 .filter(err_filter, AIRequestLogModel.error_category != "NONE")
@@ -652,7 +686,8 @@ class PersistentQuotaManager:
                 "remaining_requests": latest_win.provider_remaining_requests if latest_win else None,
                 "remaining_tokens": latest_win.provider_remaining_tokens if latest_win else None,
                 "reset_at": latest_win.provider_reset_at.isoformat() if latest_win and latest_win.provider_reset_at else None,
-                "note": "Google GenAI SDK does not expose daily remaining headers; values reflect application-tracked estimates.",
+                "note": ("Most recently stored Groq rate-limit headers." if provider == "groq"
+                         else "Provider quota headers may be unavailable. Use application estimates."),
             },
             "circuit_breaker": {
                 "state": circuit.circuit_state if circuit else "CLOSED",

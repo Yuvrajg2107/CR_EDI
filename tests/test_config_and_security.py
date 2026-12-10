@@ -43,3 +43,14 @@ def test_safe_file_path_traversal(tmp_path):
     assert resolved.parent == tmp_path.resolve()
     assert resolved.name == "cmd.exe"
 
+
+def test_nat64_public_vs_private_ipv4():
+    from app.core.security import is_private_or_loopback_ip
+
+    # NAT64 wrapping public IPv4 (151.101.131.42 for arXiv) must be allowed
+    assert is_private_or_loopback_ip("64:ff9b::9765:832a") is False
+    # NAT64 wrapping loopback, private, or cloud metadata IPv4 must stay blocked
+    assert is_private_or_loopback_ip("64:ff9b::127.0.0.1") is True
+    assert is_private_or_loopback_ip("64:ff9b::10.0.0.1") is True
+    assert is_private_or_loopback_ip("64:ff9b::169.254.169.254") is True
+

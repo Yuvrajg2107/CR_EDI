@@ -453,21 +453,27 @@ class Settings(BaseSettings):
     def model_post_init(self, __context: Any) -> None:
         if self.is_vercel:
             tmp_root = Path("/tmp/chainreaction")
-            default_storage = BASE_DIR / "storage"
-            if Path(self.TEMP_STORAGE_PATH) == default_storage / "temp":
-                self.TEMP_STORAGE_PATH = str(tmp_root / "storage" / "temp")
-            if Path(self.DOCUMENT_STORAGE_PATH) == default_storage / "temp" / "documents":
-                self.DOCUMENT_STORAGE_PATH = str(tmp_root / "storage" / "temp" / "documents")
-            if Path(self.CACHE_STORAGE_PATH) == default_storage / "cache":
-                self.CACHE_STORAGE_PATH = str(tmp_root / "storage" / "cache")
-            if Path(self.LOG_STORAGE_PATH) == default_storage / "logs":
-                self.LOG_STORAGE_PATH = str(tmp_root / "storage" / "logs")
-            if Path(self.REPORT_STORAGE_PATH) == default_storage / "reports":
-                self.REPORT_STORAGE_PATH = str(tmp_root / "storage" / "reports")
-            if Path(self.DATABASE_BACKUP_PATH) == BASE_DIR / "backups" / "postgresql":
-                self.DATABASE_BACKUP_PATH = str(tmp_root / "backups" / "postgresql")
-            if self.DATABASE_URL == f"sqlite:///{BASE_DIR / 'chainreaction.db'}":
+
+            def _ensure_tmp_dir(val: str, rel_subpath: str) -> str:
+                p = Path(val)
+                if p.is_absolute() and (p == Path("/tmp") or Path("/tmp") in p.parents):
+                    return val
+                return str(tmp_root / rel_subpath)
+
+            self.TEMP_STORAGE_PATH = _ensure_tmp_dir(self.TEMP_STORAGE_PATH, "storage/temp")
+            self.DOCUMENT_STORAGE_PATH = _ensure_tmp_dir(self.DOCUMENT_STORAGE_PATH, "storage/temp/documents")
+            self.CACHE_STORAGE_PATH = _ensure_tmp_dir(self.CACHE_STORAGE_PATH, "storage/cache")
+            self.LOG_STORAGE_PATH = _ensure_tmp_dir(self.LOG_STORAGE_PATH, "storage/logs")
+            self.REPORT_STORAGE_PATH = _ensure_tmp_dir(self.REPORT_STORAGE_PATH, "storage/reports")
+            self.DATABASE_BACKUP_PATH = _ensure_tmp_dir(self.DATABASE_BACKUP_PATH, "backups/postgresql")
+
+            db_url = (self.DATABASE_URL or "").strip()
+            if not db_url:
                 self.DATABASE_URL = f"sqlite:///{tmp_root / 'chainreaction.db'}"
+            elif db_url.startswith("sqlite:///"):
+                db_path = Path(db_url.replace("sqlite:///", "", 1))
+                if not (db_path.is_absolute() and (db_path == Path("/tmp") or Path("/tmp") in db_path.parents)):
+                    self.DATABASE_URL = f"sqlite:///{tmp_root / 'chainreaction.db'}"
 
             # Cloud/internet deployment: never attempt local loopback Ollama qwen models
             if "OLLAMA_ENABLED" not in os.environ:
@@ -582,7 +588,10 @@ for _dir in [
     settings.REPORT_STORAGE_PATH,
     settings.DATABASE_BACKUP_PATH,
 ]:
-    os.makedirs(_dir, exist_ok=True)
+    try:
+        os.makedirs(_dir, exist_ok=True)
+    except OSError:
+        pass
 
 
 def get_masked_key(key: Optional[str]) -> str:

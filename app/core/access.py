@@ -51,8 +51,12 @@ def _accounts() -> dict:
 
 def validate_deployment() -> None:
     if is_development():
-        if settings.HOST not in {"127.0.0.1", "localhost", "::1"}:
+        if not settings.is_vercel and settings.HOST not in {"127.0.0.1", "localhost", "::1"}:
             raise RuntimeError("Development mode requires a loopback bind address.")
+    elif settings.is_vercel:
+        # Cloud serverless deployment uses remote Groq (no local loopback Ollama)
+        if settings.ALLOW_UNVERIFIED_GRAPH_WRITES or settings.ALLOW_HEURISTIC_AS_VERIFIED_KNOWLEDGE:
+            raise RuntimeError("Production requires evidence validation before knowledge enters the approved graph.")
     else:
         _accounts()
         if not settings.is_postgresql or settings.DATABASE_ALLOW_SILENT_SQLITE_FALLBACK:

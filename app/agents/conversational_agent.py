@@ -434,6 +434,8 @@ class ConversationalEngineeringAgent:
         model: Optional[str] = None,
     ) -> Dict[str, Any]:
         target_provider = (provider or settings.CONVERSATIONAL_AGENT_PROVIDER or "groq").strip().lower()
+        if not settings.OLLAMA_ENABLED and target_provider == "ollama":
+            target_provider = "groq"
         default_model = {
             "ollama": settings.OLLAMA_PRIMARY_MODEL,
             "groq": settings.GROQ_MODEL,

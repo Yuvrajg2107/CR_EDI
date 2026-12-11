@@ -168,6 +168,8 @@ class KnowledgeExtractionAgent:
         """
         gw = gateway or ai_gateway
         target_provider = (provider or settings.BACKGROUND_AGENT_PROVIDER or "ollama").strip().lower()
+        if not settings.OLLAMA_ENABLED and target_provider == "ollama":
+            target_provider = "groq"
         default_model = {
             "ollama": settings.OLLAMA_PRIMARY_MODEL,
             "groq": settings.GROQ_LIGHT_MODEL,

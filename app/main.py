@@ -30,34 +30,41 @@ from app.validation.data_quality import quarantine_unverified_legacy_records
 async def lifespan(_app: FastAPI):
     validate_deployment()
     logger.info("Initializing ChainReaction database and graph.")
-    init_db()
-    with SessionLocal() as db:
-        domain_manager.ensure_seeded(db)
-        if not settings.is_postgresql:
-            # Local instances own their run history. Other workers may still own shared runs.
-            stale_runs = db.query(ResearchHistoryModel).filter_by(outcome_status="RUNNING").all()
-            for run in stale_runs:
-                run.outcome_status = "INTERRUPTED_ON_RESTART"
-                run.outcome_summary = (run.outcome_summary or "") + " [Interrupted by server restart]"
-            if stale_runs:
-                db.commit()
-            quarantine_unverified_legacy_records(db)
-        database_integration_agent.sync_approved_to_graph(db)
+    try:
+        init_db()
+        with SessionLocal() as db:
+            domain_manager.ensure_seeded(db)
+            if not settings.is_postgresql:
+                # Local instances own their run history. Other workers may still own shared runs.
+                stale_runs = db.query(ResearchHistoryModel).filter_by(outcome_status="RUNNING").all()
+                for run in stale_runs:
+                    run.outcome_status = "INTERRUPTED_ON_RESTART"
+                    run.outcome_summary = (run.outcome_summary or "") + " [Interrupted by server restart]"
+                if stale_runs:
+                    db.commit()
+                quarantine_unverified_legacy_records(db)
+            database_integration_agent.sync_approved_to_graph(db)
+    except Exception as exc:
+        if not settings.is_vercel:
+            raise
+        logger.warning(f"Serverless startup DB sync skipped: {exc}")
 
     job_queue.register_handler("DISCOVERY_AND_EXTRACTION", run_discovery_and_extraction_job)
     job_queue.register_handler("DISCOVERY_AND_COLLECTION", run_discovery_and_collection_job)
     job_queue.register_handler("EXTRACTION", run_extraction_job)
-    job_queue.recover_stale_jobs()
-    job_queue.start_dispatcher(interval_seconds=15.0)
-    if settings.BACKGROUND_AGENTS_ENABLED and settings.BACKGROUND_AUTO_START:
-        master_orchestrator.start(owner="web_server")
+    if not settings.is_vercel:
+        job_queue.recover_stale_jobs()
+        job_queue.start_dispatcher(interval_seconds=15.0)
+        if settings.BACKGROUND_AGENTS_ENABLED and settings.BACKGROUND_AUTO_START:
+            master_orchestrator.start(owner="web_server")
 
     logger.info("System startup complete.")
     try:
         yield
     finally:
-        master_orchestrator.stop(owner="web_server")
-        job_queue.shutdown(wait=False)
+        if not settings.is_vercel:
+            master_orchestrator.stop(owner="web_server")
+            job_queue.shutdown(wait=False)
 
 
 app = FastAPI(title=settings.APP_NAME, version=settings.VERSION, lifespan=lifespan)
@@ -81,6 +88,12 @@ def check_health():
     except SQLAlchemyError:
         return JSONResponse({"status": "unavailable"}, status_code=503)
     return {"status": "ok"}
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def serve_favicon():
+    from fastapi.responses import Response
+    return Response(status_code=204)
 
 
 @app.get("/")

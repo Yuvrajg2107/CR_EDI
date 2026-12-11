@@ -447,22 +447,68 @@ class Settings(BaseSettings):
         }
 
     @property
+    def is_vercel(self) -> bool:
+        return bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
+
+    def model_post_init(self, __context: Any) -> None:
+        if self.is_vercel:
+            tmp_root = Path("/tmp/chainreaction")
+            default_storage = BASE_DIR / "storage"
+            if Path(self.TEMP_STORAGE_PATH) == default_storage / "temp":
+                self.TEMP_STORAGE_PATH = str(tmp_root / "storage" / "temp")
+            if Path(self.DOCUMENT_STORAGE_PATH) == default_storage / "temp" / "documents":
+                self.DOCUMENT_STORAGE_PATH = str(tmp_root / "storage" / "temp" / "documents")
+            if Path(self.CACHE_STORAGE_PATH) == default_storage / "cache":
+                self.CACHE_STORAGE_PATH = str(tmp_root / "storage" / "cache")
+            if Path(self.LOG_STORAGE_PATH) == default_storage / "logs":
+                self.LOG_STORAGE_PATH = str(tmp_root / "storage" / "logs")
+            if Path(self.REPORT_STORAGE_PATH) == default_storage / "reports":
+                self.REPORT_STORAGE_PATH = str(tmp_root / "storage" / "reports")
+            if Path(self.DATABASE_BACKUP_PATH) == BASE_DIR / "backups" / "postgresql":
+                self.DATABASE_BACKUP_PATH = str(tmp_root / "backups" / "postgresql")
+            if self.DATABASE_URL == f"sqlite:///{BASE_DIR / 'chainreaction.db'}":
+                self.DATABASE_URL = f"sqlite:///{tmp_root / 'chainreaction.db'}"
+
+            # Cloud/internet deployment: never attempt local loopback Ollama qwen models
+            if "OLLAMA_ENABLED" not in os.environ:
+                self.OLLAMA_ENABLED = False
+            if "CONVERSATIONAL_AGENT_PROVIDER" not in os.environ:
+                self.CONVERSATIONAL_AGENT_PROVIDER = "groq"
+            if "BACKGROUND_AGENT_PROVIDER" not in os.environ:
+                self.BACKGROUND_AGENT_PROVIDER = "groq"
+            if self.GROQ_API_KEY and self.GROQ_API_KEY.strip():
+                if "GROQ_ENABLED" not in os.environ:
+                    self.GROQ_ENABLED = True
+                if "GROQ_RESEARCH_EXTRACTION" not in os.environ:
+                    self.GROQ_RESEARCH_EXTRACTION = True
+                if "GROQ_FREE_TIER_CONFIRMED" not in os.environ:
+                    self.GROQ_FREE_TIER_CONFIRMED = True
+                if "LIVE_AI_ENABLED" not in os.environ:
+                    self.LIVE_AI_ENABLED = True
+                if "FREE_TIER_CONFIRMED" not in os.environ:
+                    self.FREE_TIER_CONFIRMED = True
+
+    @property
     def is_postgresql(self) -> bool:
         return self.DATABASE_URL.strip().lower().startswith("postgresql")
 
     def get_persistent_worker_id(self) -> str:
         if self.WORKER_ID and self.WORKER_ID.strip():
             return self.WORKER_ID.strip()
-        id_file = BASE_DIR / "storage" / ".worker_id"
-        id_file.parent.mkdir(parents=True, exist_ok=True)
-        if id_file.exists():
-            val = id_file.read_text(encoding="utf-8").strip()
-            if val:
-                return val
         host = socket.gethostname().lower().replace(" ", "-")[:24]
-        wid = f"{host}-{uuid.uuid4().hex[:8]}"
-        id_file.write_text(wid, encoding="utf-8")
-        return wid
+        try:
+            root = Path("/tmp/chainreaction/storage") if self.is_vercel else (BASE_DIR / "storage")
+            id_file = root / ".worker_id"
+            id_file.parent.mkdir(parents=True, exist_ok=True)
+            if id_file.exists():
+                val = id_file.read_text(encoding="utf-8").strip()
+                if val:
+                    return val
+            wid = f"{host}-{uuid.uuid4().hex[:8]}"
+            id_file.write_text(wid, encoding="utf-8")
+            return wid
+        except OSError:
+            return f"{host}-{uuid.uuid4().hex[:8]}"
 
     def get_configuration_diagnostics(self) -> Dict[str, Any]:
         return {

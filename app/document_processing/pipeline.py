@@ -25,8 +25,11 @@ class DocumentPipeline:
     def __init__(self, storage_dir: Optional[str] = None, cache_dir: Optional[str] = None):
         self.storage_dir = Path(storage_dir or settings.DOCUMENT_STORAGE_PATH)
         self.cache_dir = Path(cache_dir or settings.CACHE_STORAGE_PATH)
-        self.storage_dir.mkdir(parents=True, exist_ok=True)
-        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            self.storage_dir.mkdir(parents=True, exist_ok=True)
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
 
     def get_local_storage_bytes(self) -> int:
         total = 0

@@ -27,7 +27,12 @@ class SharedInferenceScheduler:
     """
 
     def __init__(self, lock_path: Optional[Path] = None):
-        self._lock_path = lock_path or (BASE_DIR / "storage" / "cache" / "ollama_inference.lock")
+        default_lock = (
+            Path("/tmp/chainreaction/storage/cache/ollama_inference.lock")
+            if settings.is_vercel
+            else (BASE_DIR / "storage" / "cache" / "ollama_inference.lock")
+        )
+        self._lock_path = lock_path or default_lock
         self._cond = threading.Condition()
         self._active_count = 0
         self._waiting_chat = 0

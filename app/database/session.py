@@ -11,11 +11,22 @@ def _validate_database_configuration() -> str:
     url = (settings.DATABASE_URL or "").strip()
     backend = (settings.DATABASE_BACKEND or "sqlite").strip().lower()
     if backend == "postgresql" and not url.startswith("postgresql"):
+        if settings.is_vercel:
+            from pathlib import Path
+            tmp_db = Path("/tmp/chainreaction/chainreaction.db")
+            tmp_db.parent.mkdir(parents=True, exist_ok=True)
+            return f"sqlite:///{tmp_db}"
         if not settings.DATABASE_ALLOW_SILENT_SQLITE_FALLBACK:
             raise RuntimeError(
                 "DATABASE_BACKEND is set to 'postgresql' but DATABASE_URL is not a PostgreSQL URL, "
                 "and DATABASE_ALLOW_SILENT_SQLITE_FALLBACK is false."
             )
+    if url.startswith("sqlite:///"):
+        from pathlib import Path
+        try:
+            Path(url.replace("sqlite:///", "", 1)).parent.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
     return url
 
 

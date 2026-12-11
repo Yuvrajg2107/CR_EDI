@@ -30,7 +30,7 @@ from app.validation.data_quality import quarantine_unverified_legacy_records
 async def lifespan(_app: FastAPI):
     validate_deployment()
     logger.info("Initializing ChainReaction database and graph.")
-    try:
+    if not settings.is_vercel:
         init_db()
         with SessionLocal() as db:
             domain_manager.ensure_seeded(db)
@@ -44,10 +44,6 @@ async def lifespan(_app: FastAPI):
                     db.commit()
                 quarantine_unverified_legacy_records(db)
             database_integration_agent.sync_approved_to_graph(db)
-    except Exception as exc:
-        if not settings.is_vercel:
-            raise
-        logger.warning(f"Serverless startup DB sync skipped: {exc}")
 
     job_queue.register_handler("DISCOVERY_AND_EXTRACTION", run_discovery_and_extraction_job)
     job_queue.register_handler("DISCOVERY_AND_COLLECTION", run_discovery_and_collection_job)
@@ -68,6 +64,26 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title=settings.APP_NAME, version=settings.VERSION, lifespan=lifespan)
+_vercel_bootstrapped = False
+
+
+@app.middleware("http")
+async def _vercel_lazy_bootstrap(request, call_next):
+    global _vercel_bootstrapped
+    if settings.is_vercel and not _vercel_bootstrapped and request.url.path.startswith(settings.API_V1_STR):
+        _vercel_bootstrapped = True
+        try:
+            if not settings.is_postgresql:
+                init_db()
+            with SessionLocal() as db:
+                if not settings.is_postgresql:
+                    domain_manager.ensure_seeded(db)
+                database_integration_agent.sync_approved_to_graph(db)
+        except Exception as exc:
+            logger.warning(f"Serverless lazy graph sync skipped: {exc}")
+    return await call_next(request)
+
+
 app.middleware("http")(enforce_access)
 app.include_router(api_router, prefix=settings.API_V1_STR)
 

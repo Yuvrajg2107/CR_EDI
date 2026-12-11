@@ -40,7 +40,10 @@ class InnovationReportGenerator:
 
     def __init__(self, report_dir: Optional[str] = None):
         self.report_dir = Path(report_dir or settings.REPORT_STORAGE_PATH)
-        self.report_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            self.report_dir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
 
     def generate_report(
         self,

@@ -30,7 +30,10 @@ class DatabaseBackupService:
 
     def __init__(self, backup_dir: Optional[str] = None):
         self.backup_dir = Path(backup_dir or settings.DATABASE_BACKUP_PATH)
-        self.backup_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            self.backup_dir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
 
     @staticmethod
     def _resolve_sqlite_path(db_url: str) -> Optional[Path]:

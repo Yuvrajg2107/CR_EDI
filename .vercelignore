@@ -1,17 +1,17 @@
-# Exclude heavy non-runtime directories and local artifacts from Vercel bundle
-storage/
-backups/
-runs/
-tests/
-docs/
-evaluation/
-datasets/
-scripts/
-infrastructure/
-deploy/
-.agents/
-.github/
-.pytest_cache/
+# Exclude heavy non-runtime root directories and local artifacts from Vercel bundle
+/storage/
+/backups/
+/runs/
+/tests/
+/docs/
+/evaluation/
+/datasets/
+/scripts/
+/infrastructure/
+/deploy/
+/.agents/
+/.github/
+/.pytest_cache/
 **/__pycache__/
 *.pyc
 *.pyo
